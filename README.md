@@ -70,8 +70,8 @@ and the proposal. The whole thing is encoded into the URL hash.
 Honestly: uneven. Curbs are accurate where nothing has been rebuilt, but the city's curb data
 dates from 2000 and 2008, so newer bump-outs, plazas and closed lanes are missing. Lane layouts
 are a first guess from OpenStreetMap tags, typical widths and the centre line found in the
-photo, and need checking against the photo. Two of the six sites (Remington Ave and W 27th St,
-Belair Rd and White Ave) have conditions that were read from the photo by hand and stored in
+photo, and need checking against the photo. Three of the six sites (W 26th St and N Howard St, Remington Ave and W 27th St, Belair Rd and
+White Ave) have conditions that were read from the photo by hand and stored in
 `tools/intersections.json`. The Today view exists so people can fix the rest.
 
 ## Running it
@@ -117,5 +117,5 @@ It produces sketches for conversation, not engineering drawings.
 - Lanes, crossings, signals, stop signs, bus stops and buildings: © OpenStreetMap contributors,
   available under the Open Database License.
 - Traffic volumes: Maryland Department of Transportation, annual average daily traffic.
-- Design guidance behind the lane widths and bump-out rules: the NACTO Urban Street Design
-  Guide and Baltimore's Complete Streets Manual.
+- The lane widths and bump-out rules are informed by the NACTO Urban Street Design Guide and
+  Baltimore's Complete Streets Manual.
