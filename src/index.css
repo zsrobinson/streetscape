@@ -900,3 +900,8 @@ button:disabled {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+.btn-wide {
+  width: 100%;
+  height: 36px;
+}

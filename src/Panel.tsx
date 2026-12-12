@@ -12,6 +12,7 @@ interface Props {
   onRemove: (id: string) => void
   onDone: () => void
   onLeg: (id: number) => void
+  onSuggest: () => void
 }
 
 function Stepper(p: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
@@ -87,7 +88,7 @@ function Finishes({ item, onChange }: { item: Item; onChange: (p: Partial<Item>)
   )
 }
 
-export default function Panel({ site, view, item, crossings, reclaimed, onChange, onRemove, onDone, onLeg }: Props) {
+export default function Panel({ site, view, item, crossings, reclaimed, onChange, onRemove, onDone, onLeg, onSuggest }: Props) {
   if (item?.kind === 'bump') {
     const c = site.corners[item.corner]
     const A = site.legs[c.legA]
@@ -114,7 +115,7 @@ export default function Panel({ site, view, item, crossings, reclaimed, onChange
         <Stepper label={`Along ${B.name}`} value={Math.round(f.lB)} min={Math.ceil(s.limits.lMinB)} max={Math.floor(s.limits.lMaxB)} step={2} onChange={(v) => set({ lB: v })} />
         <Stepper label="Corner radius" value={Math.round(f.r)} min={2} max={Math.floor(s.limits.rMax)} onChange={(v) => set({ r: v })} />
         <p className="hint">
-          A bump-out takes the parking lane, never a travel lane, so depth stops at {MAX_DEPTH} ft. A tighter radius slows turning drivers.
+          A bump-out should take the parking lane, usually 7 to 8 ft, and never a travel lane. A tighter radius slows turning drivers.
         </p>
         <Finishes item={item} onChange={(p) => onChange(item.id, p as Partial<Bump>)} />
         <div className="panel-foot">
@@ -187,6 +188,9 @@ export default function Panel({ site, view, item, crossings, reclaimed, onChange
         </tbody>
       </table>
       {reclaimed > 0 && view === 'proposed' && <p className="stat">{Math.round(reclaimed).toLocaleString()} sq ft of pavement reclaimed</p>}
+      <button type="button" className="btn btn-primary btn-wide" onClick={onSuggest}>
+        Suggest a design
+      </button>
       <p className="hint">
         {view === 'existing'
           ? 'This is the street today. Tap a + to mark a bump-out that already exists, or draw an area the city data is missing.'

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import type { Backdrop, Design, Pt, Site, Strip, View } from './types'
-import { add, mul, pathD, unit, type CrossLine } from './geom'
+import { add, dist, dot, mul, pathD, sub, unit, type CrossLine } from './geom'
 import { along, hasDir, legPath, legView, offsetPath } from './lanes'
 
 interface Props {
@@ -37,23 +37,28 @@ export default function Lanes({ site, design, view, backdrop, lines, selectedLeg
         const path = legPath(leg, line)
         const dir = unit(leg.dir)
         const edge = (off: number) => offsetPath(path, off)
+        const mid = (line.lo + line.hi) / 2
         const band = (a: number, b: number) => pathD([...edge(a), ...edge(b).reverse()], true)
         const offs: number[] = [line.lo]
         for (const s of lv.strips) offs.push(offs[offs.length - 1] + s.w)
 
         const bars: Pt[][] = []
-        const q = (s: number, t: number): Pt => add(add(line.c, mul(line.n, s)), mul(dir, t))
+        // the crosswalk runs corner to corner; its bars point along the street
+        const span = dist(line.a, line.b)
+        const u = unit(sub(line.b, line.a))
+        const out: Pt = dot([-u[1], u[0]], dir) > 0 ? [-u[1], u[0]] : [u[1], -u[0]]
+        const q = (s: number, t: number): Pt => add(add(line.a, mul(u, s)), mul(out, t))
         if (lv.xw === 'ladder') {
-          for (let s = line.lo + 1.5; s <= line.hi - 1.5; s += 4) bars.push([q(s - 1, -2), q(s + 1, -2), q(s + 1, 8), q(s - 1, 8)])
+          for (let s = 1.5; s <= span - 1.5; s += 4) bars.push([q(s - 1, -1), q(s + 1, -1), q(s + 1, 9), q(s - 1, 9)])
         } else if (lv.xw === 'lines') {
-          for (const t of [-2, 8]) bars.push([q(line.lo, t - 0.4), q(line.hi, t - 0.4), q(line.hi, t + 0.4), q(line.lo, t + 0.4)])
+          for (const t of [-1, 9]) bars.push([q(0, t - 0.4), q(span, t - 0.4), q(span, t + 0.4), q(0, t + 0.4)])
         }
 
         return (
           <g key={leg.id} data-hit="leg" data-id={leg.id} className={`leg ${view === 'proposed' && design.plan?.[leg.id] ? 'is-changed' : ''}`}>
-            <path d={band(line.lo, line.hi)} className="leg-hit" />
+            <path d={band(mid - 70, mid + 70)} className="leg-hit" />
             {lv.strips.map((s, i) => (
-              <path key={i} d={band(offs[i], offs[i + 1])} className={`strip strip-${s.k}`} />
+              <path key={i} d={band(i === 0 ? mid - 70 : offs[i], i === lv.strips.length - 1 ? mid + 70 : offs[i + 1])} className={`strip strip-${s.k}`} />
             ))}
             {lv.strips.slice(1).map((s, i) => {
               const kind = divider(lv.strips[i], s)
@@ -76,7 +81,7 @@ export default function Lanes({ site, design, view, backdrop, lines, selectedLeg
               return <path key={`a${i}`} d={ARROW} className="lane-arrow" transform={`translate(${at.p[0]} ${at.p[1]}) rotate(${ang}) scale(${k})`} />
             })}
             {bars.length > 0 && (
-              <g className="xw">
+              <g className="xw" clipPath="url(#road-clip)">
                 {bars.map((b, i) => (
                   <path key={i} d={pathD(b, true)} />
                 ))}

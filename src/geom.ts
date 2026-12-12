@@ -92,8 +92,8 @@ export interface BumpShape {
   fit: Pick<Bump, 'dA' | 'dB' | 'lA' | 'lB' | 'r'>
 }
 
-/** Deepest a bump-out may go: it can take a parking lane, never a travel lane. */
-export const MAX_DEPTH = 8
+/** Deepest a bump-out may go. Normally it takes the parking lane (7 to 8 ft); painted ones are sometimes deeper. */
+export const MAX_DEPTH = 14
 export const DEFAULT_BUMP = { dA: 7, dB: 7, lA: 24, lB: 24, r: 10 }
 
 /**
@@ -213,54 +213,108 @@ function lineCuts(rings: Pt[][], c: Pt, n: Pt): number[] {
 }
 
 export interface CrossLine {
+  /** where people cross: from the left curb to the right curb, looking away from the intersection */
+  a: Pt
+  b: Pt
+  /** where the lanes begin, on the centreline just past the crossing */
   c: Pt
+  /** unit vector square to the street, pointing to the right-hand curb */
   n: Pt
+  /** the two curbs measured square to the street from c */
   lo: number
   hi: number
 }
 
-/**
- * The line a person walks to cross a leg: square to the street, just outside the
- * corner nearest the middle of the intersection, spanning curb to curb.
- */
-export function crossLine(site: { road: { outer: Pt[]; holes: Pt[][] }[]; corners: Corner[] }, leg: { id: number; exit: Pt; dir: Pt }): CrossLine | null {
-  const dir = unit(leg.dir)
-  let t = Infinity
-  for (const c of site.corners) {
-    if (!c.ok) continue
-    const along = c.legA === leg.id ? c.a! : c.legB === leg.id ? c.b! : null
-    if (!along) continue
-    const station = (c.radius ?? 8) / Math.tan(((c.angle ?? 90) * Math.PI) / 360) + 5
-    t = Math.min(t, dot(sub(add(c.pi!, mul(along, station)), leg.exit), dir))
-  }
-  if (!isFinite(t)) t = 4
-  const n: Pt = [-dir[1], dir[0]]
-  const rings = site.road.flatMap((p) => [p.outer, ...p.holes])
-  // try a few stations just outside the corner and keep the narrowest: at a skewed
-  // mouth the first line can miss the far curb and run on across the next street
-  let pick: CrossLine | null = null
-  for (const step of [0, 8, 16]) {
-    const c = add(leg.exit, mul(dir, t + step))
-    const cuts = lineCuts(rings, c, n)
-    for (let i = 0; i + 1 < cuts.length; i += 2) {
-      if (cuts[i] <= 2 && cuts[i + 1] >= -2) {
-        const line = { c, n, lo: cuts[i], hi: cuts[i + 1] }
-        if (!pick || line.hi - line.lo < pick.hi - pick.lo - 3) pick = line
-        break
-      }
+type Roadish = { road: { outer: Pt[]; holes: Pt[][] }[]; corners: Corner[] }
+type Legish = { id: number; exit: Pt; dir: Pt; width?: number; cross?: [Pt, Pt] | null }
+
+/** The stretch of road a line (through c along n) lies in, nearest to c. */
+function span(rings: Pt[][], c: Pt, n: Pt, slack = 2): [number, number] | null {
+  const cuts = lineCuts(rings, c, n)
+  let best: [number, number] | null = null
+  let gap = Infinity
+  for (let i = 0; i + 1 < cuts.length; i += 2) {
+    const g = cuts[i] <= slack && cuts[i + 1] >= -slack ? 0 : Math.min(Math.abs(cuts[i]), Math.abs(cuts[i + 1]))
+    if (g < gap) {
+      gap = g
+      best = [cuts[i], cuts[i + 1]]
     }
   }
-  return pick
+  return best && gap < 25 ? best : null
 }
 
-/** Length of the crossing left as roadway once the given reclaimed outlines are taken out. */
+/**
+ * Where a leg is crossed and where its lanes begin. People cross from corner to corner,
+ * so the crossing runs between the two corners that flank the leg, just outside their
+ * curves, even when that makes it skewed. A leg with one usable corner is crossed square
+ * to the street from that corner; a leg with none, just outside the intersection.
+ */
+export function crossLine(site: Roadish, leg: Legish): CrossLine | null {
+  const dir = unit(leg.dir)
+  const n: Pt = [-dir[1], dir[0]]
+  const rings = site.road.flatMap((p) => [p.outer, ...p.holes])
+  let left: Pt | null = null
+  let right: Pt | null = null
+  if (leg.cross) [left, right] = leg.cross
+  else {
+    for (const c of site.corners) {
+      if (!c.ok) continue
+      const along = c.legA === leg.id ? c.a! : c.legB === leg.id ? c.b! : null
+      if (!along) continue
+      const station = (c.radius ?? 8) / Math.tan(((c.angle ?? 90) * Math.PI) / 360) + 4
+      const m = add(c.pi!, mul(along, station))
+      if (dot(sub(m, leg.exit), n) < 0) left = m
+      else right = m
+    }
+    let tries: Pt[] = []
+    if (left && right) {
+      const u = unit(sub(right, left))
+      const inRoad = span(rings, left, u)
+      // corner to corner only when that is a believable crosswalk: not wildly skewed, and on pavement all the way
+      const bad = Math.abs(dot(u, n)) < 0.8 || dist(left, right) > 110 || !inRoad || inRoad[1] < dist(left, right) - 3
+      if (bad) {
+        // fall back to crossing square to the street, from the corner nearer the middle first
+        tries = dot(sub(left, leg.exit), dir) < dot(sub(right, leg.exit), dir) ? [left, right] : [right, left]
+        left = right = null
+      }
+    } else tries = [left ?? right ?? add(leg.exit, mul(dir, 4))]
+    if (!left || !right) {
+      // at a flared or skewed mouth a square line can miss the far curb and run on across the
+      // next street, so look a little further out, and at the other corner, and keep a sane width
+      let pick: { at: Pt; sp: [number, number] } | null = null
+      const wide = (leg.width ?? Infinity) * 1.4
+      for (const from of tries) {
+        for (const step of [0, 8, 16]) {
+          const at = add(from, mul(dir, step))
+          const sp = span(rings, at, n)
+          if (sp && (!pick || sp[1] - sp[0] < pick.sp[1] - pick.sp[0] - 3)) pick = { at, sp }
+        }
+        if (pick && pick.sp[1] - pick.sp[0] <= wide) break
+      }
+      if (!pick) return null
+      left = add(pick.at, mul(n, pick.sp[0]))
+      right = add(pick.at, mul(n, pick.sp[1]))
+    }
+  }
+  const t = Math.max(dot(sub(left, leg.exit), dir), dot(sub(right, leg.exit), dir)) + 12
+  const c = add(leg.exit, mul(dir, t))
+  // the lanes are laid out for the street's usual width, taken a little way up the block
+  const sp = span(rings, add(c, mul(dir, 30)), n) ?? span(rings, c, n)
+  const lo = sp ? sp[0] : dot(sub(left, c), n)
+  const hi = sp ? sp[1] : dot(sub(right, c), n)
+  return { a: left, b: right, c, n, lo, hi }
+}
+
+/** Walking distance across the leg that is still roadway once the given reclaimed outlines are taken out. */
 export function crossingWidth(line: CrossLine, polys: Pt[][]) {
+  const len = dist(line.a, line.b)
+  const u = unit(sub(line.b, line.a))
   const spans: [number, number][] = []
   for (const poly of polys) {
-    const cuts = lineCuts([poly], line.c, line.n)
+    const cuts = lineCuts([poly], line.a, u)
     for (let i = 0; i + 1 < cuts.length; i += 2) {
-      const a = Math.max(cuts[i], line.lo)
-      const b = Math.min(cuts[i + 1], line.hi)
+      const a = Math.max(cuts[i], 0)
+      const b = Math.min(cuts[i + 1], len)
       if (b > a) spans.push([a, b])
     }
   }
@@ -272,5 +326,5 @@ export function crossingWidth(line: CrossLine, polys: Pt[][]) {
     covered += b - Math.max(a, end)
     end = b
   }
-  return Math.max(0, line.hi - line.lo - covered)
+  return Math.max(0, len - covered)
 }

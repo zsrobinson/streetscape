@@ -20,6 +20,8 @@ export interface Leg {
   stop: boolean
   run: number
   line: Pt[]
+  /** crossing endpoints read from the photo, when the computed ones are wrong */
+  cross?: [Pt, Pt] | null
   /** curated lane layout, when someone has checked it against the photo */
   strips: Strip[] | null
 }

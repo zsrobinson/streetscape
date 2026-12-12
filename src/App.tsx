@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Canvas, { itemOutline, type Crossing, type Tool } from './Canvas'
 import Panel from './Panel'
 import LegPanel from './LegPanel'
-import { legView } from './lanes'
+import { legView, suggestStrips } from './lanes'
 import { DEFAULT_BUMP, crossLine, crossingWidth, dot, polyArea, sub } from './geom'
 import { readHash, useDesign } from './store'
 import type { Area, Backdrop, Bump, Item, LegState, OwnPhoto, Pt, Site, SiteRef, View } from './types'
@@ -165,7 +165,7 @@ export default function App() {
     return site.legs.map((leg, i) => {
       const line = lines[i]
       if (!line) return { base: leg.width, existing: leg.width, proposed: leg.width }
-      return { base: line.hi - line.lo, existing: crossingWidth(line, built), proposed: crossingWidth(line, all) }
+      return { base: crossingWidth(line, []), existing: crossingWidth(line, built), proposed: crossingWidth(line, all) }
     })
   }, [site, design, lines])
 
@@ -183,6 +183,55 @@ export default function App() {
       delete next[id]
       return { ...d, [legKey]: next }
     })
+  /** One tap to a sensible starting proposal, built from today's layout. One undo step. */
+  const suggest = () => {
+    if (!site) return
+    const plan = { ...design.plan }
+    const items = [...design.items]
+    let streets = 0
+    let walks = 0
+    let bumps = 0
+    const after: Record<number, ReturnType<typeof legView>['strips']> = {}
+    for (const leg of site.legs) {
+      const line = lines[leg.id]
+      if (!line) continue
+      const now = legView(leg, line.hi - line.lo, design, 'proposed')
+      after[leg.id] = now.strips
+      if (!now.strips.length) continue
+      const strips = suggestStrips(leg, now.strips, line.hi - line.lo)
+      const next = { ...plan[leg.id] }
+      if (strips) {
+        next.strips = strips
+        after[leg.id] = strips
+        streets++
+      }
+      if (now.xw !== 'ladder') {
+        next.xw = 'ladder'
+        walks++
+      }
+      if (strips || now.xw !== 'ladder') plan[leg.id] = next
+    }
+    for (const c of site.corners) {
+      if (!c.ok || items.some((it) => it.kind === 'bump' && it.corner === c.id)) continue
+      if (!after[c.legA]?.length || !after[c.legB]?.length) continue // beside a closed street
+      const depth = (legId: number) => {
+        const line = lines[legId]
+        const strips = after[legId]
+        if (!line || !strips?.length) return 0
+        const s = dot(sub(c.pi!, line.c), line.n) > 0 ? strips[strips.length - 1] : strips[0]
+        return s.k === 'parking' ? Math.min(8, s.w) : 0
+      }
+      const dA = depth(c.legA)
+      const dB = depth(c.legB)
+      if (dA + dB === 0) continue
+      items.push({ kind: 'bump', id: uid(), corner: c.id, ...DEFAULT_BUMP, dA, dB, finish: 'paint', color: 0, built: false })
+      bumps++
+    }
+    if (!streets && !walks && !bumps) return flash('Nothing to suggest beyond what is already here')
+    set({ ...design, items, plan })
+    setView('proposed')
+    flash(`Suggested: ${bumps} bump-outs, ${walks} high-visibility crosswalks, ${streets} streets rebalanced`)
+  }
   const visibleSel = design.items.find((it) => it.id === selected && (view === 'proposed' || it.built)) ?? null
   const pad = narrow ? { t: 104, r: 0, b: dockH, l: 0 } : { t: 64, r: 356, b: 0, l: 0 }
 
@@ -317,6 +366,7 @@ export default function App() {
             onRemove={remove}
             onDone={() => setSelected(null)}
             onLeg={(id) => setSelected(`leg:${id}`)}
+            onSuggest={suggest}
           />
           )}
           <div className="own-row">

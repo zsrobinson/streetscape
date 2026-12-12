@@ -136,3 +136,55 @@ export function along(pts: Pt[], s: number): { p: Pt; d: Pt } {
   }
   return { p: pts[0], d: [1, 0] }
 }
+
+/**
+ * A first proposal for one street: travel lanes no wider than they need to be, and the
+ * width that frees up given to a bike lane (buffered where there is room) or a buffer.
+ * Returns null when there is nothing worth changing.
+ */
+export function suggestStrips(leg: Leg, cur: Strip[], width: number): Strip[] | null {
+  if (!cur.length) return null
+  const busy = leg.cls === 'PART' || leg.cls === 'MART' || cur.some((x) => x.k === 'bus')
+  const target = busy ? 11 : 10
+  const s = cur.map((x) => ({ ...x }))
+  let freed = width - total(cur)
+  for (const x of s) {
+    const cap = x.k === 'drive' || x.k === 'turn' ? target : x.k === 'parking' ? 8 : Infinity
+    if (x.w > cap) {
+      freed += x.w - cap
+      x.w = cap
+    }
+  }
+  if (freed < 1.5) return null
+  const bike = s.findIndex((x) => x.k === 'bike')
+  if (bike >= 0) {
+    const grow = Math.min(freed, Math.max(0, 6 - s[bike].w))
+    s[bike].w += grow
+    freed -= grow
+    const inner = bike < s.length / 2 ? bike + 1 : bike - 1
+    if (freed >= 1.5 && s[inner] && s[inner].k !== 'buffer') {
+      const w = Math.min(4, round(freed))
+      s.splice(bike < s.length / 2 ? bike + 1 : bike, 0, { k: 'buffer', w })
+      freed -= w
+    }
+  } else {
+    // curb-side bike lanes, outside any parking, so parked cars shield them
+    const sides: ('L' | 'R')[] = leg.flow ? [leg.flow === 'in' ? 'L' : 'R'] : freed >= 10 ? ['L', 'R'] : ['R']
+    const per = freed / sides.length
+    if (per >= 5) {
+      for (const side of sides) {
+        const w = per >= 8 ? 6 : 5
+        const buf = per >= 7 ? Math.min(3, round(per - w)) : 0
+        const d = side === 'L' ? (leg.flow ?? 'in') : (leg.flow ?? 'out')
+        if (side === 'L') s.unshift({ k: 'bike', w, d }, ...(buf ? [{ k: 'buffer' as const, w: buf }] : []))
+        else s.push(...(buf ? [{ k: 'buffer' as const, w: buf }] : []), { k: 'bike', w, d })
+      }
+    } else if (freed >= 2) {
+      // not enough for a bike lane: a buffer between parked cars and moving traffic
+      const p = s.findIndex((x) => x.k === 'parking')
+      if (p >= 0) s.splice(p < s.length / 2 ? p + 1 : p, 0, { k: 'buffer', w: Math.min(3, round(freed)) })
+    }
+  }
+  const out = fitDrive(s, width)
+  return JSON.stringify(out) === JSON.stringify(cur) ? null : out
+}
