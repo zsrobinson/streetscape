@@ -1,5 +1,6 @@
 """Scripted check of direct editing: pick a lane on the map, drag a lane line, drag a crosswalk end, draw along a curb."""
 import sys, json, base64
+import os
 from playwright.sync_api import sync_playwright
 base, out = sys.argv[1], sys.argv[2]
 errs = []
@@ -10,7 +11,7 @@ def state(pg):
     v = json.loads(base64.urlsafe_b64decode(s))
     return v if isinstance(v, dict) else {"items": v}
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
     pg = b.new_context(viewport={"width": 1360, "height": 860}).new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(base + "/#howard26"); pg.wait_for_selector(".leg-pill"); pg.wait_for_timeout(1500)

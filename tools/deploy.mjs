@@ -1,7 +1,8 @@
-// Direct upload of dist/ to Cloudflare Workers static assets, split so that the
-// account-authorised calls can be made elsewhere (see README, "Deploying").
-//   node tools/deploy.mjs manifest            -> prints the asset manifest JSON
-//   node tools/deploy.mjs upload <session.json> -> uploads missing files, prints the completion token
+// Uploads dist/ to Cloudflare Workers static assets in two steps, for environments where the
+// account-authorised API calls have to be made by a separate tool. Most people should use
+// `npx wrangler deploy` (see wrangler.jsonc) instead.
+//   CLOUDFLARE_ACCOUNT_ID=... node tools/deploy.mjs manifest              -> prints the asset manifest JSON
+//   CLOUDFLARE_ACCOUNT_ID=... node tools/deploy.mjs upload <session.json> -> uploads missing files, prints the completion token
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, extname } from 'node:path'

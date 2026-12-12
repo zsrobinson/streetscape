@@ -3,13 +3,14 @@
 usage: python3 tools/shot.py <base_url> <out_dir>
 """
 import sys
+import os
 from playwright.sync_api import sync_playwright
 
 base, out = sys.argv[1], sys.argv[2]
 errors = []
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
 
     def page(w, h, mobile=False):
         ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if mobile else 1,

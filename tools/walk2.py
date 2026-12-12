@@ -1,11 +1,12 @@
 """Scripted check of the lane editor and the own-photo overlay. usage: walk2.py <base_url> <out_dir> [photo.png]"""
 import sys
+import os
 from playwright.sync_api import sync_playwright
 base, out = sys.argv[1], sys.argv[2]
 photo = sys.argv[3] if len(sys.argv) > 3 else None
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
     pg = b.new_context(viewport={"width": 1360, "height": 860}).new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(base + "/#howard26"); pg.wait_for_selector(".leg-pill"); pg.wait_for_timeout(1500)
