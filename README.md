@@ -53,3 +53,23 @@ files. Once the repo is on GitHub this should move to Workers Builds or `wrangle
   also served, which would allow a then-and-now slider.
 - Crash data was not reachable: the state's open-data crash table now requires a login.
 - The city's curb layer has no licence stated. The state imagery asks for acknowledgement.
+
+## Where this stands (parked 12 December 2026)
+
+Working: six Baltimore intersections with curbs, lanes, crosswalks, traffic counts and a 2025
+three-inch photo; editing lanes, crosswalks, bump-outs and drawn areas on the map; Today and
+Proposed views; a rule-based suggested design; designs saved in the link.
+
+Not done, roughly in the order they matter:
+
+1. A printable before-and-after sheet, which is the thing to hand to a DOT.
+2. Detecting painted areas (bump-outs, plazas) by colour, and reliable lane layouts from white
+   lines (`PAINT_LANES=1` shows the current state).
+3. Bump-outs on corners the fitter does not recognise; today those need the draw tool.
+4. Picking any intersection in the city rather than the six in `tools/intersections.json`.
+5. Saving corrections and designs per intersection (accounts, a shared dataset).
+6. Touch dragging has not been tried on a real phone.
+
+Open questions: the city's curb layer states no licence; no usable crash data was found.
+Deploys so far were direct uploads from an agent session, so set up `wrangler deploy` or
+Workers Builds before the next change.
