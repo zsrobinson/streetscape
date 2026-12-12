@@ -1,12 +1,13 @@
-import { useState } from 'react'
 import type { Crosswalk, Leg, LegState, Strip, StripKind, View } from './types'
-import { KINDS, fitDrive, hasDir, kind, total, type LegView } from './lanes'
+import { DIET_LIMIT, KINDS, fitDrive, hasDir, kind, suggestStrips, total, type LegView } from './lanes'
 
 interface Props {
   leg: Leg
   width: number
   view: View
   lv: LegView
+  sel: number
+  onSel: (i: number) => void
   onChange: (patch: LegState) => void
   onReset: () => void
   onDone: () => void
@@ -29,8 +30,7 @@ export function sideName(dir: [number, number]) {
   return `${names[(Math.round((Math.atan2(dir[1], dir[0]) / Math.PI) * 4) + 8) % 8]} leg`
 }
 
-export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDone }: Props) {
-  const [sel, setSel] = useState(0)
+export default function LegPanel({ leg, width, view, lv, sel, onSel: setSel, onChange, onReset, onDone }: Props) {
   const strips = lv.strips
   const i = Math.min(sel, strips.length - 1)
   const cur = strips[i] as Strip | undefined
@@ -52,6 +52,7 @@ export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDo
     patch({ k, w: cur && cur.w >= meta.min && cur.w <= meta.max ? cur.w : meta.ideal, d })
   }
   const meta = cur ? kind(cur.k) : null
+  const suggested = suggestStrips(leg, strips, width)
 
   return (
     <div className="panel">
@@ -67,6 +68,12 @@ export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDo
         </button>
       </header>
 
+      {leg.aadt && (
+        <p className="fact">
+          About {(Math.round(leg.aadt.n / 100) * 100).toLocaleString()} vehicles a day{leg.aadt.cls ? `, ${leg.aadt.cls.toLowerCase()}` : ''}.
+          {!leg.flow && strips.filter((s) => s.k === 'drive').length === 4 && leg.aadt.n <= DIET_LIMIT && ' Four-lane streets this quiet usually work with three.'}
+        </p>
+      )}
       {strips.length === 0 ? (
         <p className="hint">This leg is closed to traffic. Add a lane to reopen it.</p>
       ) : (
@@ -88,7 +95,9 @@ export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDo
               </button>
             ))}
           </div>
-          <p className="caption">Left to right, looking away from the intersection.</p>
+          <p className="caption">
+            Left to right, looking away from the intersection. Drag the handles on the map to resize{leg.paint?.length ? '; they settle onto paint found in the photo, marked in blue and yellow' : ''}.
+          </p>
         </>
       )}
 
@@ -162,7 +171,7 @@ export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDo
         </div>
       )}
 
-      <div className="row">
+      <div className="row row-wrap">
         <button
           type="button"
           className="btn"
@@ -176,6 +185,11 @@ export default function LegPanel({ leg, width, view, lv, onChange, onReset, onDo
         >
           Add a lane
         </button>
+        {view === 'proposed' && suggested && (
+          <button type="button" className="btn" onClick={() => set(suggested)}>
+            Suggest lanes
+          </button>
+        )}
         {lv.edited && (
           <button type="button" className="btn btn-quiet" onClick={onReset}>
             {view === 'proposed' ? 'Reset to today' : 'Reset to first guess'}

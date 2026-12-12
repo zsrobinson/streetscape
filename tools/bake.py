@@ -14,6 +14,9 @@ import json, math, os, subprocess, sys, urllib.parse
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union, substring, linemerge
 from pyproj import Transformer
+import numpy as np
+from PIL import Image, ImageDraw
+import paint
 
 TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
 TO_SP = Transformer.from_crs(4326, 2248, always_xy=True)
@@ -24,6 +27,7 @@ EOP = "https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/Edgeof
 CL = "https://baltegis.baltimorecity.gov/mapping/rest/services/Address_Points/Street_Centerline_Native/FeatureServer/0/query"
 IMG = "https://mdgeodata.md.gov/imagery/rest/services/ThreeInch/MD_ThreeInchImagery/ImageServer/exportImage"  # 2025 flight, 3 in per pixel
 OSM = "https://api.openstreetmap.org/api/0.6/map.json"
+AADT = "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/query"
 SR = "2248"
 HALF = 210.0      # half-size of the baked square, feet
 FTPP = 0.2        # photo resolution, feet per pixel (source is 0.25)
@@ -118,6 +122,10 @@ def bake(spec):
              "pedestrian", "primary_link", "secondary_link", "tertiary_link", "trunk_link", "busway"}
     oways = [(el.get("tags", {}), LineString([onode[i] for i in el["nodes"] if i in onode]))
              for el in osm if el["type"] == "way" and el.get("tags", {}).get("highway") in ROADS and len(el["nodes"]) > 1]
+    big = ",".join(f"{v:.0f}" for v in (cx - 500, cy - 500, cx + 500, cy + 500))
+    aadt = fetch_json(AADT, {"geometry": big, "geometryType": "esriGeometryEnvelope", "inSR": SR, "spatialRel": "esriSpatialRelIntersects",
+                             "outSR": SR, "outFields": "ROADNAME,AADT,NUM_LANES,F_SYSTEM_DESC", "f": "json"}, f"{d}/aadt.json")["features"]
+    counts = [(f["attributes"], LineString(p)) for f in aadt for p in (f.get("geometry") or {}).get("paths", []) if len(p) > 1]
     otagged = [(el.get("tags", {}), Point(onode[el["id"]])) for el in osm if el["type"] == "node" and el.get("tags")]
 
     # 2. roadway = dissolved road + intersection polygons (removes the cut lines between them)
@@ -207,6 +215,19 @@ def bake(spec):
                 l["flow"] = None
             o["along"] = "out" if al > 0 else "in"   # which way the OSM way is drawn, for forward/backward tags
         l["osm"] = o
+        hit = None
+        for attrs, geom in counts:
+            dd = geom.distance(q)
+            if dd > 60 or not attrs.get("AADT"):
+                continue
+            s0 = geom.project(q)
+            g0 = geom.interpolate(max(s0 - 10, 0)); g1 = geom.interpolate(min(s0 + 10, geom.length))
+            gx, gy = unit(g1.x - g0.x, g1.y - g0.y)
+            if abs(gx * l["dir"][0] + gy * l["dir"][1]) < 0.8:
+                continue
+            if hit is None or dd < hit[0]:
+                hit = (dd, attrs)
+        l["aadt"] = {"n": int(hit[1]["AADT"]), "cls": hit[1].get("F_SYSTEM_DESC")} if hit else None
         mouth = Point(l["exit"])
         xw = None; stop = False
         for tags, pt in otagged:
@@ -226,6 +247,61 @@ def bake(spec):
             off = (m["exit"][0] - l["exit"][0]) * l["dir"][1] - (m["exit"][1] - l["exit"][1]) * l["dir"][0]
             if abs(off) > 12:
                 l["median"] = "right" if off > 0 else "left"
+    # 4c. read the paint off the photo: lane lines along each street, crosswalks across its mouth
+    photo = np.asarray(Image.open(f"{d}/photo3.jpg").convert("RGB"), dtype=float)
+    debug = []
+    for i, l in enumerate(legs):
+        nrm = (l["dir"][1], -l["dir"][0])
+        offs = sorted((p[0] - l["at"][0]) * nrm[0] + (p[1] - l["at"][1]) * nrm[1] for p in (l["cut"][0], l["cut"][-1]))
+        lo_, hi_ = offs
+        lines, colour, dbg = paint.lane_lines(photo, bb, l["piece"], lo_, hi_, l["run"])
+        l["paint"] = None; l["pxw"] = None; l["pcross"] = None
+        ys_ = [o for o, k_, _ in lines if k_ == "y"]
+        # distance from the left curb to the yellow centre line, and every painted line found (for snapping in the editor)
+        l["centre"] = round((ys_[0] + ys_[-1]) / 2 - lo_, 1) if ys_ and ys_[-1] - ys_[0] < 15 else None
+        l["plines"] = [{"o": round(o, 1), "k": k_} for o, k_, _ in lines]
+        if colour is not None:
+            flow = (spec.get("flow") or {}).get(str(i), l["flow"])
+            # full lane layouts from white lines are not reliable enough yet, so they stay off by default
+            l["paint"] = paint.strips_from_lines(lo_, hi_, lines, flow, colour) if os.environ.get("PAINT_LANES") else None
+            asphalt = float(np.median(0.3 * colour[1][:, 0] + 0.59 * colour[1][:, 1] + 0.11 * colour[1][:, 2]))
+            found, prof = paint.crosswalk(photo, bb, l["piece"], lo_, hi_, asphalt)
+            if found:
+                l["pxw"] = found[0]
+                # the chord across the roadway one foot inside the near edge of the paint
+                p0 = l["piece"].interpolate(0.0)
+                c = (p0.x + l["dir"][0] * (found[1] + 1), p0.y + l["dir"][1] * (found[1] + 1)) if found[1] < 0 else None
+                if c is None:
+                    m = l["piece"].interpolate(found[1] + 1); c = (m.x, m.y)
+                chord = LineString([(c[0] - nrm[0] * 150, c[1] - nrm[1] * 150), (c[0] + nrm[0] * 150, c[1] + nrm[1] * 150)]).intersection(road)
+                segs_ = [g for g in (chord.geoms if hasattr(chord, "geoms") else [chord]) if g.geom_type == "LineString"]
+                if segs_:
+                    sg = min(segs_, key=lambda g: g.distance(Point(c)))
+                    ends = sorted(sg.coords, key=lambda p: (p[0] - c[0]) * nrm[0] + (p[1] - c[1]) * nrm[1])
+                    if sg.distance(Point(c)) < 3 and sg.length < l["width"] * 1.5:
+                        l["pcross"] = [ends[0], ends[-1]]
+            debug.append((i, l["name"], lo_, hi_, lines, dbg, found))
+        print("   paint", i, l["name"], "| centre", l["centre"], "| lines", len(lines), "| crosswalk", l["pxw"])
+    if debug:
+        tiles = []
+        for i, name, lo_, hi_, lines, dbg, found in debug:
+            s_list, o_list, st, _w, _y = dbg
+            im = Image.fromarray(np.clip(st, 0, 255).astype("uint8")).resize((len(o_list) * 3, len(s_list) * 2))
+            dr = ImageDraw.Draw(im)
+            for o, k, _ in lines:
+                x = (o - o_list[0]) / paint.DO * 3
+                dr.line([(x, 0), (x, 14)], fill=(255, 220, 0) if k == "y" else (0, 255, 255), width=3)
+            for o in (lo_, hi_):
+                x = (o - o_list[0]) / paint.DO * 3
+                dr.line([(x, 0), (x, im.height)], fill=(255, 0, 255), width=1)
+            dr.text((4, im.height - 14), f"{i} {name}", fill=(255, 255, 255))
+            tiles.append(im)
+        sheet = Image.new("RGB", (sum(t.width for t in tiles) + 8 * len(tiles), max(t.height for t in tiles)), (20, 20, 20))
+        x = 0
+        for t in tiles:
+            sheet.paste(t, (x, 0)); x += t.width + 8
+        sheet.save(f"{d}/paint-debug.png")
+
     centre = Point(cx, cy)
     signal = any((t.get("highway") == "traffic_signals" or t.get("crossing") == "traffic_signals") and
                  (pt.distance(A) < 25) for t, pt in otagged)
@@ -325,18 +401,25 @@ def bake(spec):
         for g in by.get(key, []):
             for r in rings(g, 0.3):
                 extras.append({"kind": kind, **r})
+    buildings = []
+    for el in osm:
+        if el["type"] == "way" and "building" in el.get("tags", {}) and len(el["nodes"]) > 3:
+            pts = [onode[i] for i in el["nodes"] if i in onode]
+            if len(pts) > 3:
+                buildings += [r["outer"] for r in rings(Polygon(pts).buffer(0), 0.5)]
     out = {
         "slug": slug, "name": spec["name"], "note": spec.get("note"),
         "origin": {"x": round(cx, 2), "y": round(cy, 2), "crs": "EPSG:2248"},
         "half": HALF, "photo": f"/photo/{slug}.jpg", "control": control,
         "busStops": [{"name": b["name"], "routes": b["routes"], "at": L(b["pt"])} for b in stops],
         "seed": spec.get("seed", []),
-        "road": rings(road), "curbs": curbs, "extras": extras,
+        "road": rings(road), "buildings": buildings, "curbs": curbs, "extras": extras,
         "legs": [{"id": i, "name": l["name"], "oneway": l["oneway"], "speed": l["speed"], "cls": l["cls"],
-                  "flow": (spec.get("flow") or {}).get(str(i), l["flow"]), "median": l["median"], "osm": l["osm"], "xw": (spec.get("xw") or {}).get(str(i), l["xw"]), "stop": l["stop"], "run": round(l["run"], 1),
+                  "aadt": l.get("aadt"), "centre": l.get("centre"), "paint": l.get("plines") or [], "flow": (spec.get("flow") or {}).get(str(i), l["flow"]), "median": l["median"], "osm": l["osm"], "xw": (spec.get("xw") or {}).get(str(i), l.get("pxw") or l["xw"]), "stop": l["stop"], "run": round(l["run"], 1),
                   "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-                  "strips": (spec.get("strips") or {}).get(str(i)),
-                  "cross": (spec.get("cross") or {}).get(str(i)),
+                  "strips": (spec.get("strips") or {}).get(str(i)) or l.get("paint"),
+                  "src": "checked" if (spec.get("strips") or {}).get(str(i)) else ("paint" if l.get("paint") else None),
+                  "cross": (spec.get("cross") or {}).get(str(i)) or ([L(p) for p in l["pcross"]] if l.get("pcross") else None),
                   "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1),
                   "cut": [L(l["cut"][0]), L(l["cut"][-1])]} for i, l in enumerate(legs)],
         "corners": [dict({"id": i, "legA": c["legA"], "legB": c["legB"], "ok": c["ok"], "why": c.get("why")},
@@ -349,9 +432,7 @@ def bake(spec):
     subprocess.run(["cp", f"{d}/photo3.jpg", os.path.join(ROOT, "public", "photo", f"{slug}.jpg")], check=True)
     print(f"{slug}: {len(legs)} legs, {sum(c['ok'] for c in corners)}/{len(corners)} corners fitted, "
           f"{len(out['road'])} road polys, {len(curbs)} curb lines, {len(extras)} extras")
-    for l in out["legs"]:
-        print("   leg", l["id"], l["name"], "| flow", l["flow"], "| xw", l["xw"], "| stop", l["stop"], "|", {k: v for k, v in l["osm"].items() if k != "along"})
-    print("   control", control, "| bus", [(b["name"], b["routes"]) for b in stops])
+    print("   control", control, "| buildings", len(buildings))
     return {"slug": slug, "name": spec["name"], "note": spec.get("note")}
 
 

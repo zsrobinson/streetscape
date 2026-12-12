@@ -12,7 +12,7 @@
  {
   "slug": "belairwhite",
   "name": "Belair Rd & White Ave",
-  "note": "A skewed arterial crossing with an island."
+  "note": "Belair Rd is five lanes across with a centre turn lane, and White Ave meets it at a skew on both sides. Crossings and lanes were read from the 2025 photo."
  },
  {
   "slug": "greenmount33",
@@ -22,7 +22,7 @@
  {
   "slug": "remington27",
   "name": "Remington Ave & W 27th St",
-  "note": "Has a painted plaza and bump-outs that are newer than the city's curb data."
+  "note": "The painted plaza and bump-outs here are newer than the city's curb data. They were traced from the 2025 photo."
  },
  {
   "slug": "northmaryland",

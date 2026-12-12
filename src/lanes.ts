@@ -10,6 +10,8 @@ export const KINDS: { id: StripKind; label: string; short: string; min: number; 
   { id: 'buffer', label: 'Buffer', short: '', min: 2, ideal: 3, max: 6, hint: '2 to 3 ft of painted or posted space protects a bike lane.' },
   { id: 'median', label: 'Median', short: '', min: 6, ideal: 8, max: 20, hint: '6 ft or more gives people a safe place to wait partway across.' },
 ]
+/** Four-lane streets below this many vehicles a day usually work with three lanes. */
+export const DIET_LIMIT = 20000
 export const kind = (k: StripKind) => KINDS.find((x) => x.id === k)!
 export const hasDir = (k: StripKind) => k === 'drive' || k === 'turn' || k === 'bike' || k === 'bus'
 export const total = (s: Strip[]) => s.reduce((n, x) => n + x.w, 0)
@@ -52,7 +54,23 @@ export function guessStrips(leg: Leg, width: number): Strip[] {
   const park = side('parking')
   const isBike = (v?: string) => v === 'lane' || v === 'track'
   const isBus = (v?: string) => v === 'share_busway'
+  const tagged = (v?: string) => v === 'lane' || v === 'street_side' || v === 'yes'
+  const none = (v?: string) => v === 'no' || v === 'separate'
   const dirOf = (onRight: boolean): 'in' | 'out' => leg.flow ?? (onRight ? 'out' : 'in')
+
+  // two-way with the centre line found in the photo: lay out each side of that line on its own
+  const c = leg.centre
+  if (!leg.flow && c != null && n % 2 === 0 && c > 8 && width - c > 8) {
+    const m = n / 2
+    const side = (w: number, dir: 'in' | 'out', bike: boolean, park?: string): Strip[] => {
+      const b = bike ? 5 : 0
+      const room = w - b - m * 10
+      const p = none(park) || (leg.median && room < 7) ? 0 : room >= 7 ? Math.min(8, Math.floor(room * 2) / 2) : tagged(park) && w - b - m * 9 >= 7 ? 7 : 0
+      const each = Math.round(((w - b - p) / m) * 10) / 10
+      return [...(p ? [{ k: 'parking' as const, w: p }] : []), ...(b ? [{ k: 'bike' as const, w: b, d: dir }] : []), ...Array.from({ length: m }, () => ({ k: 'drive' as const, w: each, d: dir }))]
+    }
+    return [...side(c, 'in', isBike(cyc.left), park.left), ...side(width - c, 'out', isBike(cyc.right), park.right).reverse()]
+  }
 
   const lanes: Strip[] = []
   if (leg.flow) for (let i = 0; i < n; i++) lanes.push({ k: 'drive', w: 10, d: leg.flow })
@@ -71,8 +89,6 @@ export function guessStrips(leg: Leg, width: number): Strip[] {
   if (isBike(cyc.left)) left.push({ k: 'bike', w: 5, d: dirOf(false) })
   if (isBike(cyc.right)) right.unshift({ k: 'bike', w: 5, d: dirOf(true) })
   const used = () => total(lanes) + total(left) + total(right)
-  const tagged = (v?: string) => v === 'lane' || v === 'street_side' || v === 'yes'
-  const none = (v?: string) => v === 'no' || v === 'separate'
   // parking where OSM says so, otherwise wherever there is clearly room for it
   if (leg.median !== 'right' && (tagged(park.right) || (!none(park.right) && width - used() >= 7.5))) right.push({ k: 'parking', w: 8 })
   if (leg.median !== 'left' && (tagged(park.left) || (!none(park.left) && width - used() >= 7.5))) left.unshift({ k: 'parking', w: 8 })
@@ -154,6 +170,13 @@ export function suggestStrips(leg: Leg, cur: Strip[], width: number): Strip[] | 
       freed += x.w - cap
       x.w = cap
     }
+  }
+  // four lanes to three: a centre turn lane and one lane each way carries up to about 20,000 vehicles a day
+  const drive = s.map((x, i) => (x.k === 'drive' ? i : -1)).filter((i) => i >= 0)
+  if (!leg.flow && drive.length === 4 && !s.some((x) => x.k === 'turn') && leg.aadt && leg.aadt.n <= DIET_LIMIT) {
+    freed += s[drive[2]].w
+    s[drive[1]] = { k: 'turn', w: target, d: 'both' }
+    s.splice(drive[2], 1)
   }
   if (freed < 1.5) return null
   const bike = s.findIndex((x) => x.k === 'bike')

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Area, Backdrop, Bump, Design, Item, OwnPhoto, Pt, Site, View } from './types'
-import { add, buildBump, clamp, closestOnPath, cornerAnchor, dist, dot, mul, pathD, round1, sub, unit, type CrossLine } from './geom'
+import type { Area, Backdrop, Bump, Design, Item, LegState, OwnPhoto, Pt, Site, View } from './types'
+import { add, buildBump, clamp, closestOnPath, cornerAnchor, curbBetween, dist, dot, mul, pathD, round1, sub, unit, type CrossLine } from './geom'
 import Lanes from './Lanes'
+import { legView } from './lanes'
 
 export const PAINTS = ['#d9c08e', '#3fa7a0', '#e8735a', '#5b8def', '#f2c94c']
 export type Tool = 'select' | 'draw'
@@ -21,6 +22,9 @@ interface Props {
   backdrop: Backdrop
   selected: string | null
   onSelect: (id: string | null) => void
+  onPickLeg: (id: number, strip: number | null) => void
+  onLeg: (id: number, p: LegState, record?: boolean) => void
+  strip: number | null
   onAddBump: (corner: number) => void
   tool: Tool
   draft: Pt[]
@@ -211,15 +215,22 @@ export default function Canvas(props: Props) {
     }
     gesture.current = null
     if (!g || g.moved) return
-    const hit = (document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest('[data-hit]') as HTMLElement | null
+    const under = document.elementFromPoint(e.clientX, e.clientY) as Element | null
+    const hit = under?.closest('[data-hit]') as HTMLElement | null
     if (tool === 'draw') {
       if (hit?.dataset.hit === 'close') return props.onFinishDraft()
-      setDraft([...draft, snap(toWorld(e))])
+      const p = snap(toWorld(e))
+      const prev = draft[draft.length - 1]
+      // two taps on the same curb: follow the curb between them
+      setDraft([...draft, ...((prev && curbBetween(site.curbs, prev, p)) || []), p])
       return
     }
     if (hit?.dataset.hit === 'corner') return props.onAddBump(Number(hit.dataset.id))
     if (hit?.dataset.hit === 'item') return onSelect(hit.dataset.id!)
-    if (hit?.dataset.hit === 'leg') return onSelect(`leg:${hit.dataset.id}`)
+    if (hit?.dataset.hit === 'leg') {
+      const strip = under?.getAttribute('data-strip')
+      return props.onPickLeg(Number(hit.dataset.id), strip != null ? Number(strip) : null)
+    }
     onSelect(null)
   }
 
@@ -247,12 +258,7 @@ export default function Canvas(props: Props) {
   const px = 1 / cam.k // feet per screen pixel
 
   const handles: React.ReactNode[] = []
-  if (sel?.kind === 'bump' && tool === 'select') {
-    const c = site.corners[sel.corner]
-    const s = buildBump(c, sel)
-    const pi = c.pi!
-    const dot1 = (p: Pt, n: Pt) => dot(sub(p, pi), n)
-    const H = (key: string, at: Pt, apply: (p: Pt) => void, axis: Pt) => (
+  const H = (key: string, at: Pt, apply: (p: Pt) => void, axis: Pt) => (
       <g key={key} className="handle" transform={`translate(${at[0]} ${at[1]})`} {...handleProps(apply)}>
         <circle r={18 * px} fill="transparent" />
         <circle r={8 * px} className="handle-dot" strokeWidth={2 * px} />
@@ -269,6 +275,11 @@ export default function Canvas(props: Props) {
         />
       </g>
     )
+  if (sel?.kind === 'bump' && tool === 'select') {
+    const c = site.corners[sel.corner]
+    const s = buildBump(c, sel)
+    const pi = c.pi!
+    const dot1 = (p: Pt, n: Pt) => dot(sub(p, pi), n)
     handles.push(
       H('dA', s.handles.dA, (p) => patch(sel.id, { dA: round1(clamp(Math.round(dot1(p, s.nA) * 2) / 2, 0, s.limits.dMax)) }), s.nA),
       H('dB', s.handles.dB, (p) => patch(sel.id, { dB: round1(clamp(Math.round(dot1(p, s.nB) * 2) / 2, 0, s.limits.dMax)) }), s.nB),
@@ -287,6 +298,77 @@ export default function Canvas(props: Props) {
         >
           <circle r={18 * px} fill="transparent" />
           <circle r={6.5 * px} className="handle-dot" strokeWidth={2 * px} />
+        </g>,
+      ),
+    )
+  }
+
+  // a selected street: drag the lines between its lanes, and the ends of its crosswalk
+  const legSel = selected?.startsWith('leg:') && tool === 'select' ? site.legs[Number(selected.slice(4))] : null
+  const legLine = legSel ? props.lines[legSel.id] : null
+  const widths: React.ReactNode[] = []
+  if (legSel && legLine) {
+    const line = legLine
+    const lv = legView(legSel, line.hi - line.lo, design, view)
+    const dir = unit(legSel.dir)
+    const base = add(line.c, mul(dir, Math.min(24, legSel.run * 0.35)))
+    const r2 = (p: Pt): Pt => [round1(p[0]), round1(p[1])]
+    const snapCurb = (p: Pt): Pt => {
+      let best: { pt: Pt; d: number } = { pt: p, d: 25 }
+      for (const c of site.curbs) {
+        const q = closestOnPath(c, p)
+        if (q.d < best.d) best = q
+      }
+      return [round1(best.pt[0]), round1(best.pt[1])]
+    }
+    for (const [i, l] of (legSel.paint ?? []).entries()) {
+      const a = add(add(base, mul(line.n, l.o)), mul(dir, -7))
+      const b = add(add(base, mul(line.n, l.o)), mul(dir, 7))
+      widths.push(<path key={`t${i}`} d={pathD([a, b])} className={`paint-tick paint-${l.k}`} strokeWidth={3 * px} />)
+    }
+    let off = line.lo
+    lv.strips.forEach((s, i) => {
+      const lo = off
+      off += s.w
+      const mid = add(base, mul(line.n, lo + s.w / 2))
+      if (s.w * cam.k >= 22)
+        widths.push(
+          <g key={`w${i}`} className="lane-w" transform={`translate(${mid[0]} ${mid[1]}) scale(${px})`}>
+            <rect x={-15} y={-10} width={30} height={20} rx={10} />
+            <text y={4.5}>{Number.isInteger(s.w) ? s.w : s.w.toFixed(1)}</text>
+          </g>,
+        )
+      const next = lv.strips[i + 1]
+      if (!next) return
+      const hi = off + next.w
+      handles.push(
+        H(
+          `d${i}`,
+          add(base, mul(line.n, off)),
+          (p) => {
+            let at = clamp(dot(sub(p, line.c), line.n), lo + 2, hi - 2)
+            // settle onto a painted line found in the photo when one is within a foot
+            const near = (legSel.paint ?? []).filter((l) => Math.abs(l.o - at) < 1 && l.o > lo + 2 && l.o < hi - 2).sort((x, y) => Math.abs(x.o - at) - Math.abs(y.o - at))[0]
+            if (near) at = near.o
+            const w = near ? Math.round((at - lo) * 10) / 10 : Math.round((at - lo) * 2) / 2
+            const rest = Math.round((hi - lo - w) * 10) / 10
+            props.onLeg(legSel.id, { strips: lv.strips.map((x, j) => (j === i ? { ...x, w } : j === i + 1 ? { ...x, w: rest } : x)) }, false)
+          },
+          line.n,
+        ),
+      )
+    })
+    ;(['a', 'b'] as const).forEach((end) =>
+      handles.push(
+        <g
+          key={`x${end}`}
+          className="handle handle-x"
+          transform={`translate(${line[end][0]} ${line[end][1]})`}
+          {...handleProps((p) => props.onLeg(legSel.id, { cross: end === 'a' ? [snapCurb(p), r2(line.b)] : [r2(line.a), snapCurb(p)] }, false))}
+        >
+          <title>Drag to where the crosswalk meets this curb</title>
+          <circle r={18 * px} fill="transparent" />
+          <rect x={-6.5 * px} y={-6.5 * px} width={13 * px} height={13 * px} rx={3 * px} className="handle-dot" strokeWidth={2 * px} />
         </g>,
       ),
     )
@@ -333,6 +415,9 @@ export default function Canvas(props: Props) {
                   .map((x, i) => (
                     <path key={i} d={polyD(x)} className={`plan-${x.kind}`} />
                   ))}
+                {site.buildings?.map((b, i) => (
+                  <path key={`b${i}`} d={pathD(b, true)} className="plan-building" />
+                ))}
                 {site.road.map((p, i) => (
                   <path key={i} d={polyD(p)} fillRule="evenodd" className="plan-road" />
                 ))}
@@ -378,7 +463,7 @@ export default function Canvas(props: Props) {
             {site.curbs.map((c, i) => (
               <path key={i} d={pathD(c)} className={`curb curb-${backdrop}`} vectorEffect="non-scaling-stroke" />
             ))}
-            <Lanes site={site} design={design} view={view} backdrop={backdrop} lines={props.lines} selectedLeg={selected?.startsWith('leg:') ? Number(selected.slice(4)) : null} />
+            <Lanes site={site} design={design} view={view} backdrop={backdrop} lines={props.lines} selectedLeg={legSel ? legSel.id : null} selectedStrip={props.strip} />
 
             {shapes.map(({ it, o }) => (
               <g key={it.id} data-hit="item" data-id={it.id} className={`item finish-${it.finish} ${it.built && backdrop === 'photo' ? 'is-ghost' : ''}`}>
@@ -391,7 +476,7 @@ export default function Canvas(props: Props) {
 
             {tool === 'draw' && draft.length > 0 && (
               <g className="draft">
-                <path d={pathD(hover ? [...draft, hover] : draft)} vectorEffect="non-scaling-stroke" />
+                <path d={pathD(hover ? [...draft, ...(curbBetween(site.curbs, draft[draft.length - 1], hover) || []), hover] : draft)} vectorEffect="non-scaling-stroke" />
                 {draft.map((p, i) => (
                   <circle
                     key={i}
@@ -423,6 +508,7 @@ export default function Canvas(props: Props) {
                 )
               })}
 
+          {widths}
           {handles}
 
           {site.legs.map((leg) => {

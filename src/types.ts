@@ -13,6 +13,12 @@ export interface Leg {
   cut: [Pt, Pt]
   /** one-way direction relative to the intersection, or null for two-way */
   flow: 'in' | 'out' | null
+  /** feet from the left curb to the yellow centre line, read from the photo */
+  centre?: number | null
+  /** painted lines found in the photo, as offsets across the street from its centreline */
+  paint?: { o: number; k: 'y' | 'w' }[]
+  /** the state's traffic count for this street: vehicles on an average day */
+  aadt?: { n: number; cls: string | null } | null
   /** on a divided street, which side of this roadway faces the median */
   median: 'left' | 'right' | null
   osm: Record<string, string>
@@ -40,6 +46,8 @@ export interface Strip {
 export interface LegState {
   strips?: Strip[]
   xw?: Crosswalk
+  /** where the crosswalk meets each curb, when moved by hand */
+  cross?: [Pt, Pt]
 }
 
 export interface Corner {
@@ -68,6 +76,7 @@ export interface Site {
   half: number
   photo: string
   road: Poly[]
+  buildings?: Pt[][]
   curbs: Pt[][]
   extras: (Poly & { kind: 'driveway' | 'alley' | 'parking' | 'median' })[]
   legs: Leg[]

@@ -30,20 +30,28 @@ if (cmd === 'manifest') {
   const session = JSON.parse(readFileSync(arg, 'utf8'))
   let token = session.jwt
   for (const bucket of session.buckets ?? []) {
-    const form = new FormData()
-    for (const hash of bucket) {
-      const f = files.find((x) => x.hash === hash)
-      form.append(hash, new File([f.b64], hash, { type: f.type }), hash)
+    let j
+    for (let attempt = 0; ; attempt++) {
+      const form = new FormData()
+      for (const hash of bucket) {
+        const f = files.find((x) => x.hash === hash)
+        form.append(hash, new File([f.b64], hash, { type: f.type }), hash)
+      }
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/assets/upload?base64=true`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.jwt}` },
+        body: form,
+      })
+      j = await r.json()
+      if (j.success) {
+        console.error(`uploaded ${bucket.length} file(s): ${r.status}`)
+        break
+      }
+      // Cloudflare asks uploads to slow down now and then: wait and try the bucket again
+      if (attempt >= 5 || !j.errors?.some((e) => e.code === 971)) throw new Error(JSON.stringify(j.errors))
+      await new Promise((ok) => setTimeout(ok, 6000 * (attempt + 1)))
     }
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/assets/upload?base64=true`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session.jwt}` },
-      body: form,
-    })
-    const j = await r.json()
-    if (!j.success) throw new Error(JSON.stringify(j.errors))
     if (j.result?.jwt) token = j.result.jwt
-    console.error(`uploaded ${bucket.length} file(s): ${r.status}`)
   }
   console.log(token)
 }

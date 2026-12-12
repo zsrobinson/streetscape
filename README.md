@@ -36,6 +36,16 @@ files. Once the repo is on GitHub this should move to Workers Builds or `wrangle
 
 - Lanes, crossings, signals, stop signs and bus stops come from OpenStreetMap (ODbL, credit
   required). Lane layouts are a first guess from its tags plus typical widths (`src/lanes.ts`).
+- Traffic volumes come from the state's annual average daily traffic layer and feed the
+  four-lanes-to-three rule. Building outlines in the plan view come from OpenStreetMap.
+- `tools/paint.py` reads paint off the photo with plain image processing: each street is
+  resampled into a straight strip, then column and row statistics find the yellow centre line
+  (used to split the two directions), other painted lines (shown as snap guides when a street
+  is selected) and crosswalks at the mouth of each street. Full lane layouts from white lines
+  are behind `PAINT_LANES=1` because they are not reliable yet. `tools/annotate.py` makes a
+  gridded photo for reading conditions by eye.
+- A design keeps corrections to today's street (`today`, and items marked built) apart from
+  the proposal (`plan`), so corrections could later be saved per intersection and shared.
 - Curb polygons: 73% dated April 2000, 26% March 2008. Good where nothing was rebuilt.
 - Aerial photo: the state's three-inch 2025 flight (`ThreeInch/MD_ThreeInchImagery`), twice as
   sharp as the six-inch service. Use the ImageServer `exportImage` endpoint; the MapServer

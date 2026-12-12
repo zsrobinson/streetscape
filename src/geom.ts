@@ -328,3 +328,48 @@ export function crossingWidth(line: CrossLine, polys: Pt[][]) {
   }
   return Math.max(0, len - covered)
 }
+
+/** Drop points that change the shape by less than tol (Douglas-Peucker). Keeps both ends. */
+export function simplify(pts: Pt[], tol: number): Pt[] {
+  if (pts.length < 3) return pts
+  let worst = 0
+  let at = 0
+  const a = pts[0]
+  const b = pts[pts.length - 1]
+  const ab = sub(b, a)
+  const L = len(ab) || 1
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = Math.abs((pts[i][0] - a[0]) * ab[1] - (pts[i][1] - a[1]) * ab[0]) / L
+    if (d > worst) {
+      worst = d
+      at = i
+    }
+  }
+  if (worst <= tol) return [a, b]
+  return [...simplify(pts.slice(0, at + 1), tol).slice(0, -1), ...simplify(pts.slice(at), tol)]
+}
+
+/**
+ * When a and b both sit on the same curb, the curb's own points between them, so an
+ * outline drawn by tapping two spots on a curb follows it instead of cutting the corner.
+ */
+export function curbBetween(curbs: Pt[][], a: Pt, b: Pt): Pt[] | null {
+  for (const c of curbs) {
+    const pa = closestOnPath(c, a)
+    const pb = closestOnPath(c, b)
+    if (pa.d > 0.6 || pb.d > 0.6) continue
+    const key = (q: { seg: number; pt: Pt }) => q.seg + Math.min(0.999, dist(c[q.seg], q.pt) / (dist(c[q.seg], c[q.seg + 1]) || 1))
+    const closed = dist(c[0], c[c.length - 1]) < 0.5
+    const forward = (i: typeof pa, j: typeof pa): Pt[] | null =>
+      key(i) <= key(j) ? c.slice(i.seg + 1, j.seg + 1) : closed ? [...c.slice(i.seg + 1, c.length - 1), ...c.slice(0, j.seg + 1)] : null
+    const length = (pts: Pt[]) => [a, ...pts, b].reduce((n, p, i, all) => (i ? n + dist(all[i - 1], p) : 0), 0)
+    const ways = [forward(pa, pb), forward(pb, pa)?.slice().reverse() ?? null].filter((w): w is Pt[] => !!w && w.length > 0)
+    if (!ways.length) return null
+    const best = ways.sort((x, y) => length(x) - length(y))[0]
+    if (length(best) > 260) return null
+    return simplify([a, ...best, b], 0.25)
+      .slice(1, -1)
+      .map((p) => [round1(p[0]), round1(p[1])] as Pt)
+  }
+  return null
+}

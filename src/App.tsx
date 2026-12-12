@@ -3,7 +3,7 @@ import Canvas, { itemOutline, type Crossing, type Tool } from './Canvas'
 import Panel from './Panel'
 import LegPanel from './LegPanel'
 import { legView, suggestStrips } from './lanes'
-import { DEFAULT_BUMP, crossLine, crossingWidth, dot, polyArea, sub } from './geom'
+import { DEFAULT_BUMP, crossLine, crossingWidth, curbBetween, dot, polyArea, sub } from './geom'
 import { readHash, useDesign } from './store'
 import type { Area, Backdrop, Bump, Item, LegState, OwnPhoto, Pt, Site, SiteRef, View } from './types'
 
@@ -30,6 +30,12 @@ export default function App() {
   const [view, setView] = useState<View>('proposed')
   const [backdrop, setBackdrop] = useState<Backdrop>('photo')
   const [selected, setSelected] = useState<string | null>(null)
+  const [strip, setStrip] = useState(0)
+  const pickLeg = (id: number, s: number | null) => {
+    if (s != null) setStrip(s)
+    else if (selected !== `leg:${id}`) setStrip(0)
+    setSelected(`leg:${id}`)
+  }
   const [tool, setTool] = useState<Tool>('select')
   const [draft, setDraft] = useState<Pt[]>([])
   const [toast, setToast] = useState<string | null>(null)
@@ -122,7 +128,8 @@ export default function App() {
 
   const finishDraft = () => {
     if (draft.length >= 3) {
-      const item: Area = { kind: 'area', id: uid(), pts: draft, finish: 'paint', color: 1, built: view === 'existing' }
+      const tail = (site && curbBetween(site.curbs, draft[draft.length - 1], draft[0])) || []
+      const item: Area = { kind: 'area', id: uid(), pts: [...draft, ...tail], finish: 'paint', color: 1, built: view === 'existing' }
       set((d) => ({ ...d, items: [...d.items, item] }))
       setSelected(item.id)
     }
@@ -150,24 +157,35 @@ export default function App() {
           setTool('select')
         } else setSelected(null)
       } else if (e.key === 'Enter' && tool === 'draw') finishDraft()
-      else if ((e.key === 'Delete' || e.key === 'Backspace') && selected) remove(selected)
+      else if (e.key === 'Backspace' && tool === 'draw') setDraft(draft.slice(0, -1))
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && selected && !selected.startsWith('leg:')) remove(selected)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const lines = useMemo(() => (site ? site.legs.map((leg) => crossLine(site, leg)) : []), [site])
+  // where each street is crossed: today, and in the proposal (a crosswalk can be moved in either)
+  const linesToday = useMemo(
+    () => (site ? site.legs.map((leg) => crossLine(site, { ...leg, cross: design.today?.[leg.id]?.cross ?? leg.cross })) : []),
+    [site, design.today],
+  )
+  const linesPlan = useMemo(
+    () => (site ? site.legs.map((leg) => crossLine(site, { ...leg, cross: design.plan?.[leg.id]?.cross ?? design.today?.[leg.id]?.cross ?? leg.cross })) : []),
+    [site, design.today, design.plan],
+  )
+  const lines = view === 'existing' ? linesToday : linesPlan
   const crossings: Crossing[] = useMemo(() => {
     if (!site) return []
     const outline = (it: Item) => itemOutline(site, it)?.poly
     const built = design.items.filter((it) => it.built).map(outline).filter(Boolean) as Pt[][]
     const all = design.items.map(outline).filter(Boolean) as Pt[][]
     return site.legs.map((leg, i) => {
-      const line = lines[i]
-      if (!line) return { base: leg.width, existing: leg.width, proposed: leg.width }
-      return { base: crossingWidth(line, []), existing: crossingWidth(line, built), proposed: crossingWidth(line, all) }
+      const now = linesToday[i]
+      const plan = linesPlan[i]
+      if (!now || !plan) return { base: leg.width, existing: leg.width, proposed: leg.width }
+      return { base: crossingWidth(now, []), existing: crossingWidth(now, built), proposed: crossingWidth(plan, all) }
     })
-  }, [site, design, lines])
+  }, [site, design, linesToday, linesPlan])
 
   const reclaimed = useMemo(() => {
     if (!site) return 0
@@ -176,7 +194,7 @@ export default function App() {
 
   const selLeg = selected?.startsWith('leg:') && site ? site.legs[Number(selected.slice(4))] ?? null : null
   const legKey = view === 'existing' ? 'today' : 'plan'
-  const setLeg = (id: number, p: LegState) => set((d) => ({ ...d, [legKey]: { ...d[legKey], [id]: { ...d[legKey]?.[id], ...p } } }))
+  const setLeg = (id: number, p: LegState, record = true) => set((d) => ({ ...d, [legKey]: { ...d[legKey], [id]: { ...d[legKey]?.[id], ...p } } }), record)
   const resetLeg = (id: number) =>
     set((d) => {
       const next = { ...d[legKey] }
@@ -274,6 +292,9 @@ export default function App() {
           backdrop={backdrop}
           selected={selLeg ? selected : (visibleSel?.id ?? null)}
           onSelect={setSelected}
+          onPickLeg={pickLeg}
+          onLeg={setLeg}
+          strip={selLeg ? strip : null}
           onAddBump={addBump}
           tool={tool}
           draft={draft}
@@ -325,7 +346,10 @@ export default function App() {
 
       {tool === 'draw' && (
         <div className="draw-bar" style={{ top: pad.t + 10 }}>
-          <span>{draft.length < 3 ? 'Tap along the curb to outline the area.' : 'Tap the first point, or Finish, to close the shape.'}</span>
+          <span>{draft.length < 3 ? 'Tap the corners of the area. Two taps on a curb follow the curb.' : 'Tap the first point, or Finish, to close the shape.'}</span>
+          <button type="button" className="btn" disabled={!draft.length} onClick={() => setDraft(draft.slice(0, -1))}>
+            Back
+          </button>
           <button type="button" className="btn btn-primary" disabled={draft.length < 3} onClick={finishDraft}>
             Finish
           </button>
@@ -351,6 +375,8 @@ export default function App() {
               width={lines[selLeg.id]!.hi - lines[selLeg.id]!.lo}
               view={view}
               lv={legView(selLeg, lines[selLeg.id]!.hi - lines[selLeg.id]!.lo, design, view)}
+              sel={strip}
+              onSel={setStrip}
               onChange={(p) => setLeg(selLeg.id, p)}
               onReset={() => resetLeg(selLeg.id)}
               onDone={() => setSelected(null)}
@@ -365,7 +391,7 @@ export default function App() {
             onChange={change}
             onRemove={remove}
             onDone={() => setSelected(null)}
-            onLeg={(id) => setSelected(`leg:${id}`)}
+            onLeg={(id) => pickLeg(id, null)}
             onSuggest={suggest}
           />
           )}

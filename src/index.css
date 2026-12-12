@@ -905,3 +905,57 @@ button:disabled {
   width: 100%;
   height: 36px;
 }
+
+/* ---------- direct editing ---------- */
+.strip {
+  pointer-events: all;
+}
+.strip-select {
+  fill: var(--accent);
+  fill-opacity: 0.32;
+  pointer-events: none;
+}
+.leg-select {
+  stroke-width: 1.5;
+}
+.handle-x .handle-dot {
+  fill: var(--accent);
+  stroke: #fff;
+}
+.lane-w {
+  pointer-events: none;
+}
+.lane-w rect {
+  fill: rgb(22 25 29 / 0.82);
+}
+.lane-w text {
+  fill: #fff;
+  font: 600 12px 'Geist Variable', system-ui, sans-serif;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.plan-building {
+  fill: #d9d6ce;
+  stroke: #cbc7be;
+  stroke-width: 0.4;
+}
+.fact {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.paint-tick {
+  fill: none;
+  stroke: #35d6ff;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.paint-tick.paint-y {
+  stroke: #ffd21f;
+}
+
+.row-wrap {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
