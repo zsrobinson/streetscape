@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Area, Backdrop, Bump, Design, Item, Pt, Site, View } from './types'
-import { add, buildBump, clamp, closestOnPath, cornerAnchor, dist, dot, mul, pathD, round1, sub, unit } from './geom'
+import type { Area, Backdrop, Bump, Design, Item, OwnPhoto, Pt, Site, View } from './types'
+import { add, buildBump, clamp, closestOnPath, cornerAnchor, dist, dot, mul, pathD, round1, sub, unit, type CrossLine } from './geom'
+import Lanes from './Lanes'
 
 export const PAINTS = ['#d9c08e', '#3fa7a0', '#e8735a', '#5b8def', '#f2c94c']
 export type Tool = 'select' | 'draw'
@@ -26,6 +27,10 @@ interface Props {
   setDraft: (pts: Pt[]) => void
   onFinishDraft: () => void
   crossings: Crossing[]
+  lines: (CrossLine | null)[]
+  own: OwnPhoto | null
+  aligning: boolean
+  onOwn: (p: Partial<OwnPhoto>) => void
   pad: { t: number; r: number; b: number; l: number }
   narrow: boolean
 }
@@ -79,6 +84,7 @@ export default function Canvas(props: Props) {
   const camRef = useRef(cam)
   camRef.current = cam
   const [hover, setHover] = useState<Pt | null>(null)
+  const ownGrab = useRef<Pt | null>(null)
 
   useLayoutEffect(() => {
     const el = wrap.current!
@@ -213,6 +219,7 @@ export default function Canvas(props: Props) {
     }
     if (hit?.dataset.hit === 'corner') return props.onAddBump(Number(hit.dataset.id))
     if (hit?.dataset.hit === 'item') return onSelect(hit.dataset.id!)
+    if (hit?.dataset.hit === 'leg') return onSelect(`leg:${hit.dataset.id}`)
     onSelect(null)
   }
 
@@ -234,7 +241,7 @@ export default function Canvas(props: Props) {
   })
 
   const patch = (id: string, p: Partial<Bump> | Partial<Area>) =>
-    set((d) => ({ items: d.items.map((it) => (it.id === id ? ({ ...it, ...p } as Item) : it)) }), false)
+    set((d) => ({ ...d, items: d.items.map((it) => (it.id === id ? ({ ...it, ...p } as Item) : it)) }), false)
 
   const sel = shapes.find((s) => s.it.id === selected)?.it
   const px = 1 / cam.k // feet per screen pixel
@@ -306,6 +313,13 @@ export default function Canvas(props: Props) {
           <clipPath id="site-clip">
             <rect x={-half} y={-half} width={half * 2} height={half * 2} rx={6} />
           </clipPath>
+          <clipPath id="road-clip">
+            <path d={site.road.map(polyD).join('')} clipRule="evenodd" />
+          </clipPath>
+          <pattern id="hatch" width={3} height={3} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width={3} height={3} fill="#4a4e55" />
+            <rect width={0.7} height={3} fill="#fff" />
+          </pattern>
         </defs>
         <g transform={`translate(${cam.tx} ${cam.ty}) scale(${cam.k})`}>
           <g clipPath="url(#site-clip)">
@@ -329,9 +343,42 @@ export default function Canvas(props: Props) {
                   ))}
               </g>
             )}
+            {props.own && backdrop === 'photo' && (
+              <image
+                href={props.own.url}
+                x={-props.own.w / 2}
+                y={-props.own.w / props.own.aspect / 2}
+                width={props.own.w}
+                height={props.own.w / props.own.aspect}
+                opacity={props.own.opacity}
+                preserveAspectRatio="none"
+                transform={`translate(${props.own.x} ${props.own.y}) rotate(${props.own.rot})`}
+                className={props.aligning ? 'own is-aligning' : 'own'}
+                {...(props.aligning
+                  ? {
+                      onPointerDown: (e: React.PointerEvent) => {
+                        e.stopPropagation()
+                        ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+                        const p = toWorld(e)
+                        ownGrab.current = [p[0] - props.own!.x, p[1] - props.own!.y]
+                      },
+                      onPointerMove: (e: React.PointerEvent) => {
+                        const g = ownGrab.current
+                        if (!g || !(e.currentTarget as Element).hasPointerCapture(e.pointerId)) return
+                        const p = toWorld(e)
+                        props.onOwn({ x: p[0] - g[0], y: p[1] - g[1] })
+                      },
+                      onPointerUp: () => {
+                        ownGrab.current = null
+                      },
+                    }
+                  : {})}
+              />
+            )}
             {site.curbs.map((c, i) => (
               <path key={i} d={pathD(c)} className={`curb curb-${backdrop}`} vectorEffect="non-scaling-stroke" />
             ))}
+            <Lanes site={site} design={design} view={view} backdrop={backdrop} lines={props.lines} selectedLeg={selected?.startsWith('leg:') ? Number(selected.slice(4)) : null} />
 
             {shapes.map(({ it, o }) => (
               <g key={it.id} data-hit="item" data-id={it.id} className={`item finish-${it.finish} ${it.built && backdrop === 'photo' ? 'is-ghost' : ''}`}>
@@ -385,7 +432,7 @@ export default function Canvas(props: Props) {
             const to = view === 'proposed' ? x.proposed : x.existing
             const changed = Math.abs(from - to) > 0.05
             return (
-              <g key={leg.id} className="leg-label" transform={`translate(${p[0]} ${p[1]}) scale(${px})`}>
+              <g key={leg.id} className="leg-label" data-hit="leg" data-id={leg.id} transform={`translate(${p[0]} ${p[1]}) scale(${px})`}>
                 <foreignObject x={-90} y={-26} width={180} height={52}>
                   <div className="leg-pill-wrap">
                     <div className="leg-pill">

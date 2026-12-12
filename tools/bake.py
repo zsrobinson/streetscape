@@ -13,15 +13,20 @@ usage: python3 tools/bake.py [slug ...]      (raw downloads are cached in tools/
 import json, math, os, subprocess, sys, urllib.parse
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union, substring, linemerge
+from pyproj import Transformer
+
+TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
+TO_SP = Transformer.from_crs(4326, 2248, always_xy=True)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "tools", ".cache")
 EOP = "https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/Edgeofavement/FeatureServer/0/query"
 CL = "https://baltegis.baltimorecity.gov/mapping/rest/services/Address_Points/Street_Centerline_Native/FeatureServer/0/query"
-IMG = "https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer/exportImage"  # the MapServer export sometimes returns blank tiles
+IMG = "https://mdgeodata.md.gov/imagery/rest/services/ThreeInch/MD_ThreeInchImagery/ImageServer/exportImage"  # 2025 flight, 3 in per pixel
+OSM = "https://api.openstreetmap.org/api/0.6/map.json"
 SR = "2248"
 HALF = 210.0      # half-size of the baked square, feet
-FTPP = 0.3        # photo resolution, feet per pixel (source is 0.5)
+FTPP = 0.2        # photo resolution, feet per pixel (source is 0.25)
 CUT = 70.0        # how far up each leg the model extends, feet
 
 
@@ -104,7 +109,16 @@ def bake(spec):
     eop = fetch_json(EOP, dict(geo, outFields="OBJECTID_1,SUBTYPE,SRCDATE"), f"{d}/eop.json")["features"]
     cl = fetch_json(CL, dict(geo, outFields="OBJECTID,feanme,dirpre,featype,subtype,oneway,speed,sha_class"), f"{d}/cl.json")["features"]
     px = int(round(2 * HALF / FTPP))
-    fetch(IMG, {"bbox": env, "bboxSR": SR, "imageSR": SR, "size": f"{px},{px}", "format": "jpg", "f": "image"}, f"{d}/photo.jpg")
+    fetch(IMG, {"bbox": env, "bboxSR": SR, "imageSR": SR, "size": f"{px},{px}", "format": "jpg", "compressionQuality": 82,
+                "interpolation": "RSP_BilinearInterpolation", "f": "image"}, f"{d}/photo3.jpg")
+    w_, s_ = TO_LL.transform(bb[0], bb[1]); e_, n_ = TO_LL.transform(bb[2], bb[3])
+    osm = fetch_json(OSM, {"bbox": f"{w_:.6f},{s_:.6f},{e_:.6f},{n_:.6f}"}, f"{d}/osm.json")["elements"]
+    onode = {el["id"]: TO_SP.transform(el["lon"], el["lat"]) for el in osm if el["type"] == "node"}
+    ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
+             "pedestrian", "primary_link", "secondary_link", "tertiary_link", "trunk_link", "busway"}
+    oways = [(el.get("tags", {}), LineString([onode[i] for i in el["nodes"] if i in onode]))
+             for el in osm if el["type"] == "way" and el.get("tags", {}).get("highway") in ROADS and len(el["nodes"]) > 1]
+    otagged = [(el.get("tags", {}), Point(onode[el["id"]])) for el in osm if el["type"] == "node" and el.get("tags")]
 
     # 2. roadway = dissolved road + intersection polygons (removes the cut lines between them)
     by = {}
@@ -141,7 +155,8 @@ def bake(spec):
                 if piece.geom_type != "LineString" or piece.length < 25:
                     continue
                 pts = list(piece.coords)
-                if Point(pts[-1]).distance(A) < Point(pts[0]).distance(A):
+                rev = Point(pts[-1]).distance(A) < Point(pts[0]).distance(A)
+                if rev:
                     piece = LineString(pts[::-1])
                 if Point(piece.coords[0]).distance(A) > 2:
                     continue
@@ -155,10 +170,68 @@ def bake(spec):
                     continue
                 s = min(cs, key=lambda g: g.distance(p1))
                 name = title(" ".join(v for v in (a.get("dirpre"), a.get("feanme"), a.get("featype")) if v))
-                legs.append({"name": name, "oneway": a.get("oneway"), "speed": a.get("speed"),
+                ow = (a.get("oneway") or "").strip()
+                flow = None if ow not in ("FT", "TF") else ("out" if (ow == "FT") != rev else "in")
+                run = min(piece.length, 170.0)
+                legs.append({"flow": flow, "piece": substring(piece, 0, run), "run": run,
+                             "name": name, "oneway": a.get("oneway"), "speed": a.get("speed"),
                              "cls": a.get("sha_class"), "exit": piece.coords[0], "at": (p1.x, p1.y),
                              "dir": (ux, uy), "width": s.length, "cut": list(s.coords)})
     legs.sort(key=lambda l: math.atan2(l["exit"][0] - ac.x, l["exit"][1] - ac.y))  # clockwise from north
+
+    # 4b. what OpenStreetMap says about each leg: lanes, direction, bike and parking tags, crossing, stop sign
+    for l in legs:
+        q = l["piece"].interpolate(min(40.0, l["piece"].length * 0.5))
+        best = None
+        for tags, geom in oways:
+            dd = geom.distance(q)
+            if dd > 22:
+                continue
+            s0 = geom.project(q)
+            g0 = geom.interpolate(max(s0 - 5, 0)); g1 = geom.interpolate(min(s0 + 5, geom.length))
+            gx, gy = unit(g1.x - g0.x, g1.y - g0.y)
+            al = gx * l["dir"][0] + gy * l["dir"][1]
+            if abs(al) < 0.8:
+                continue
+            if best is None or dd < best[0]:
+                best = (dd, tags, al)
+        o = {}
+        if best:
+            _, tags, al = best
+            o = {k: v for k, v in tags.items() if k in ("highway", "lanes", "lanes:forward", "lanes:backward", "maxspeed", "turn:lanes", "width")
+                 or k.startswith(("cycleway", "parking", "busway", "lanes:bus", "bus:lanes"))}
+            if tags.get("oneway") in ("yes", "-1"):
+                fwd = (tags["oneway"] == "yes") == (al > 0)
+                l["flow"] = "out" if fwd else "in"
+            elif tags.get("oneway") == "no" or (tags.get("lanes:forward") and tags.get("lanes:backward")):
+                l["flow"] = None
+            o["along"] = "out" if al > 0 else "in"   # which way the OSM way is drawn, for forward/backward tags
+        l["osm"] = o
+        mouth = Point(l["exit"])
+        xw = None; stop = False
+        for tags, pt in otagged:
+            if tags.get("highway") == "crossing" and pt.distance(mouth) < 45 and pt.distance(l["piece"]) < 14:
+                mk = tags.get("crossing:markings") or ("no" if tags.get("crossing") == "unmarked" else "yes")
+                kind = "none" if mk == "no" else ("ladder" if any(w in mk for w in ("zebra", "ladder", "dashes")) else "lines")
+                if xw is None or kind != "none":
+                    xw = kind
+            if tags.get("highway") == "stop" and pt.distance(l["piece"]) < 14 and pt.distance(mouth) < 90:
+                stop = True
+        l["xw"] = xw; l["stop"] = stop
+    for l in legs:
+        l["median"] = None
+        for m in legs:
+            if m is l or m["name"] != l["name"] or l["dir"][0] * m["dir"][0] + l["dir"][1] * m["dir"][1] < 0.9:
+                continue
+            off = (m["exit"][0] - l["exit"][0]) * l["dir"][1] - (m["exit"][1] - l["exit"][1]) * l["dir"][0]
+            if abs(off) > 12:
+                l["median"] = "right" if off > 0 else "left"
+    centre = Point(cx, cy)
+    signal = any((t.get("highway") == "traffic_signals" or t.get("crossing") == "traffic_signals") and
+                 (pt.distance(A) < 25) for t, pt in otagged)
+    control = "signal" if signal else ("stop" if any(l["stop"] for l in legs) else None)
+    stops = [{"name": t.get("name"), "routes": t.get("route_ref"), "pt": (pt.x, pt.y)} for t, pt in otagged
+             if t.get("highway") == "bus_stop" and pt.distance(centre) < 200]
 
     # 5. corners = curb between neighbouring legs
     ext = road.exterior
@@ -255,9 +328,14 @@ def bake(spec):
     out = {
         "slug": slug, "name": spec["name"], "note": spec.get("note"),
         "origin": {"x": round(cx, 2), "y": round(cy, 2), "crs": "EPSG:2248"},
-        "half": HALF, "photo": f"/photo/{slug}.jpg",
+        "half": HALF, "photo": f"/photo/{slug}.jpg", "control": control,
+        "busStops": [{"name": b["name"], "routes": b["routes"], "at": L(b["pt"])} for b in stops],
+        "seed": spec.get("seed", []),
         "road": rings(road), "curbs": curbs, "extras": extras,
         "legs": [{"id": i, "name": l["name"], "oneway": l["oneway"], "speed": l["speed"], "cls": l["cls"],
+                  "flow": l["flow"], "median": l["median"], "osm": l["osm"], "xw": (spec.get("xw") or {}).get(str(i), l["xw"]), "stop": l["stop"], "run": round(l["run"], 1),
+                  "line": [L(p) for p in l["piece"].simplify(0.3).coords],
+                  "strips": (spec.get("strips") or {}).get(str(i)),
                   "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1),
                   "cut": [L(l["cut"][0]), L(l["cut"][-1])]} for i, l in enumerate(legs)],
         "corners": [dict({"id": i, "legA": c["legA"], "legB": c["legB"], "ok": c["ok"], "why": c.get("why")},
@@ -267,9 +345,12 @@ def bake(spec):
     }
     with open(os.path.join(ROOT, "public", "data", f"{slug}.json"), "w") as f:
         json.dump(out, f, separators=(",", ":"))
-    subprocess.run(["cp", f"{d}/photo.jpg", os.path.join(ROOT, "public", "photo", f"{slug}.jpg")], check=True)
+    subprocess.run(["cp", f"{d}/photo3.jpg", os.path.join(ROOT, "public", "photo", f"{slug}.jpg")], check=True)
     print(f"{slug}: {len(legs)} legs, {sum(c['ok'] for c in corners)}/{len(corners)} corners fitted, "
           f"{len(out['road'])} road polys, {len(curbs)} curb lines, {len(extras)} extras")
+    for l in out["legs"]:
+        print("   leg", l["id"], l["name"], "| flow", l["flow"], "| xw", l["xw"], "| stop", l["stop"], "|", {k: v for k, v in l["osm"].items() if k != "along"})
+    print("   control", control, "| bus", [(b["name"], b["routes"]) for b in stops])
     return {"slug": slug, "name": spec["name"], "note": spec.get("note")}
 
 

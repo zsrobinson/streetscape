@@ -34,7 +34,12 @@ files. Once the repo is on GitHub this should move to Workers Builds or `wrangle
 
 ## Data notes
 
+- Lanes, crossings, signals, stop signs and bus stops come from OpenStreetMap (ODbL, credit
+  required). Lane layouts are a first guess from its tags plus typical widths (`src/lanes.ts`).
 - Curb polygons: 73% dated April 2000, 26% March 2008. Good where nothing was rebuilt.
-- Aerial photo: 2025 for Baltimore City. Use the ImageServer `exportImage` endpoint;
-  the MapServer `export` endpoint intermittently returns blank images.
+- Aerial photo: the state's three-inch 2025 flight (`ThreeInch/MD_ThreeInchImagery`), twice as
+  sharp as the six-inch service. Use the ImageServer `exportImage` endpoint; the MapServer
+  `export` endpoint intermittently returns blank images. Six-inch flights back to 2010 are
+  also served, which would allow a then-and-now slider.
+- Crash data was not reachable: the state's open-data crash table now requires a login.
 - The city's curb layer has no licence stated. The state imagery asks for acknowledgement.

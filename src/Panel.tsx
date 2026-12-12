@@ -11,6 +11,7 @@ interface Props {
   onChange: (id: string, patch: Partial<Bump> | Partial<Area>) => void
   onRemove: (id: string) => void
   onDone: () => void
+  onLeg: (id: number) => void
 }
 
 function Stepper(p: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
@@ -86,7 +87,7 @@ function Finishes({ item, onChange }: { item: Item; onChange: (p: Partial<Item>)
   )
 }
 
-export default function Panel({ site, view, item, crossings, reclaimed, onChange, onRemove, onDone }: Props) {
+export default function Panel({ site, view, item, crossings, reclaimed, onChange, onRemove, onDone, onLeg }: Props) {
   if (item?.kind === 'bump') {
     const c = site.corners[item.corner]
     const A = site.legs[c.legA]
@@ -150,6 +151,8 @@ export default function Panel({ site, view, item, crossings, reclaimed, onChange
     )
   }
 
+  const routes = [...new Set(site.busStops.flatMap((b) => (b.routes ?? '').split(';')).filter(Boolean))].sort()
+  const speeds = [...new Set(site.legs.map((l) => l.speed).filter((v): v is number => !!v && v > 5))].sort((a, b) => a - b)
   return (
     <div className="panel">
       <header className="panel-head">
@@ -158,15 +161,20 @@ export default function Panel({ site, view, item, crossings, reclaimed, onChange
           {site.note && <p>{site.note}</p>}
         </div>
       </header>
+      <ul className="facts">
+        <li>{site.control === 'signal' ? 'Traffic signal' : site.control === 'stop' ? `Stop signs on ${[...new Set(site.legs.filter((l) => l.stop).map((l) => l.name))].join(' and ') || 'the side street'}` : 'No signal or stop signs on record'}</li>
+        {routes.length > 0 && <li>Bus {routes.length > 1 ? 'routes' : 'route'} {routes.join(', ')} {routes.length > 1 ? 'stop' : 'stops'} here</li>}
+        {speeds.length > 0 && <li>Posted {speeds.length > 1 ? `${speeds[0]} to ${speeds[speeds.length - 1]}` : speeds[0]} mph</li>}
+      </ul>
       <table className="legs">
-        <caption>Crossing distance, curb to curb</caption>
+        <caption>Crossing distance, curb to curb. Tap a street to edit its lanes.</caption>
         <tbody>
           {site.legs.map((leg) => {
             const x = crossings[leg.id]
             const from = view === 'proposed' ? x.existing : x.base
             const to = view === 'proposed' ? x.proposed : x.existing
             return (
-              <tr key={leg.id}>
+              <tr key={leg.id} onClick={() => onLeg(leg.id)} className="leg-row">
                 <th scope="row">
                   {leg.name} <small>{side(leg.dir)}</small>
                 </th>
@@ -182,7 +190,7 @@ export default function Panel({ site, view, item, crossings, reclaimed, onChange
       <p className="hint">
         {view === 'existing'
           ? 'This is the street today. Tap a + to mark a bump-out that already exists, or draw an area the city data is missing.'
-          : 'Tap a + on a corner to add a bump-out, or draw an area to reclaim pavement anywhere.'}
+          : 'Tap a street to change its lanes, a + to add a bump-out, or draw an area to reclaim pavement anywhere.'}
       </p>
     </div>
   )

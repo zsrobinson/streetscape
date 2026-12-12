@@ -11,6 +11,33 @@ export interface Leg {
   dir: Pt
   width: number
   cut: [Pt, Pt]
+  /** one-way direction relative to the intersection, or null for two-way */
+  flow: 'in' | 'out' | null
+  /** on a divided street, which side of this roadway faces the median */
+  median: 'left' | 'right' | null
+  osm: Record<string, string>
+  xw: Crosswalk | null
+  stop: boolean
+  run: number
+  line: Pt[]
+  /** curated lane layout, when someone has checked it against the photo */
+  strips: Strip[] | null
+}
+
+export type StripKind = 'drive' | 'turn' | 'parking' | 'bike' | 'bus' | 'buffer' | 'median'
+export type Crosswalk = 'none' | 'lines' | 'ladder'
+
+/** One lane-like band of a street. Listed left to right, looking away from the intersection. */
+export interface Strip {
+  k: StripKind
+  w: number
+  /** travel direction: toward the intersection, away from it, or both (a centre turn lane) */
+  d?: 'in' | 'out' | 'both'
+}
+
+export interface LegState {
+  strips?: Strip[]
+  xw?: Crosswalk
 }
 
 export interface Corner {
@@ -43,6 +70,9 @@ export interface Site {
   extras: (Poly & { kind: 'driveway' | 'alley' | 'parking' | 'median' })[]
   legs: Leg[]
   corners: Corner[]
+  control: 'signal' | 'stop' | null
+  busStops: { name: string | null; routes: string | null; at: Pt }[]
+  seed: Item[]
 }
 
 export interface SiteRef {
@@ -82,6 +112,22 @@ export type Item = Bump | Area
 
 export interface Design {
   items: Item[]
+  /** corrections to what is on the street today, by leg id */
+  today?: Record<number, LegState>
+  /** the proposal, by leg id; a leg without an entry stays as it is today */
+  plan?: Record<number, LegState>
+}
+
+/** A photo the person supplied, laid over the map. Kept in this browser tab only. */
+export interface OwnPhoto {
+  url: string
+  aspect: number
+  x: number
+  y: number
+  /** width on the ground, feet */
+  w: number
+  rot: number
+  opacity: number
 }
 
 export type View = 'existing' | 'proposed'

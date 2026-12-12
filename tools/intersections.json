@@ -10,7 +10,60 @@
       "HOWARD",
       "N"
     ],
-    "note": "City data still shows a slip lane on the west side that has since been closed and turned into a plaza."
+    "note": "The city's curb data still shows a slip lane on the west side. It has since been closed and turned into a plaza.",
+    "xw": {
+      "0": "ladder",
+      "2": "none",
+      "3": "ladder",
+      "4": "ladder"
+    },
+    "seed": [
+      {
+        "kind": "area",
+        "id": "plaza",
+        "pts": [
+          [
+            -25.0,
+            -46
+          ],
+          [
+            -20.4,
+            -6.0
+          ],
+          [
+            -19.7,
+            15.0
+          ],
+          [
+            -23.8,
+            19.2
+          ],
+          [
+            -58.1,
+            21.1
+          ],
+          [
+            -63.9,
+            16.6
+          ],
+          [
+            -77.0,
+            -7.9
+          ],
+          [
+            -30.5,
+            -37.2
+          ],
+          [
+            -24.65,
+            -40.9
+          ]
+        ],
+        "finish": "concrete",
+        "color": 0,
+        "built": true
+      }
+    ]
   },
   {
     "slug": "biddlebond",

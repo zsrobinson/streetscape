@@ -4,8 +4,9 @@ import type { Design } from './types'
 const EMPTY: Design = { items: [] }
 
 function encode(d: Design) {
-  if (!d.items.length) return ''
-  const json = JSON.stringify(d.items)
+  const extra = (d.today && Object.keys(d.today).length) || (d.plan && Object.keys(d.plan).length)
+  if (!d.items.length && !extra) return ''
+  const json = JSON.stringify(extra ? d : d.items)
   return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
@@ -13,8 +14,9 @@ function decode(s: string): Design {
   if (!s) return EMPTY
   try {
     const json = decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))
-    const items = JSON.parse(json)
-    return Array.isArray(items) ? { items } : EMPTY
+    const v = JSON.parse(json)
+    if (Array.isArray(v)) return { items: v }
+    return v && Array.isArray(v.items) ? (v as Design) : EMPTY
   } catch {
     return EMPTY
   }
