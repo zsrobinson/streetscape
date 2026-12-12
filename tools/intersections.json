@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "howard26",
+    "name": "W 26th St & N Howard St",
+    "a": [
+      "26TH",
+      "W"
+    ],
+    "b": [
+      "HOWARD",
+      "N"
+    ],
+    "note": "City data still shows a slip lane on the west side that has since been closed and turned into a plaza."
+  },
+  {
+    "slug": "biddlebond",
+    "name": "E Biddle St & N Bond St",
+    "a": [
+      "BIDDLE",
+      "E"
+    ],
+    "b": [
+      "BOND",
+      "N"
+    ],
+    "note": "Already has painted bump-outs on all four corners."
+  },
+  {
+    "slug": "belairwhite",
+    "name": "Belair Rd & White Ave",
+    "a": [
+      "BELAIR",
+      ""
+    ],
+    "b": [
+      "WHITE",
+      ""
+    ],
+    "note": "A skewed arterial crossing with an island."
+  },
+  {
+    "slug": "greenmount33",
+    "name": "Greenmount Ave & E 33rd St",
+    "a": [
+      "33RD",
+      "E"
+    ],
+    "b": [
+      "GREENMOUNT",
+      ""
+    ],
+    "note": "33rd St is divided by a wide median."
+  },
+  {
+    "slug": "remington27",
+    "name": "Remington Ave & W 27th St",
+    "a": [
+      "27TH",
+      "W"
+    ],
+    "b": [
+      "REMINGTON",
+      ""
+    ],
+    "note": "Has a painted plaza and bump-outs that are newer than the city's curb data."
+  },
+  {
+    "slug": "northmaryland",
+    "name": "W North Ave & Maryland Ave",
+    "a": [
+      "NORTH",
+      "W"
+    ],
+    "b": [
+      "MARYLAND",
+      ""
+    ],
+    "note": "A wide arterial with bus lanes, a median and a two-way cycle track."
+  }
+]
