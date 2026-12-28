@@ -1,77 +1,28 @@
-"""Bake existing conditions for each intersection in tools/intersections.json.
+"""Bake every intersection in Baltimore into the small files the app loads.
 
-Pulls the City of Baltimore edge-of-pavement polygons and street centerlines and
-the State of Maryland six-inch aerial photo, all in Maryland State Plane feet
-(EPSG:2248), then derives the model the editor starts from: a clean curb line,
-legs with curb-to-curb widths, and corners with fitted tangent lines.
+For each junction (tools/junctions.py) this derives the model the editor starts from: a clean
+curb line, the streets that leave it with their curb-to-curb width, corners with fitted tangent
+lines, and what is painted between the curbs today (tools/lanes.py, tools/paint.py).
 
-Output coordinates are local feet: x east of the intersection centre, y SOUTH of
-it (screen orientation), so the editor never has to flip an axis.
+Output coordinates are local feet: x east of the intersection centre, y SOUTH of it (screen
+orientation), so the app never has to flip an axis.
 
-usage: python3 tools/bake.py [slug ...]      (raw downloads are cached in tools/.cache)
+usage: python3 tools/bake.py                 every intersection (4 processes)
+       python3 tools/bake.py SLUG [SLUG ...]  just these, printed as they go
 """
-import json, math, os, subprocess, sys, urllib.parse
-from shapely.geometry import Polygon, LineString, Point, box
-from shapely.ops import unary_union, substring, linemerge
+import collections, json, math, multiprocessing as mp, os, re, sys, time
 from pyproj import Transformer
-import numpy as np
-from PIL import Image, ImageDraw
-import paint
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import linemerge, substring, unary_union
+import junctions, lanes, paint
+from city import City, ROOT, title, unit
 
 TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
-TO_SP = Transformer.from_crs(4326, 2248, always_xy=True)
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(ROOT, "tools", ".cache")
-EOP = "https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/Edgeofavement/FeatureServer/0/query"
-CL = "https://baltegis.baltimorecity.gov/mapping/rest/services/Address_Points/Street_Centerline_Native/FeatureServer/0/query"
-IMG = "https://mdgeodata.md.gov/imagery/rest/services/ThreeInch/MD_ThreeInchImagery/ImageServer/exportImage"  # 2025 flight, 3 in per pixel
-OSM = "https://api.openstreetmap.org/api/0.6/map.json"
-AADT = "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/query"
-SR = "2248"
-HALF = 210.0      # half-size of the baked square, feet
-FTPP = 0.2        # photo resolution, feet per pixel (source is 0.25)
-CUT = 70.0        # how far up each leg the model extends, feet
-
-
-def fetch(url, params, dest):
-    if not os.path.exists(dest):
-        q = urllib.parse.urlencode(params)
-        subprocess.run(["curl", "-sS", "-m", "90", "-o", dest, url + "?" + q], check=True)
-    return dest
-
-
-def fetch_json(url, params, dest):
-    with open(fetch(url, params, dest)) as f:
-        d = json.load(f)
-    if "error" in d:
-        os.remove(dest)
-        raise SystemExit(f"service error for {dest}: {d['error']}")
-    return d
-
-
-def title(s):
-    out = []
-    for w in s.split():
-        lw = w.lower()
-        out.append(lw if lw[:1].isdigit() else lw.capitalize())
-    return " ".join(out)
-
-
-def esri_poly(feature):
-    outer, holes = [], []
-    for ring in feature["geometry"]["rings"]:
-        if len(ring) < 4:
-            continue
-        area2 = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:]))
-        (holes if area2 > 0 else outer).append(Polygon(ring).buffer(0))  # clockwise = outer
-    g = unary_union(outer)
-    return g.difference(unary_union(holes)) if holes else g
-
-
-def unit(x, y):
-    n = math.hypot(x, y) or 1.0
-    return x / n, y / n
+TO_WM = Transformer.from_crs(2248, 3857, always_xy=True)
+OUT = os.path.join(ROOT, "public", "data")
+FIXES = os.path.join(ROOT, "tools", "intersections.json")
+HALF = 210.0
+CURB_YEAR = "2000 to 2008"
 
 
 def fit_line(pts):
@@ -86,360 +37,408 @@ def fit_line(pts):
     return (mx, my), (dx, dy), rms
 
 
-def bake(spec):
-    slug = spec["slug"]
-    d = os.path.join(CACHE, slug)
-    os.makedirs(d, exist_ok=True)
+def parts(g, kind):
+    return [x for x in (g.geoms if hasattr(g, "geoms") else [g]) if x.geom_type == kind and not x.is_empty]
 
-    # 1. find the node where the two named streets meet
-    def segs(name, dirpre, dest):
-        where = f"feanme='{name}' AND subtype='STRPRD'" + (f" AND dirpre='{dirpre}'" if dirpre else "")
-        return fetch_json(CL, {"where": where, "outFields": "OBJECTID", "outSR": SR, "f": "json"}, dest)["features"]
-    fa = segs(*spec["a"], f"{d}/cl_a.json"); fb = segs(*spec["b"], f"{d}/cl_b.json")
-    ends = [p for f in fa for path in f["geometry"]["paths"] for p in (path[0], path[-1])]
-    nodes = []
-    for f in fb:
-        for path in f["geometry"]["paths"]:
-            for p in (path[0], path[-1]):
-                if any(math.dist(p, e) < 3 for e in ends) and not any(math.dist(p, n) < 5 for n in nodes):
-                    nodes.append(p)
-    if not nodes:
-        raise SystemExit(f"{slug}: the two streets share no node")
-    cx = sum(n[0] for n in nodes) / len(nodes); cy = sum(n[1] for n in nodes) / len(nodes)
-    bb = (cx - HALF, cy - HALF, cx + HALF, cy + HALF)
-    env = ",".join(f"{v:.2f}" for v in bb)
-    geo = {"geometry": env, "geometryType": "esriGeometryEnvelope", "inSR": SR,
-           "spatialRel": "esriSpatialRelIntersects", "outSR": SR, "f": "json"}
-    eop = fetch_json(EOP, dict(geo, outFields="OBJECTID_1,SUBTYPE,SRCDATE"), f"{d}/eop.json")["features"]
-    cl = fetch_json(CL, dict(geo, outFields="OBJECTID,feanme,dirpre,featype,subtype,oneway,speed,sha_class"), f"{d}/cl.json")["features"]
-    px = int(round(2 * HALF / FTPP))
-    fetch(IMG, {"bbox": env, "bboxSR": SR, "imageSR": SR, "size": f"{px},{px}", "format": "jpg", "compressionQuality": 82,
-                "interpolation": "RSP_BilinearInterpolation", "f": "image"}, f"{d}/photo3.jpg")
-    w_, s_ = TO_LL.transform(bb[0], bb[1]); e_, n_ = TO_LL.transform(bb[2], bb[3])
-    osm = fetch_json(OSM, {"bbox": f"{w_:.6f},{s_:.6f},{e_:.6f},{n_:.6f}"}, f"{d}/osm.json")["elements"]
-    onode = {el["id"]: TO_SP.transform(el["lon"], el["lat"]) for el in osm if el["type"] == "node"}
-    ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
-             "pedestrian", "primary_link", "secondary_link", "tertiary_link", "trunk_link", "busway"}
-    oways = [(el.get("tags", {}), LineString([onode[i] for i in el["nodes"] if i in onode]))
-             for el in osm if el["type"] == "way" and el.get("tags", {}).get("highway") in ROADS and len(el["nodes"]) > 1]
-    big = ",".join(f"{v:.0f}" for v in (cx - 500, cy - 500, cx + 500, cy + 500))
-    aadt = fetch_json(AADT, {"geometry": big, "geometryType": "esriGeometryEnvelope", "inSR": SR, "spatialRel": "esriSpatialRelIntersects",
-                             "outSR": SR, "outFields": "ROADNAME,AADT,NUM_LANES,F_SYSTEM_DESC", "f": "json"}, f"{d}/aadt.json")["features"]
-    counts = [(f["attributes"], LineString(p)) for f in aadt for p in (f.get("geometry") or {}).get("paths", []) if len(p) > 1]
-    otagged = [(el.get("tags", {}), Point(onode[el["id"]])) for el in osm if el["type"] == "node" and el.get("tags")]
 
-    # 2. roadway = dissolved road + intersection polygons (removes the cut lines between them)
-    by = {}
-    for f in eop:
-        by.setdefault((f["attributes"].get("SUBTYPE") or "?").strip(), []).append(esri_poly(f))
-    road = unary_union(by.get("RDPVD", []) + by.get("RDINT", []) + by.get("RDUPD", [])).buffer(0.4).buffer(-0.4)
-    parts = list(road.geoms) if road.geom_type == "MultiPolygon" else [road]
-    road = min(parts, key=lambda p: p.distance(Point(cx, cy)))
+def heading(line, s, reach=12.0):
+    a = line.interpolate(max(s - reach, 0)); b = line.interpolate(min(s + reach, line.length))
+    return unit(b.x - a.x, b.y - a.y)
 
-    # 3. intersection area = the intersection polygons at the matched nodes, grown through neighbours
-    ints = by.get("RDINT", [])
-    sel = [p for p in ints if any(p.distance(Point(n)) < 15 for n in nodes)]
-    grew = True
-    while grew:
-        grew = False
-        for p in ints:
-            if not any(p is s for s in sel) and any(p.distance(s) < 1 for s in sel):
-                sel.append(p); grew = True
-    A = unary_union(sel).buffer(0.5)
-    ac = A.centroid
 
-    # 4. legs = road centerlines leaving that area
+def chord(road, p, d, reach=150.0):
+    """The stretch of pavement across the street at p, square to direction d -> (left, right) offsets in feet."""
+    n = (d[1], -d[0])                                     # right of travel, y pointing north
+    line = LineString([(p[0] - n[0] * reach, p[1] - n[1] * reach), (p[0] + n[0] * reach, p[1] + n[1] * reach)])
+    best = None
+    for g in parts(line.intersection(road), "LineString"):
+        o = sorted((c[0] - p[0]) * n[0] + (c[1] - p[1]) * n[1] for c in (g.coords[0], g.coords[-1]))
+        gap = 0 if o[0] <= 2 and o[1] >= -2 else min(abs(o[0]), abs(o[1]))
+        if gap < 20 and (best is None or gap < best[0]):
+            best = (gap, o)
+    return best[1] if best else None
+
+
+def measure(road, leg):
+    """Curb-to-curb frame of a street: offsets of both curbs from its centreline, away from the flare at its mouth."""
+    piece, L = leg["piece"], leg["piece"].length
+    lo_s, hi_s = (30.0, min(L - 8, 120.0)) if L > 60 else (L * 0.4, L * 0.75)
+    got = []
+    s = lo_s
+    while s <= hi_s + 0.1:
+        p = piece.interpolate(s)
+        c = chord(road, (p.x, p.y), heading(piece, s))
+        if c:
+            got.append((s, c[0], c[1]))
+        s += 6.0
+    if not got:
+        return None
+    w = sorted(c[2] - c[1] for c in got)
+    near = [c for c in got if c[2] - c[1] <= w[len(w) // 4] * 1.25 + 1.5]   # skip driveways and side-street mouths
+    lo = sorted(c[1] for c in near)[len(near) // 2]; hi = sorted(c[2] for c in near)[len(near) // 2]
+    return lo, hi, got
+
+
+def fit_corner(road, l1, l2):
+    """The curb between two neighbouring streets, with a straight line fitted to each side of its curve."""
+    def side(l, right):
+        n = (l["dir"][1], -l["dir"][0]); o = l["hi"] if right else l["lo"]
+        return (l["at"][0] + n[0] * o, l["at"][1] + n[1] * o)
+    p, q = side(l1, True), side(l2, False)                # streets run clockwise, so l1's right curb meets l2's left curb
+    rings = [r for g in parts(road, "Polygon") for r in [g.exterior, *g.interiors]]
+    ring = min(rings, key=lambda r: Point(p).distance(r) + Point(q).distance(r))
+    if Point(p).distance(ring) > 4 or Point(q).distance(ring) > 4:
+        return {"ok": False, "why": "This corner sits on an island."}
+    sp, sq = ring.project(Point(p)), ring.project(Point(q))
+    lo, hi = sorted((sp, sq))
+    path = substring(ring, lo, hi)
+    if path.length > ring.length / 2:
+        joined = linemerge([g for g in (substring(ring, hi, ring.length), substring(ring, 0, lo)) if g.length > 0]) if lo > 0 or hi < ring.length else path
+        path = joined
+    if path.geom_type != "LineString" or path.length < 20 or path.length > 420:
+        return {"ok": False, "why": "The curb here is not a simple corner."}
+    n = int(path.length)
+    P = [path.interpolate(float(s)) for s in range(n + 1)]
+    P = [(pt.x, pt.y) for pt in P]
+    if math.dist(P[0], p) > math.dist(P[-1], p):
+        P.reverse()
+    head = [math.atan2(P[min(k + 2, n)][1] - P[max(k - 2, 0)][1], P[min(k + 2, n)][0] - P[max(k - 2, 0)][0]) for k in range(n + 1)]
+    dh = [((head[k + 1] - head[k] + math.pi) % (2 * math.pi)) - math.pi for k in range(n)]
+    # the corner's curve: the run of steady turning with the largest total, allowing brief straight bits inside it
+    best = (0.0, 0, 0); k = 0; tol = math.radians(0.8)
+    while k < n:
+        if abs(dh[k]) > tol:
+            j = k; sign = dh[k] > 0; tot = 0.0; last = k; calm = 0
+            while j < n and calm <= 4 and not (abs(dh[j]) > tol and (dh[j] > 0) != sign):
+                if abs(dh[j]) > tol:
+                    last = j; calm = 0
+                else:
+                    calm += 1
+                tot += dh[j]; j += 1
+            if abs(tot) > abs(best[0]):
+                best = (tot, k, last + 1)
+            k = last + 1
+        else:
+            k += 1
+    tot, i0, i1 = best
+    c = {"ok": False, "path": P}
+    if abs(tot) < math.radians(30):
+        return {**c, "why": "The curb here has no clear corner."}
+    A = P[max(0, i0 - 45): max(0, i0 - 1)]; B = P[min(n, i1 + 2): min(n + 1, i1 + 46)]
+    # too little straight curb: borrow the street's own direction through the curve's end
+    def line(pts, end, away, leg):
+        if len(pts) >= 8:
+            (x, y), d, rms = fit_line(pts)
+            if rms <= 2.0:
+                return (x, y), d if (away[0] - end[0]) * d[0] + (away[1] - end[1]) * d[1] >= 0 else (-d[0], -d[1])
+        return end, leg["dir"]
+    (ax, ay), (adx, ady) = line(A, P[i0], P[0], l1)
+    (bx, by), (bdx, bdy) = line(B, P[i1], P[-1], l2)
+    den = adx * bdy - ady * bdx
+    theta = math.degrees(math.acos(max(-1, min(1, adx * bdx + ady * bdy))))
+    if abs(den) < 0.3 or not 35 <= theta <= 145:
+        return {**c, "why": "The curbs here do not meet at a regular angle."}
+    t = ((bx - ax) * bdy - (by - ay) * bdx) / den
+    pi = (ax + adx * t, ay + ady * t)
+    if math.dist(pi, P[(i0 + i1) // 2]) > 60:
+        return {**c, "why": "The curbs here do not meet at a regular angle."}
+    # the fitted lines must run along the curb they stand for, or a bump-out drawn from them would float
+    path_ = LineString(P)
+    ra = (P[0][0] - pi[0]) * adx + (P[0][1] - pi[1]) * ady; rb = (P[-1][0] - pi[0]) * bdx + (P[-1][1] - pi[1]) * bdy
+    for r, d in ((ra, (adx, ady)), (rb, (bdx, bdy))):
+        if r < 14 or Point(pi[0] + d[0] * r, pi[1] + d[1] * r).distance(path_) > 5:
+            return {**c, "why": "There is too little straight curb next to this corner."}
+    return {"ok": True, "path": P, "pi": pi, "a": (adx, ady), "b": (bdx, bdy), "angle": theta, "radius": max((i1 - i0) - 4, 0) / abs(tot)}
+
+
+def geometry(city, J):
+    """Pavement, streets and corners of one junction, in state plane feet."""
+    ac = J.area.centroid
+    cx, cy = ac.x, ac.y
+    reach = max([HALF] + [min(330.0, math.hypot(l["piece"].coords[0][0] - cx, l["piece"].coords[0][1] - cy) + 150.0) for l in J.legs])
+    bb = (cx - reach, cy - reach, cx + reach, cy + reach)
+    near = city.pave.near(box(*bb), 40)
+    road = unary_union([g for k, g in near if k in ("RDPVD", "RDINT", "RDUPD")])
+    if road.is_empty:
+        return None
+    road = road.buffer(0.4, join_style="mitre").buffer(-0.4, join_style="mitre")
+    polys = parts(road, "Polygon")
+    road = min(polys, key=lambda p: p.distance(ac))
+    if road.distance(ac) > 60:
+        return None
+    if J.synthetic:
+        # no intersection polygon on file: take the pavement where the streets' own widths overlap
+        R = 14.0
+        J.area = road.intersection(ac.buffer(R)).buffer(0.5) if road.intersects(ac.buffer(R)) else ac.buffer(R)
     legs = []
-    for f in cl:
-        a = f["attributes"]
-        if a.get("subtype") != "STRPRD":
+    for l in J.legs:
+        m = measure(road, l)
+        if not m or m[1] - m[0] < 8:
             continue
-        for path in f["geometry"]["paths"]:
-            line = LineString(path)
-            if not line.intersects(A) or line.within(A):
-                continue
-            outside = line.difference(A)
-            for piece in (outside.geoms if hasattr(outside, "geoms") else [outside]):
-                if piece.geom_type != "LineString" or piece.length < 25:
-                    continue
-                pts = list(piece.coords)
-                rev = Point(pts[-1]).distance(A) < Point(pts[0]).distance(A)
-                if rev:
-                    piece = LineString(pts[::-1])
-                if Point(piece.coords[0]).distance(A) > 2:
-                    continue
-                dist = min(CUT, piece.length * 0.6)
-                p0 = piece.interpolate(max(dist - 8, 0)); p1 = piece.interpolate(dist)
-                ux, uy = unit(p1.x - p0.x, p1.y - p0.y)
-                cut = LineString([(p1.x - uy * 150, p1.y + ux * 150), (p1.x + uy * 150, p1.y - ux * 150)])
-                x = cut.intersection(road)
-                cs = [g for g in (x.geoms if hasattr(x, "geoms") else [x]) if g.geom_type == "LineString"]
-                if not cs:
-                    continue
-                s = min(cs, key=lambda g: g.distance(p1))
-                name = title(" ".join(v for v in (a.get("dirpre"), a.get("feanme"), a.get("featype")) if v))
-                ow = (a.get("oneway") or "").strip()
-                flow = None if ow not in ("FT", "TF") else ("out" if (ow == "FT") != rev else "in")
-                run = min(piece.length, 170.0)
-                legs.append({"flow": flow, "piece": substring(piece, 0, run), "run": run,
-                             "name": name, "oneway": a.get("oneway"), "speed": a.get("speed"),
-                             "cls": a.get("sha_class"), "exit": piece.coords[0], "at": (p1.x, p1.y),
-                             "dir": (ux, uy), "width": s.length, "cut": list(s.coords)})
-    legs.sort(key=lambda l: math.atan2(l["exit"][0] - ac.x, l["exit"][1] - ac.y))  # clockwise from north
-
-    # 4b. what OpenStreetMap says about each leg: lanes, direction, bike and parking tags, crossing, stop sign
-    for l in legs:
-        q = l["piece"].interpolate(min(40.0, l["piece"].length * 0.5))
-        best = None
-        for tags, geom in oways:
-            dd = geom.distance(q)
-            if dd > 22:
-                continue
-            s0 = geom.project(q)
-            g0 = geom.interpolate(max(s0 - 5, 0)); g1 = geom.interpolate(min(s0 + 5, geom.length))
-            gx, gy = unit(g1.x - g0.x, g1.y - g0.y)
-            al = gx * l["dir"][0] + gy * l["dir"][1]
-            if abs(al) < 0.8:
-                continue
-            if best is None or dd < best[0]:
-                best = (dd, tags, al)
-        o = {}
-        if best:
-            _, tags, al = best
-            o = {k: v for k, v in tags.items() if k in ("highway", "lanes", "lanes:forward", "lanes:backward", "maxspeed", "turn:lanes", "width")
-                 or k.startswith(("cycleway", "parking", "busway", "lanes:bus", "bus:lanes"))}
-            if tags.get("oneway") in ("yes", "-1"):
-                fwd = (tags["oneway"] == "yes") == (al > 0)
-                l["flow"] = "out" if fwd else "in"
-            elif tags.get("oneway") == "no" or (tags.get("lanes:forward") and tags.get("lanes:backward")):
-                l["flow"] = None
-            o["along"] = "out" if al > 0 else "in"   # which way the OSM way is drawn, for forward/backward tags
-        l["osm"] = o
-        hit = None
-        for attrs, geom in counts:
-            dd = geom.distance(q)
-            if dd > 60 or not attrs.get("AADT"):
-                continue
-            s0 = geom.project(q)
-            g0 = geom.interpolate(max(s0 - 10, 0)); g1 = geom.interpolate(min(s0 + 10, geom.length))
-            gx, gy = unit(g1.x - g0.x, g1.y - g0.y)
-            if abs(gx * l["dir"][0] + gy * l["dir"][1]) < 0.8:
-                continue
-            if hit is None or dd < hit[0]:
-                hit = (dd, attrs)
-        l["aadt"] = {"n": int(hit[1]["AADT"]), "cls": hit[1].get("F_SYSTEM_DESC")} if hit else None
-        mouth = Point(l["exit"])
-        xw = None; stop = False
-        for tags, pt in otagged:
-            if tags.get("highway") == "crossing" and pt.distance(mouth) < 45 and pt.distance(l["piece"]) < 14:
-                mk = tags.get("crossing:markings") or ("no" if tags.get("crossing") == "unmarked" else "yes")
-                kind = "none" if mk == "no" else ("ladder" if any(w in mk for w in ("zebra", "ladder", "dashes")) else "lines")
-                if xw is None or kind != "none":
-                    xw = kind
-            if tags.get("highway") == "stop" and pt.distance(l["piece"]) < 14 and pt.distance(mouth) < 90:
-                stop = True
-        l["xw"] = xw; l["stop"] = stop
+        lo, hi, prof = m
+        s = min(45.0, l["piece"].length * 0.55)
+        p = l["piece"].interpolate(s)
+        l.update(lo=lo, hi=hi, prof=prof, width=hi - lo, dir=heading(l["piece"], s, 25), at=(p.x, p.y), exit=l["piece"].coords[0], run=l["piece"].length)
+        legs.append(l)
+    # two lines drawn over the same pavement are one street
+    keep = []
+    for l in sorted(legs, key=lambda l: -l["run"]):
+        if not any(m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.94 and
+                   abs((l["at"][0] - m["at"][0]) * m["dir"][1] - (l["at"][1] - m["at"][1]) * m["dir"][0]) < 9 and math.dist(l["exit"], m["exit"]) < 60 for m in keep):
+            keep.append(l)
+    legs = sorted(keep, key=lambda l: math.atan2(l["at"][0] - cx, l["at"][1] - cy))      # clockwise, starting from the south
+    if len(legs) < 3 or len({l["key"] for l in legs}) < 2:
+        return None
     for l in legs:
         l["median"] = None
         for m in legs:
-            if m is l or m["name"] != l["name"] or l["dir"][0] * m["dir"][0] + l["dir"][1] * m["dir"][1] < 0.9:
+            if m is l or m["key"] != l["key"] or l["dir"][0] * m["dir"][0] + l["dir"][1] * m["dir"][1] < 0.9:
                 continue
-            off = (m["exit"][0] - l["exit"][0]) * l["dir"][1] - (m["exit"][1] - l["exit"][1]) * l["dir"][0]
+            off = (m["at"][0] - l["at"][0]) * l["dir"][1] - (m["at"][1] - l["at"][1]) * l["dir"][0]
             if abs(off) > 12:
                 l["median"] = "right" if off > 0 else "left"
-    # 4c. read the paint off the photo: lane lines along each street, crosswalks across its mouth
-    photo = np.asarray(Image.open(f"{d}/photo3.jpg").convert("RGB"), dtype=float)
-    debug = []
+    return dict(cx=cx, cy=cy, bb=bb, half=reach, near=near, road=road, legs=legs)
+
+
+def corners_of(road, legs):
+    # legs run clockwise, so the right-hand curb of each meets the left-hand curb of the next
+    out = []
+    n = len(legs)
+    for i in range(n):
+        a, b = i, (i + 1) % n
+        l1, l2 = legs[a], legs[b]
+        if l1["key"] == l2["key"] and l1["dir"][0] * l2["dir"][0] + l1["dir"][1] * l2["dir"][1] > 0.9:
+            out.append({"legA": a, "legB": b, "ok": False, "why": "median"})
+            continue
+        c = fit_corner(road, l1, l2)
+        out.append({"legA": a, "legB": b, **c})
+    return out
+
+
+def crossing_line(road, legs, corners, i):
+    """Where people cross street i when no crosswalk is painted: corner to corner, just outside the curves."""
+    l = legs[i]; d = l["dir"]; n = (d[1], -d[0]); ex = l["exit"]
+    left = right = None
+    for c in corners:
+        if not c["ok"] or i not in (c["legA"], c["legB"]):
+            continue
+        v = c["a"] if c["legA"] == i else c["b"]
+        st = c["radius"] / math.tan(math.radians(c["angle"]) / 2) + 4
+        m = (c["pi"][0] + v[0] * st, c["pi"][1] + v[1] * st)
+        if (m[0] - ex[0]) * n[0] + (m[1] - ex[1]) * n[1] < 0:
+            left = m
+        else:
+            right = m
+    along = lambda p: (p[0] - ex[0]) * d[0] + (p[1] - ex[1]) * d[1]
+    if left and right and max(along(left), along(right)) < l["run"] * 0.7 + 10:
+        L = math.dist(left, right); u = ((right[0] - left[0]) / L, (right[1] - left[1]) / L)
+        inside = LineString([left, right]).intersection(road).length
+        if abs(u[0] * n[0] + u[1] * n[1]) > 0.85 and L < l["width"] * 1.5 + 4 and inside > L - 4:
+            return snap_cross(road, left, right)
+    base = [along(p) for p in (left, right) if p]
+    for st in sorted({max(2.0, b) for b in base} or {4.0}) + [6.0, 12.0, 20.0, 30.0]:
+        if st > l["run"] * 0.7:
+            continue
+        p = l["piece"].interpolate(st); h = heading(l["piece"], max(st, 14))
+        c = chord(road, (p.x, p.y), h)
+        if c and c[1] - c[0] <= l["width"] * 1.35 + 3:
+            nn = (h[1], -h[0])
+            return [(p.x + nn[0] * c[0], p.y + nn[1] * c[0]), (p.x + nn[0] * c[1], p.y + nn[1] * c[1])]
+    p = l["at"]
+    return [(p[0] + n[0] * l["lo"], p[1] + n[1] * l["lo"]), (p[0] + n[0] * l["hi"], p[1] + n[1] * l["hi"])]
+
+
+def snap_cross(road, a, b):
+    """Extend or trim a crossing so that both ends sit exactly on the curb."""
+    L = math.dist(a, b) or 1.0
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    line = LineString([(m[0] - u[0] * (L / 2 + 14), m[1] - u[1] * (L / 2 + 14)), (m[0] + u[0] * (L / 2 + 14), m[1] + u[1] * (L / 2 + 14))])
+    best = None
+    for g in parts(line.intersection(road), "LineString"):
+        o = sorted((c[0] - m[0]) * u[0] + (c[1] - m[1]) * u[1] for c in (g.coords[0], g.coords[-1]))
+        gap = 0 if o[0] <= 0 <= o[1] else min(abs(o[0]), abs(o[1]))
+        if best is None or gap < best[0]:
+            best = (gap, o)
+    if not best or best[1][1] - best[1][0] < 6:
+        return [a, b]
+    o = best[1]
+    return [(m[0] + u[0] * o[0], m[1] + u[1] * o[0]), (m[0] + u[0] * o[1], m[1] + u[1] * o[1])]
+
+
+def slugify(names):
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", " ".join(names).lower().replace("'", ""))).strip("-")
+
+
+def place_names(legs):
+    """Street names, the busiest first, then in the order they are met."""
+    rank = {"PART": 0, "MART": 1, "COLL": 2, "FWY": 0}
+    by = collections.OrderedDict()
+    for l in legs:
+        k = l["name"]
+        r = (rank.get((l["cls"] or "").strip(), 3), -l["width"])
+        by[k] = min(by.get(k, (9, 0)), r)
+    names = sorted(by, key=lambda k: by[k])
+    # "E Biddle St" and "W Biddle St" at a dividing line read better as one name
+    base = lambda n: re.sub(r"^[NSEW] ", "", n)
+    out = []
+    for n in names:
+        if base(n) not in [base(o) for o in out]:
+            out.append(n)
+    return out
+
+
+def bake(city, J, slug, name, fix=None, photo=True):
+    g = J.geom
+    cx, cy, bb, road, legs = g["cx"], g["cy"], g["bb"], g["road"], g["legs"]
+    corners = corners_of(road, legs)
+    img = paint.Photo(bb) if photo else None
+    ctx = lanes.Context(city, J, legs, road, img)
     for i, l in enumerate(legs):
-        nrm = (l["dir"][1], -l["dir"][0])
-        offs = sorted((p[0] - l["at"][0]) * nrm[0] + (p[1] - l["at"][1]) * nrm[1] for p in (l["cut"][0], l["cut"][-1]))
-        lo_, hi_ = offs
-        lines, colour, dbg = paint.lane_lines(photo, bb, l["piece"], lo_, hi_, l["run"])
-        l["paint"] = None; l["pxw"] = None; l["pcross"] = None
-        ys_ = [o for o, k_, _ in lines if k_ == "y"]
-        # distance from the left curb to the yellow centre line, and every painted line found (for snapping in the editor)
-        l["centre"] = round((ys_[0] + ys_[-1]) / 2 - lo_, 1) if ys_ and ys_[-1] - ys_[0] < 15 else None
-        l["plines"] = [{"o": round(o, 1), "k": k_} for o, k_, _ in lines]
-        if colour is not None:
-            flow = (spec.get("flow") or {}).get(str(i), l["flow"])
-            # full lane layouts from white lines are not reliable enough yet, so they stay off by default
-            l["paint"] = paint.strips_from_lines(lo_, hi_, lines, flow, colour) if os.environ.get("PAINT_LANES") else None
-            asphalt = float(np.median(0.3 * colour[1][:, 0] + 0.59 * colour[1][:, 1] + 0.11 * colour[1][:, 2]))
-            found, prof = paint.crosswalk(photo, bb, l["piece"], lo_, hi_, asphalt)
-            if found:
-                l["pxw"] = found[0]
-                # the chord across the roadway one foot inside the near edge of the paint
-                p0 = l["piece"].interpolate(0.0)
-                c = (p0.x + l["dir"][0] * (found[1] + 1), p0.y + l["dir"][1] * (found[1] + 1)) if found[1] < 0 else None
-                if c is None:
-                    m = l["piece"].interpolate(found[1] + 1); c = (m.x, m.y)
-                chord = LineString([(c[0] - nrm[0] * 150, c[1] - nrm[1] * 150), (c[0] + nrm[0] * 150, c[1] + nrm[1] * 150)]).intersection(road)
-                segs_ = [g for g in (chord.geoms if hasattr(chord, "geoms") else [chord]) if g.geom_type == "LineString"]
-                if segs_:
-                    sg = min(segs_, key=lambda g: g.distance(Point(c)))
-                    ends = sorted(sg.coords, key=lambda p: (p[0] - c[0]) * nrm[0] + (p[1] - c[1]) * nrm[1])
-                    if sg.distance(Point(c)) < 3 and sg.length < l["width"] * 1.5:
-                        l["pcross"] = [ends[0], ends[-1]]
-            debug.append((i, l["name"], lo_, hi_, lines, dbg, found))
-        print("   paint", i, l["name"], "| centre", l["centre"], "| lines", len(lines), "| crosswalk", l["pxw"])
-    if debug:
-        tiles = []
-        for i, name, lo_, hi_, lines, dbg, found in debug:
-            s_list, o_list, st, _w, _y = dbg
-            im = Image.fromarray(np.clip(st, 0, 255).astype("uint8")).resize((len(o_list) * 3, len(s_list) * 2))
-            dr = ImageDraw.Draw(im)
-            for o, k, _ in lines:
-                x = (o - o_list[0]) / paint.DO * 3
-                dr.line([(x, 0), (x, 14)], fill=(255, 220, 0) if k == "y" else (0, 255, 255), width=3)
-            for o in (lo_, hi_):
-                x = (o - o_list[0]) / paint.DO * 3
-                dr.line([(x, 0), (x, im.height)], fill=(255, 0, 255), width=1)
-            dr.text((4, im.height - 14), f"{i} {name}", fill=(255, 255, 255))
-            tiles.append(im)
-        sheet = Image.new("RGB", (sum(t.width for t in tiles) + 8 * len(tiles), max(t.height for t in tiles)), (20, 20, 20))
-        x = 0
-        for t in tiles:
-            sheet.paste(t, (x, 0)); x += t.width + 8
-        sheet.save(f"{d}/paint-debug.png")
+        l["geo_cross"] = crossing_line(road, legs, corners, i)
+    lanes.read(ctx, fix or {})
 
-    centre = Point(cx, cy)
-    signal = any((t.get("highway") == "traffic_signals" or t.get("crossing") == "traffic_signals") and
-                 (pt.distance(A) < 25) for t, pt in otagged)
-    control = "signal" if signal else ("stop" if any(l["stop"] for l in legs) else None)
-    stops = [{"name": t.get("name"), "routes": t.get("route_ref"), "pt": (pt.x, pt.y)} for t, pt in otagged
-             if t.get("highway") == "bus_stop" and pt.distance(centre) < 200]
-
-    # 5. corners = curb between neighbouring legs
-    ext = road.exterior
-    corners = []
-    for i, l1 in enumerate(legs):
-        if len(legs) < 2:
-            break
-        l2 = legs[(i + 1) % len(legs)]
-        _, p, q = min((math.dist(p, q), p, q) for p in (l1["cut"][0], l1["cut"][-1]) for q in (l2["cut"][0], l2["cut"][-1]))
-        c = {"legA": i, "legB": (i + 1) % len(legs), "ok": False}
-        corners.append(c)
-        if Point(p).distance(ext) > 3 or Point(q).distance(ext) > 3:
-            c["why"] = "This corner sits on an island."
-            continue
-        sp, sq = ext.project(Point(p)), ext.project(Point(q))
-        lo, hi = sorted((sp, sq))
-        path = substring(ext, lo, hi)
-        if path.length > ext.length / 2:
-            path = linemerge([substring(ext, hi, ext.length), substring(ext, 0, lo)])
-        if path.geom_type != "LineString" or path.length < 20 or path.length > 400:
-            c["why"] = "The curb here is not a simple corner."
-            continue
-        n = int(path.length)
-        P = [path.interpolate(float(s)) for s in range(n + 1)]
-        P = [(pt.x, pt.y) for pt in P]
-        if math.dist(P[0], p) > math.dist(P[-1], p):
-            P.reverse()
-        head = [math.atan2(P[min(k + 2, n)][1] - P[max(k - 2, 0)][1], P[min(k + 2, n)][0] - P[max(k - 2, 0)][0]) for k in range(n + 1)]
-        dh = [((head[k + 1] - head[k] + math.pi) % (2 * math.pi)) - math.pi for k in range(n)]
-        best = (0.0, 0, 0); k = 0
-        while k < n:
-            if abs(dh[k]) > math.radians(0.8):
-                j = k; sign = dh[k] > 0; tot = 0.0
-                while j < n and abs(dh[j]) > math.radians(0.8) and (dh[j] > 0) == sign:
-                    tot += dh[j]; j += 1
-                if abs(tot) > abs(best[0]):
-                    best = (tot, k, j)
-                k = j
-            else:
-                k += 1
-        tot, i0, i1 = best
-        c["path"] = P
-        if abs(tot) < math.radians(30):
-            c["why"] = "The curb here has no clear corner."
-            continue
-        A_pts = P[max(0, i0 - 45): max(0, i0 - 1)]
-        B_pts = P[min(n, i1 + 2): min(n + 1, i1 + 46)]
-        if len(A_pts) < 8 or len(B_pts) < 8:
-            c["why"] = "There is too little straight curb next to this corner."
-            continue
-        (ax, ay), (adx, ady), ra = fit_line(A_pts)
-        (bx, by_), (bdx, bdy), rb = fit_line(B_pts)
-        if (P[0][0] - P[i0][0]) * adx + (P[0][1] - P[i0][1]) * ady < 0:
-            adx, ady = -adx, -ady
-        if (P[-1][0] - P[i1][0]) * bdx + (P[-1][1] - P[i1][1]) * bdy < 0:
-            bdx, bdy = -bdx, -bdy
-        den = adx * bdy - ady * bdx
-        theta = math.degrees(math.acos(max(-1, min(1, adx * bdx + ady * bdy))))
-        if abs(den) < 0.3 or not (45 <= theta <= 135) or max(ra, rb) > 2.0:
-            c["why"] = "The curbs here do not meet at a regular angle."
-            continue
-        t = ((bx - ax) * bdy - (by_ - ay) * bdx) / den
-        pi = (ax + adx * t, ay + ady * t)
-        mid = P[(i0 + i1) // 2]
-        if math.dist(pi, mid) > 45:
-            c["why"] = "The curbs here do not meet at a regular angle."
-            continue
-        c.update(ok=True, pi=pi, a=(adx, ady), b=(bdx, bdy), angle=theta,
-                 radius=max((i1 - i0) - 4, 0) / abs(tot))
-
-    # 6. write, in local screen-oriented feet
-    L = lambda p: [round(p[0] - cx, 2), round(cy - p[1], 2)]
-    V = lambda v: [round(v[0], 5), round(-v[1], 5)]
-    clipbox = box(*bb)
-    def rings(geom, tol=0.15):
+    L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
+    V = lambda v: [round(v[0], 4), round(-v[1], 4)]
+    clip = box(*bb)
+    def rings(geom, tol=0.15, least=4):
         out = []
-        g = geom.intersection(clipbox)
-        for poly in (g.geoms if hasattr(g, "geoms") else [g]):
-            if poly.geom_type != "Polygon" or poly.area < 4:
-                continue
-            poly = poly.simplify(tol)
-            out.append({"outer": [L(p) for p in poly.exterior.coords],
-                        "holes": [[L(p) for p in r.coords] for r in poly.interiors]})
+        for poly in parts(geom.intersection(clip), "Polygon"):
+            if poly.area >= least:
+                poly = poly.simplify(tol)
+                out.append({"outer": [L(p) for p in poly.exterior.coords[:-1]], "holes": [[L(p) for p in r.coords[:-1]] for r in poly.interiors if Polygon(r).area > 4]})
         return out
     inner = box(bb[0] + 0.6, bb[1] + 0.6, bb[2] - 0.6, bb[3] - 0.6)
     curb = road.boundary.intersection(inner)
     curb = linemerge(curb) if curb.geom_type == "MultiLineString" else curb
-    curbs = [[L(p) for p in g.simplify(0.1).coords] for g in (curb.geoms if hasattr(curb, "geoms") else [curb]) if g.length > 3]
+    curbs = [[L(p) for p in c.simplify(0.12).coords] for c in parts(curb, "LineString") if c.length > 3]
     extras = []
     for kind, key in (("driveway", "DWPVD"), ("alley", "ALYPVD"), ("parking", "PRKNG"), ("median", "MEDPVD"), ("median", "MEDUPD")):
-        for g in by.get(key, []):
-            for r in rings(g, 0.3):
-                extras.append({"kind": kind, **r})
-    buildings = []
-    for el in osm:
-        if el["type"] == "way" and "building" in el.get("tags", {}) and len(el["nodes"]) > 3:
-            pts = [onode[i] for i in el["nodes"] if i in onode]
-            if len(pts) > 3:
-                buildings += [r["outer"] for r in rings(Polygon(pts).buffer(0), 0.5)]
+        for k, geom in g["near"]:
+            if k == key:
+                extras += [{"kind": kind, **r} for r in rings(geom, 0.4, 20)]
+    others = [r for k, geom in g["near"] if k in ("RDPVD", "RDINT", "RDUPD") and geom.distance(road) > 1 for r in rings(geom, 0.4, 20)]
+    extras += [{"kind": "road", **r} for r in others]
+    buildings = [r["outer"] for b in city.buildings.near(clip) for r in rings(b, 0.6, 40)]
+    lon, lat = TO_LL.transform(cx, cy)
+    # the photo comes from a web-mercator tile cache; over a few hundred feet that is a plain affine map
+    m0 = TO_WM.transform(cx, cy); mx = TO_WM.transform(cx + 100, cy); my = TO_WM.transform(cx, cy - 100)
+    merc = [round(m0[0], 3), round(m0[1], 3), *(round(v, 7) for v in ((mx[0] - m0[0]) / 100, (mx[1] - m0[1]) / 100, (my[0] - m0[0]) / 100, (my[1] - m0[1]) / 100))]
+    hood = next((a.get("Name") for a, _ in city.hoods.near(Point(cx, cy))), None) if city.hoods else None
     out = {
-        "slug": slug, "name": spec["name"], "note": spec.get("note"),
-        "origin": {"x": round(cx, 2), "y": round(cy, 2), "crs": "EPSG:2248"},
-        "half": HALF, "photo": f"/photo/{slug}.jpg", "control": control,
-        "busStops": [{"name": b["name"], "routes": b["routes"], "at": L(b["pt"])} for b in stops],
-        "seed": spec.get("seed", []),
+        "slug": slug, "name": name, "hood": hood, "note": (fix or {}).get("note"),
+        "at": [round(lon, 6), round(lat, 6)], "merc": merc, "half": round(g["half"], 1),
+        "control": ctx.control, "stops": ctx.stops(L), "seed": (fix or {}).get("seed", []),
         "road": rings(road), "buildings": buildings, "curbs": curbs, "extras": extras,
-        "legs": [{"id": i, "name": l["name"], "oneway": l["oneway"], "speed": l["speed"], "cls": l["cls"],
-                  "aadt": l.get("aadt"), "centre": l.get("centre"), "paint": l.get("plines") or [], "flow": (spec.get("flow") or {}).get(str(i), l["flow"]), "median": l["median"], "osm": l["osm"], "xw": (spec.get("xw") or {}).get(str(i), l.get("pxw") or l["xw"]), "stop": l["stop"], "run": round(l["run"], 1),
-                  "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-                  "strips": (spec.get("strips") or {}).get(str(i)) or l.get("paint"),
-                  "src": "checked" if (spec.get("strips") or {}).get(str(i)) else ("paint" if l.get("paint") else None),
-                  "cross": (spec.get("cross") or {}).get(str(i)) or ([L(p) for p in l["pcross"]] if l.get("pcross") else None),
-                  "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1),
-                  "cut": [L(l["cut"][0]), L(l["cut"][-1])]} for i, l in enumerate(legs)],
+        "legs": [{
+            "id": i, "name": l["name"], "speed": l["speed"] if (l["speed"] or 0) > 5 else None, "cls": (l["cls"] or "").strip() or None,
+            "flow": l["flow"], "median": l["median"], "aadt": l["aadt"], "stop": l["stop"],
+            "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1), "lo": round(l["lo"], 1), "hi": round(l["hi"], 1),
+            "run": round(l["run"], 1), "line": [L(p) for p in l["piece"].simplify(0.3).coords],
+            "strips": l["strips"], "sure": l["sure"], "why": l["why"],
+            "xw": l["xw"], "xwSure": l["xw_sure"], "cross": [L(p) for p in l["cross"]], "paint": l["marks"],
+        } for i, l in enumerate(legs)],
         "corners": [dict({"id": i, "legA": c["legA"], "legB": c["legB"], "ok": c["ok"], "why": c.get("why")},
-                         **({"path": [L(p) for p in c["path"]]} if "path" in c else {}),
-                         **({"pi": L(c["pi"]), "a": V(c["a"]), "b": V(c["b"]), "angle": round(c["angle"], 1),
-                             "radius": round(c["radius"], 1)} if c["ok"] else {})) for i, c in enumerate(corners)],
+                         **({"path": [L(p) for p in LineString(c["path"]).simplify(0.1).coords], "pi": L(c["pi"]), "a": V(c["a"]), "b": V(c["b"]),
+                             "angle": round(c["angle"], 1), "radius": round(c["radius"], 1)} if c["ok"] else {})) for i, c in enumerate(corners)],
     }
-    with open(os.path.join(ROOT, "public", "data", f"{slug}.json"), "w") as f:
+    return out
+
+
+# ---------------------------------------------------------------- the whole city
+
+_city = _todo = None
+
+
+def prepare(city):
+    """All real intersections with their geometry worked out and a stable, readable slug each."""
+    Js = junctions.find(city)
+    owner = {n: j for j in Js for n in j.nodes}
+    return [j for j in Js if junctions.legs_of(city, j, owner)]
+
+
+def _geom(k):
+    try:
+        g = geometry(_city, _todo[k])
+    except Exception as e:                                # one odd corner must not stop the city
+        return k, None, f"{type(e).__name__}: {e}"
+    return k, g, None
+
+
+def _bake(k):
+    J, slug, name, fix = _todo[k]
+    try:
+        out = bake(_city, J, slug, name, fix)
+    except Exception as e:
+        import traceback
+        return None, f"{slug}: {traceback.format_exc()[-600:]}"
+    with open(os.path.join(OUT, "s", slug + ".json"), "w") as f:
         json.dump(out, f, separators=(",", ":"))
-    subprocess.run(["cp", f"{d}/photo3.jpg", os.path.join(ROOT, "public", "photo", f"{slug}.jpg")], check=True)
-    print(f"{slug}: {len(legs)} legs, {sum(c['ok'] for c in corners)}/{len(corners)} corners fitted, "
-          f"{len(out['road'])} road polys, {len(curbs)} curb lines, {len(extras)} extras")
-    print("   control", control, "| buildings", len(buildings))
-    return {"slug": slug, "name": spec["name"], "note": spec.get("note")}
+    row = [slug, name, out["hood"], out["at"][0], out["at"][1], len(out["legs"]), {"signal": 2, "stop": 1}.get(out["control"], 0),
+           max([(l["aadt"] or {}).get("n", 0) for l in out["legs"]] + [0])]
+    return row, None
+
+
+def name_all(Js):
+    """Slugs from street names, made unique by neighbourhood and then by number."""
+    out = []
+    taken = {}
+    fixes = json.load(open(FIXES)) if os.path.exists(FIXES) else []
+    for J in Js:
+        J.names = place_names(J.geom["legs"])
+    order = sorted(Js, key=lambda J: (round(J.geom["cx"]), round(J.geom["cy"])))
+    for J in order:
+        names = J.names[:2]
+        name = " & ".join(names)
+        s = slugify([re.sub(r"^[NSEW] ", "", n) for n in names])
+        taken[s] = taken.get(s, 0) + 1
+        slug = s if taken[s] == 1 else f"{s}-{taken[s]}"
+        fix = next((f for f in fixes if math.dist(f["at"], (J.geom["cx"], J.geom["cy"])) < 60), None)
+        out.append((J, slug, name, fix))
+    return out
+
+
+def main():
+    global _city, _todo
+    t0 = time.time()
+    _city = City()
+    Js = prepare(_city)
+    print(f"{len(Js)} junctions, {time.time() - t0:.0f} s", flush=True)
+    _todo = Js
+    ctx = mp.get_context("fork")
+    with ctx.Pool(os.cpu_count()) as pool:
+        for k, g, err in pool.imap_unordered(_geom, range(len(Js)), chunksize=40):
+            Js[k].geom = g
+            if err:
+                print("geometry", [l["name"] for l in Js[k].legs], err)
+    Js = [j for j in Js if j.geom]
+    _todo = name_all(Js)
+    want = set(sys.argv[1:])
+    if want:
+        _todo = [t for t in _todo if t[1] in want]
+    print(f"{len(_todo)} intersections, {time.time() - t0:.0f} s", flush=True)
+    os.makedirs(os.path.join(OUT, "s"), exist_ok=True)
+    if not want:
+        for f in os.listdir(os.path.join(OUT, "s")):
+            os.remove(os.path.join(OUT, "s", f))
+    rows = []; bad = 0
+    with ctx.Pool(os.cpu_count()) as pool:
+        for row, err in pool.imap_unordered(_bake, range(len(_todo)), chunksize=10):
+            if err:
+                bad += 1
+                if bad < 12:
+                    print(err, flush=True)
+            else:
+                rows.append(row)
+                if len(rows) % 1000 == 0:
+                    print(len(rows), f"{time.time() - t0:.0f} s", flush=True)
+    print(f"{len(rows)} baked, {bad} failed, {time.time() - t0:.0f} s", flush=True)
+    if not want:
+        rows.sort()
+        hoods = sorted({r[2] for r in rows if r[2]})
+        with open(os.path.join(OUT, "index.json"), "w") as f:
+            json.dump({"hoods": hoods, "sites": [[r[0], r[1], hoods.index(r[2]) if r[2] else -1, *r[3:]] for r in rows]}, f, separators=(",", ":"), ensure_ascii=False)
 
 
 if __name__ == "__main__":
-    specs = json.load(open(os.path.join(ROOT, "tools", "intersections.json")))
-    want = set(sys.argv[1:])
-    index = [bake(s) for s in specs if not want or s["slug"] in want]
-    if not want:
-        with open(os.path.join(ROOT, "public", "data", "index.json"), "w") as f:
-            json.dump(index, f, indent=1)
+    main()

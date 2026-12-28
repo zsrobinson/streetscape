@@ -3,189 +3,180 @@
 Each street is "straightened": the photo is resampled into a rectangle whose rows are
 stations along the centreline and whose columns are offsets across it. Lane lines then
 run straight down the rectangle and crosswalk bars straight across it, so both show up
-as peaks in simple row and column sums, and parked cars and shadows mostly average out.
+in simple row and column statistics, and parked cars and shadows mostly average out.
 """
-import math
+import functools, math, os
 import numpy as np
+from PIL import Image
+from scipy import ndimage
 
-DS, DO = 0.5, 0.25           # sampling step along and across the street, feet
+IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "img")
+PX = 4                       # photo pixels per foot
+CELL = 1000
+Image.MAX_IMAGE_PIXELS = None
 
 
-def _frame(piece, s_list):
+@functools.lru_cache(maxsize=10)
+def _cell(x, y):
+    p = f"{IMG}/{x}_{y}.jpg"
+    if not os.path.exists(p):
+        return None
+    return np.asarray(Image.open(p).convert("RGB"))
+
+
+class Photo:
+    """The aerial photo over a box (state plane feet), stitched from the cached squares."""
+    def __init__(self, bb):
+        self.x0, self.y1 = math.floor(bb[0]) - 30, math.ceil(bb[3]) + 30
+        x1, y0 = math.ceil(bb[2]) + 30, math.floor(bb[1]) - 30
+        W, H = (x1 - self.x0) * PX, (self.y1 - y0) * PX
+        self.a = np.zeros((H, W, 3), np.float32)
+        self.ok = True
+        for cx in range(self.x0 // CELL, (x1 - 1) // CELL + 1):
+            for cy in range(y0 // CELL, (self.y1 - 1) // CELL + 1):
+                im = _cell(cx, cy)
+                if im is None:
+                    self.ok = False
+                    continue
+                gx, gy = cx * CELL, cy * CELL
+                xa, xb = max(self.x0, gx), min(x1, gx + CELL); ya, yb = max(y0, gy), min(self.y1, gy + CELL)
+                self.a[(self.y1 - yb) * PX:(self.y1 - ya) * PX, (xa - self.x0) * PX:(xb - self.x0) * PX] = \
+                    im[(gy + CELL - yb) * PX:(gy + CELL - ya) * PX, (xa - gx) * PX:(xb - gx) * PX]
+
+    def sample(self, X, Y):
+        """Colours at state plane points (arrays), bilinear."""
+        c = [(self.y1 - Y) * PX - 0.5, (X - self.x0) * PX - 0.5]
+        return np.stack([ndimage.map_coordinates(self.a[..., k], c, order=1, mode="nearest") for k in range(3)], -1)
+
+
+def frame(piece, s_list, reach=10.0):
     """Centre point and right-hand normal at each station (negative stations run back into the intersection)."""
-    p0 = piece.interpolate(0.0); p1 = piece.interpolate(min(8.0, piece.length))
-    d0 = np.array([p1.x - p0.x, p1.y - p0.y]); d0 /= (np.hypot(*d0) or 1)
+    p0 = np.array(piece.coords[0]); L = piece.length
+    q = piece.interpolate(min(20.0, L)); d0 = np.array([q.x, q.y]) - p0; d0 /= np.hypot(*d0) or 1
     C, N = [], []
     for s in s_list:
         if s <= 0:
-            c = np.array([p0.x, p0.y]) + d0 * s; d = d0
+            c, d = p0 + d0 * s, d0
         else:
-            a = piece.interpolate(max(s - 3, 0)); b = piece.interpolate(min(s + 3, piece.length)); m = piece.interpolate(min(s, piece.length))
-            d = np.array([b.x - a.x, b.y - a.y]); d /= (np.hypot(*d) or 1); c = np.array([m.x, m.y])
-        C.append(c); N.append(np.array([d[1], -d[0]]))     # right of travel, with y pointing north
+            a = piece.interpolate(max(s - reach, 0)); b = piece.interpolate(min(s + reach, L)); m = piece.interpolate(min(s, L))
+            d = np.array([b.x - a.x, b.y - a.y]); d /= np.hypot(*d) or 1; c = np.array([m.x, m.y]) + d * max(0.0, s - L)
+        C.append(c); N.append((d[1], -d[0]))
     return np.array(C), np.array(N)
 
 
-def straighten(img, bb, piece, s_list, o_list):
-    """img: HxWx3 float array; bb: (xmin, ymin, xmax, ymax) the photo covers. -> [stations, offsets, 3]"""
-    H, W = img.shape[:2]
-    fx = W / (bb[2] - bb[0]); fy = H / (bb[3] - bb[1])
-    C, N = _frame(piece, s_list)
+def straighten(photo, piece, s_list, o_list):
+    C, N = frame(piece, s_list)
     o = np.asarray(o_list)
-    X = C[:, None, 0] + N[:, None, 0] * o[None, :]
-    Y = C[:, None, 1] + N[:, None, 1] * o[None, :]
-    px = np.clip(((X - bb[0]) * fx).astype(int), 0, W - 1)
-    py = np.clip(((bb[3] - Y) * fy).astype(int), 0, H - 1)
-    inside = (X > bb[0]) & (X < bb[2]) & (Y > bb[1]) & (Y < bb[3])
-    out = img[py, px]
-    out[~inside] = np.nan
-    return out
+    return photo.sample(C[:, None, 0] + N[:, None, 0] * o, C[:, None, 1] + N[:, None, 1] * o)
 
 
-def _ridge(a, k):
-    """How much each column stands above both neighbours k samples away (a narrow bright line, not a step)."""
-    left = np.roll(a, k, axis=1); right = np.roll(a, -k, axis=1)
-    r = a - np.maximum(left, right)
-    r[:, :k] = 0; r[:, -k:] = 0
-    return r
+# ---------------------------------------------------------------- lines along the street
+
+DS = DO = 0.25               # sampling step along and across the street, feet
+BACK = 34.0                  # how far behind the street's mouth to look
 
 
-def lane_lines(img, bb, piece, lo, hi, run):
-    """Painted lines running along the street -> [(offset_ft, 'y'|'w', share_of_length)], plus per-column median colour."""
-    s0 = 40.0 if run > 70 else 22.0
-    s1 = min(run - 4, 150.0)
-    if s1 - s0 < 15:
-        return [], None, None
-    s_list = np.arange(s0, s1, DS); o_list = np.arange(lo - 3, hi + 3 + 1e-6, DO)
-    st = straighten(img, bb, piece, s_list, o_list)
-    ok = ~np.isnan(st[..., 0])
-    st = np.nan_to_num(st)
-    # statistics down the street, per offset column: the median hides parked cars and keeps solid
-    # lines; the 85th percentile also keeps dashed ones (painted a quarter of the way)
-    st_ = np.where(ok[..., None], st, np.nan)
-    med = np.nan_to_num(np.nanmedian(st_, axis=0))
-    lum_all = 0.3 * st_[..., 0] + 0.59 * st_[..., 1] + 0.11 * st_[..., 2]
-    p85 = np.nan_to_num(np.nanpercentile(lum_all, 85, axis=0))
-    lum_m = 0.3 * med[:, 0] + 0.59 * med[:, 1] + 0.11 * med[:, 2]
-    yel_m = (med[:, 0] + med[:, 1]) / 2 - med[:, 2]
-    k = int(round(1.25 / DO))
-    def ridge1(a):
-        r = a - np.maximum(np.roll(a, k), np.roll(a, -k)); r[:k] = 0; r[-k:] = 0
-        return r
-    white = yellow = None
+class Strip:
+    """One street, straightened. Rows run from BACK feet inside the intersection to `run` feet up the street."""
+    def __init__(self, photo, piece, lo, hi, run, pad=6.0):
+        self.s = np.arange(-BACK, run, DS)
+        self.o = np.arange(lo - pad, hi + pad + 1e-6, DO)
+        self.lo, self.hi, self.run = lo, hi, run
+        self.rgb = straighten(photo, piece, self.s, self.o)
+        self.lum = self.rgb @ np.array([0.3, 0.59, 0.11], np.float32)
+        self.yel = (self.rgb[..., 0] + self.rgb[..., 1]) / 2 - self.rgb[..., 2]
+        # what bare road looks like here, row by row: the median of the middle of the street, smoothed along it
+        mid = (self.o > lo + 2) & (self.o < hi - 2)
+        self.base = ndimage.median_filter(np.median(self.lum[:, mid], axis=1), 61, mode="nearest")
+        self.ybase = ndimage.median_filter(np.median(self.yel[:, mid], axis=1), 61, mode="nearest")
+        self.noise = float(np.median(np.abs(self.lum[:, mid] - self.base[:, None])) * 1.48) + 1.0
+
+    def rows(self, a, b):
+        return (self.s >= a) & (self.s < b)
+
+    def cols(self, a, b):
+        return (self.o >= a) & (self.o <= b)
+
+
+def _tophat(a, w):
+    """Narrow bright features only: what a street-wide opening of width w (samples) removes."""
+    return a - ndimage.grey_opening(a, size=(1, w))
+
+
+def responses(st):
+    """Per-pixel evidence (0..1) of white and of yellow line paint, with everything wider than a line removed."""
+    lum = ndimage.gaussian_filter1d(st.lum, 2.0, axis=0)          # half a foot along the street only
+    yel = ndimage.gaussian_filter1d(st.yel, 2.0, axis=0)
+    w = _tophat(lum, 6); y = _tophat(yel, 7)
+    # a double yellow line is two lines a foot apart: also accept features up to 2.5 ft wide
+    y2 = _tophat(ndimage.gaussian_filter1d(yel, 2.0, axis=1), 13)
+    y = np.maximum(y, y2 * 1.3)
+    k = 24                                                        # paint is continuous for at least a few feet
+    wl = ndimage.percentile_filter(w, 35, size=(k, 1)); yl = ndimage.percentile_filter(y, 35, size=(k, 1))
+    W = np.clip((wl - 5) / 16, 0, 1); Y = np.clip((yl - 3.5) / 9, 0, 1)
+    yellowish = (yel - st.ybase[:, None]) > 6
+    W = W * ~(ndimage.maximum_filter(yellowish & (Y > 0.15), size=(1, 5)))
+    return W, Y
+
+
+def trace(resp, rows, lat=0.035):
+    """Best near-vertical path ending at each column -> (score per column, back pointers)."""
+    v = resp[rows]
+    n, m = v.shape
+    A = np.zeros((n, m), np.float32); B = np.zeros((n, m), np.int8)
+    A[0] = v[0]
+    for r in range(1, n):
+        p = A[r - 1]
+        l = np.concatenate([[-1e9], p[:-1]]) - lat * 4; q = np.concatenate([p[1:], [-1e9]]) - lat * 4
+        c = np.stack([p, l, q]); k = np.argmax(c, 0)
+        A[r] = v[r] + c[k, np.arange(m)]; B[r] = k
+    return A, B
+
+
+def lines(st, a=8.0, b=None, boxes=()):
+    """Painted lines running along the street: [{o, k, frac, runs, path}], left to right.
+
+    o is the offset near the mouth of the street, frac the painted share of its length and
+    runs the painted stretches, so a dashed line, a solid one and a turn-pocket stub differ."""
+    b = b if b is not None else st.run - 2
+    rows = np.where(st.rows(a, b))[0]
+    if len(rows) < 60:
+        return []
+    W, Y = responses(st)
+    hid = np.zeros(W.shape, bool)
+    for s, o, ln, wd in boxes:                                # a vehicle hides the paint, and its own edges look like paint
+        hid |= (np.abs(st.s[:, None] - s) < ln / 2 + 1) & (np.abs(st.o - o) < wd / 2 + 0.4)
+    W[hid] = 0; Y[hid] = 0
     out = []
-    base = float(np.median(yel_m))
-    for r, kind, floor, gate in ((ridge1(yel_m), "y", 6.0, yel_m - base >= 9), (ridge1(lum_m), "w", 10.0, yel_m - base < 9), (ridge1(p85), "w", 16.0, yel_m - base < 9)):
-        idx = [i for i in range(1, len(r) - 1) if r[i] >= floor and gate[i] and r[i] >= r[i - 1] and r[i] >= r[i + 1]]
-        groups = []
-        for i in idx:
-            if groups and (o_list[i] - o_list[groups[-1][-1]]) < 1.9:
-                groups[-1].append(i)
-            else:
-                groups.append([i])
-        for g in groups:
-            w = np.array([r[i] for i in g])
-            o = float(np.average(o_list[g], weights=w))
-            if all(abs(o - x[0]) > 2.2 for x in out):
-                out.append((o, kind, float(w.max())))
-    out = sorted(l for l in out if lo + 3 < l[0] < hi - 3)
-    col = np.median(st, axis=0)                      # median down the street hides parked cars
-    return out, (o_list, col), (s_list, o_list, st, white, yellow)
-
-
-def crosswalk(img, bb, piece, lo, hi, asphalt):
-    """Paint running across the street near its mouth -> (kind, near_station) or None."""
-    s_list = np.arange(-28.0, 58.0, DS); o_list = np.arange(lo + 2, hi - 2 + 1e-6, DO)
-    if len(o_list) < 20:
-        return None, None
-    st = straighten(img, bb, piece, s_list, o_list)
-    ok = ~np.isnan(st[..., 0]); st = np.nan_to_num(st)
-    lum = 0.3 * st[..., 0] + 0.59 * st[..., 1] + 0.11 * st[..., 2]
-    sat = st.max(axis=2) - st.min(axis=2)
-    white = (lum > asphalt + 28) & (sat < 48) & ok
-    f = white.sum(axis=1) / np.maximum(ok.sum(axis=1), 1)
-    fs = np.convolve(f, np.ones(3) / 3, mode="same")
-    runs = []; i = 0
-    while i < len(fs):
-        if fs[i] >= 0.18:
-            j = i
-            while j < len(fs) and fs[j] >= 0.18:
-                j += 1
-            runs.append((s_list[i], s_list[j - 1] + DS, float(fs[i:j].mean()), float(fs[i:j].max())))
-            i = j
-        else:
-            i += 1
-    prof = (s_list, f)
-    runs = [r for r in runs if -27 <= r[0] <= 8]      # a crosswalk sits at the mouth of the street, not up the block
-    ladders = [r for r in runs if 5.5 <= r[1] - r[0] <= 16 and 0.22 <= r[2] <= 0.8]
-    if ladders:
-        r = min(ladders, key=lambda r: abs(r[0]))
-        return ("ladder", float(r[0])), prof
-    thin = [r for r in runs if r[1] - r[0] <= 3.0 and r[3] >= 0.45]
-    for a in thin:
-        for b in thin:
-            if 5 <= b[0] - a[0] <= 14:
-                return ("lines", float(a[0])), prof
-    return None, prof
-
-
-def strips_from_lines(lo, hi, lines, flow, colour):
-    """Turn detected lines into a lane layout, or None when the paint does not make sense as one."""
-    if not lines:
-        return None
-    ys = [l[0] for l in lines if l[1] == "y"]
-    if flow is None and not ys:
-        return None                                  # two-way with no centre line found: cannot tell the directions apart
-    turn = None
-    if len(ys) >= 2 and 8.5 <= ys[-1] - ys[0] <= 15:
-        turn = (ys[0], ys[-1])
-    centre = (ys[0] + ys[-1]) / 2 if ys else None
-    b = [lo] + [l[0] for l in lines] + [hi]
-    if turn:
-        b = [x for x in b if not (turn[0] < x < turn[1])]
-    o_list, col = colour
-    def tint(a, c):
-        m = col[(o_list > a + 0.75) & (o_list < c - 0.75)]
-        if not len(m):
-            return None
-        r, g, bl = m.mean(axis=0)
-        if g - max(r, bl) > 10:
-            return "green"
-        if r - max(g, bl) > 22:
-            return "red"
-        return None
-    out = []
-    n = len(b) - 1
-    for i in range(n):
-        a, c = b[i], b[i + 1]; w = c - a; edge = i == 0 or i == n - 1; mid = (a + c) / 2
-        d = flow or (("in" if mid < centre else "out") if centre is not None else None)
-        t = tint(a, c)
-        if turn and abs(a - turn[0]) < 0.01 and abs(c - turn[1]) < 0.01:
-            out.append({"k": "turn", "w": w, "d": "both"})
-        elif t == "green" and w <= 13:
-            out.append({"k": "bike", "w": w, "d": "both" if w >= 8.5 else d})
-        elif t == "red" and 9 <= w <= 14:
-            out.append({"k": "bus", "w": w, "d": d})
-        elif w < 4:
-            out.append({"k": "buffer", "w": w})
-        elif edge and 6.5 <= w <= 9.5 and n > 1:
-            out.append({"k": "parking", "w": w})
-        elif w < 7:
-            out.append({"k": "bike", "w": w, "d": d})
-        elif w <= 16.5:
-            out.append({"k": "drive", "w": w, "d": d})
-        elif edge and w <= 25:
-            lane = {"k": "drive", "w": w - 8, "d": d}; park = {"k": "parking", "w": 8.0}
-            out += [park, lane] if i == 0 else [lane, park]
-        else:
-            m = max(2, round(w / 11))
-            out += [{"k": "drive", "w": w / m, "d": d} for _ in range(m)]
-    drives = [s for s in out if s["k"] in ("drive", "turn", "bus")]
-    thin = [s for s in out if s["k"] in ("buffer", "bike")]
-    if not drives or any(s["w"] < 9 or s["w"] > 16.5 for s in drives) or any(s["w"] < 2 for s in out) or len(thin) > 2:
-        return None
-    for s in out:
-        s["w"] = round(s["w"] * 2) / 2
-        if s.get("d") is None:
-            s.pop("d", None)
-    return out
+    for kind, R in (("y", Y), ("w", W)):
+        R = R.copy(); R[:, ~st.cols(st.lo + 1.0, st.hi - 1.0)] = 0
+        need = 12 / DS * 0.55
+        for _ in range(12):
+            A, B = trace(R, rows)
+            c = int(np.argmax(A[-1])); 
+            path = np.zeros(len(rows), int); j = c
+            for r in range(len(rows) - 1, -1, -1):
+                path[r] = j
+                k = B[r, j]; j += -1 if k == 1 else 1 if k == 2 else 0
+            vals = R[rows, path]
+            if vals.sum() < need:
+                break
+            on = ndimage.binary_closing(vals > 0.3, iterations=4)
+            lab, nl = ndimage.label(on)
+            runs = []
+            for sl in ndimage.find_objects(lab):
+                x0, x1 = st.s[rows[sl[0].start]], st.s[rows[sl[0].stop - 1]]
+                if x1 - x0 >= 4:
+                    runs.append((round(float(x0), 1), round(float(x1), 1)))
+            for dc in range(-5, 6):                               # take this line out and look again
+                R[rows, np.clip(path + dc, 0, R.shape[1] - 1)] = 0
+            if not runs:
+                continue
+            seen = ~hid[rows, path]
+            painted = np.zeros(len(rows), bool)
+            for x0, x1 in runs:
+                painted |= (st.s[rows] >= x0) & (st.s[rows] <= x1)
+            off = st.o[path]
+            out.append({"k": kind, "o": float(np.median(off[painted][: int(40 / DS)])), "frac": float(painted[seen].mean()) if seen.sum() > 40 else float(painted.mean()), "runs": runs,
+                        "str": float(vals[painted].mean()), "slope": float(np.ptp(off[painted])), "path": off, "s0": float(st.s[rows[0]])})
+    return sorted(out, key=lambda l: l["o"])

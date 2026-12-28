@@ -1,0 +1,172 @@
+"""The whole city's public street data, loaded once and indexed for fast lookups.
+
+Everything is in Maryland State Plane feet (EPSG:2248). Raw downloads live in
+tools/.cache/city (see tools/fetch.py); parsed layers are pickled next to them.
+"""
+import collections, json, math, os, pickle
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, "tools", ".cache", "city")
+PARSED = os.path.join(RAW, "parsed.pkl")
+
+ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
+         "pedestrian", "motorway_link", "primary_link", "secondary_link", "tertiary_link", "trunk_link", "busway", "service"}
+
+
+def esri_poly(f):
+    outer, holes = [], []
+    for ring in (f.get("geometry") or {}).get("rings", []):
+        if len(ring) < 4:
+            continue
+        area2 = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:]))
+        (holes if area2 > 0 else outer).append(Polygon(ring).buffer(0))      # clockwise = outer
+    g = unary_union(outer)
+    return g.difference(unary_union(holes)) if holes else g
+
+
+def _parse_osm():
+    import osmium
+    from pyproj import Transformer
+    tr = Transformer.from_crs(4326, 2248, always_xy=True)
+    ways, crossings, buildings, points = [], [], [], []
+
+    class H(osmium.SimpleHandler):
+        def node(self, n):
+            if len(n.tags) and any(k in n.tags for k in ("highway", "traffic_calming", "barrier", "crossing")):
+                x, y = tr.transform(n.location.lon, n.location.lat)
+                points.append((dict(n.tags), (x, y)))
+
+        def way(self, w):
+            hw = w.tags.get("highway")
+            if hw is None and "building" not in w.tags:
+                return
+            try:
+                ll = [(n.lon, n.lat) for n in w.nodes]
+            except osmium.InvalidLocationError:
+                return
+            if len(ll) < 2:
+                return
+            xs, ys = tr.transform([p[0] for p in ll], [p[1] for p in ll])
+            pts = list(zip(xs, ys))
+            if hw in ROADS and w.tags.get("area") != "yes":
+                ways.append((w.id, dict(w.tags), LineString(pts)))
+            elif hw in ("footway", "path", "cycleway") and (w.tags.get("footway") == "crossing" or w.tags.get("path") == "crossing" or w.tags.get("cycleway") == "crossing"):
+                crossings.append((dict(w.tags), LineString(pts)))
+            elif hw == "cycleway":
+                ways.append((w.id, dict(w.tags), LineString(pts)))
+            elif "building" in w.tags and len(pts) > 3:
+                p = Polygon(pts)
+                buildings.append(p if p.is_valid else p.buffer(0))
+
+    H().apply_file(os.path.join(RAW, "balt.osm.pbf"), locations=True)
+    return ways, crossings, buildings, points
+
+
+def _load(name):
+    with open(os.path.join(RAW, name + ".json")) as f:
+        return json.load(f)
+
+
+def parse():
+    pave = collections.defaultdict(list)
+    for f in _load("eop"):
+        g = esri_poly(f)
+        if not g.is_empty:
+            pave[(f["attributes"].get("SUBTYPE") or "?").strip()].append(g)
+    segs, seen = [], set()
+    for f in _load("cl"):
+        a = f["attributes"]
+        if a.get("subtype") != "STRPRD" or a.get("feat_status") not in ("A", None):
+            continue
+        for path in (f.get("geometry") or {}).get("paths", []):
+            key = (round(path[0][0]), round(path[0][1]), round(path[-1][0]), round(path[-1][1]), len(path))
+            if key in seen or len(path) < 2:
+                continue
+            seen.add(key)
+            segs.append({k: a.get(k) for k in ("feanme", "dirpre", "dirsuf", "featype", "oneway", "speed", "sha_class", "drivable", "f_elev", "t_elev")} | {"pts": [tuple(p) for p in path]})
+    counts = [(f["attributes"], LineString(p)) for f in _load("aadt") for p in (f.get("geometry") or {}).get("paths", []) if len(p) > 1]
+    pt = lambda f: (f["geometry"]["x"], f["geometry"]["y"])
+    stops = [(f["attributes"], pt(f)) for f in _load("stops") if f.get("geometry")]
+    meters = [(f["attributes"], pt(f)) for f in _load("meters") if f.get("geometry") and (f["attributes"].get("STATUS") or "") != "Removed"]
+    signs = [(f["attributes"], pt(f)) for f in _load("signs") if f.get("geometry")]
+    ways, crossings, buildings, points = _parse_osm()
+    hoods = []
+    if os.path.exists(os.path.join(RAW, "hoods.json")):
+        hoods = [(f["attributes"], esri_poly(f)) for f in _load("hoods")]
+    return dict(pave=dict(pave), segs=segs, counts=counts, stops=stops, meters=meters, signs=signs,
+                ways=ways, crossings=crossings, buildings=buildings, points=points, hoods=hoods)
+
+
+class Layer:
+    """Geometries with a spatial index; `near` returns the original records."""
+    def __init__(self, records, geom):
+        self.records = records
+        self.geoms = [geom(r) for r in records]
+        self.tree = STRtree(self.geoms)
+
+    def near(self, shape, dist=0.0):
+        g = shape.buffer(dist) if dist else shape
+        return [self.records[i] for i in self.tree.query(g, predicate="intersects")]
+
+
+class City:
+    def __init__(self):
+        if os.path.exists(PARSED):
+            with open(PARSED, "rb") as f:
+                d = pickle.load(f)
+        else:
+            d = parse()
+            with open(PARSED, "wb") as f:
+                pickle.dump(d, f)
+        self.d = d
+        pave = [(k, g) for k, gs in d["pave"].items() for g in gs]
+        self.pave = Layer(pave, lambda r: r[1])
+        self.counts = Layer(d["counts"], lambda r: r[1])
+        self.stops = Layer(d["stops"], lambda r: Point(r[1]))
+        self.meters = Layer(d["meters"], lambda r: Point(r[1]))
+        self.signs = Layer(d["signs"], lambda r: Point(r[1]))
+        self.ways = Layer(d["ways"], lambda r: r[2])
+        self.crossings = Layer(d["crossings"], lambda r: r[1])
+        self.buildings = Layer(d["buildings"], lambda r: r)
+        self.points = Layer(d["points"], lambda r: Point(r[1]))
+        self.hoods = Layer(d["hoods"], lambda r: r[1]) if d["hoods"] else None
+        self._graph()
+
+    def _graph(self):
+        """Street segments joined end to end. Ends only join at the same level, so bridges do not meet what they cross."""
+        self.segs = self.d["segs"]
+        self.nodes = collections.defaultdict(list)          # node key -> [(segment index, end)]
+        for i, s in enumerate(self.segs):
+            for end, p, z in ((0, s["pts"][0], s["f_elev"]), (1, s["pts"][-1], s["t_elev"])):
+                self.nodes[(round(p[0]), round(p[1]), int(z or 0))].append((i, end))
+        self.lines = [LineString(s["pts"]) for s in self.segs]
+
+    def node_of(self, seg, end):
+        s = self.segs[seg]
+        p = s["pts"][-1] if end else s["pts"][0]
+        return (round(p[0]), round(p[1]), int((s["t_elev"] if end else s["f_elev"]) or 0))
+
+
+def title(s):
+    out = []
+    for w in (s or "").split():
+        lw = w.lower()
+        if lw[:1].isdigit():
+            out.append(lw)
+        elif lw.startswith("mc") and len(lw) > 3:
+            out.append("Mc" + lw[2:].capitalize())
+        else:
+            out.append("-".join(x.capitalize() for x in lw.split("-")))
+    return " ".join(out)
+
+
+def street_name(s):
+    return title(" ".join(v.strip() for v in (s.get("dirpre"), s.get("feanme"), s.get("featype"), s.get("dirsuf")) if v and v.strip()))
+
+
+def unit(x, y):
+    n = math.hypot(x, y) or 1.0
+    return x / n, y / n

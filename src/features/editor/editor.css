@@ -1,0 +1,37 @@
+/* Printing the before-and-after sheet: one clean page and nothing else. */
+@page {
+  size: letter;
+  margin: 0.45in;
+}
+@media print {
+  html.printing-sheet,
+  html.printing-sheet body {
+    height: auto;
+    overflow: visible;
+    background: white;
+  }
+  html.printing-sheet #root,
+  html.printing-sheet .sheet-bar,
+  html.printing-sheet [data-sonner-toaster] {
+    display: none !important;
+  }
+  html.printing-sheet .print-sheet {
+    position: static;
+    overflow: visible;
+    background: white;
+  }
+  html.printing-sheet .sheet-wrap {
+    overflow: visible;
+    padding: 0;
+  }
+  html.printing-sheet .sheet-page {
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html.printing-sheet .sheet-page :is(figure, tr) {
+    break-inside: avoid;
+  }
+}

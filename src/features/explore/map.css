@@ -1,0 +1,22 @@
+/* MapLibre's own chrome, set in the page's type and kept clear of the panel and the sheet. */
+.city-map .maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+.city-map .maplibregl-ctrl-attrib {
+  background: color-mix(in oklch, var(--card) 80%, transparent);
+  border-radius: 999px;
+  margin: 8px;
+  color: var(--muted-foreground);
+  font: 11px/1.6 var(--font-sans, inherit);
+}
+.city-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.city-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--map-foot, 0px);
+}
+
+.city-map .maplibregl-ctrl-attrib-button {
+  opacity: 0.45;
+}
