@@ -242,7 +242,9 @@ export function crossingParts(a: Pt, b: Pt, polys: Pt[][], islands: [number, num
     if (at >= length) break
   }
   if (length - at > 0.5) parts.push(length - at)
-  return parts
+  // a foot or two of gutter beside a painted corner is not a crossing of its own
+  const real = parts.filter((p) => p >= 3)
+  return real.length ? real : parts
 }
 
 /** Drop points that change the shape by less than tol (Douglas-Peucker). Keeps both ends. */

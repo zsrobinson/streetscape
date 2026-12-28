@@ -91,12 +91,11 @@ def parse():
     pt = lambda f: (f["geometry"]["x"], f["geometry"]["y"])
     stops = [(f["attributes"], pt(f)) for f in _load("stops") if f.get("geometry")]
     meters = [(f["attributes"], pt(f)) for f in _load("meters") if f.get("geometry") and (f["attributes"].get("STATUS") or "") != "Removed"]
-    signs = [(f["attributes"], pt(f)) for f in _load("signs") if f.get("geometry")]
     ways, crossings, buildings, points = _parse_osm()
     hoods = []
     if os.path.exists(os.path.join(RAW, "hoods.json")):
         hoods = [(f["attributes"], esri_poly(f)) for f in _load("hoods")]
-    return dict(pave=dict(pave), segs=segs, counts=counts, stops=stops, meters=meters, signs=signs,
+    return dict(pave=dict(pave), segs=segs, counts=counts, stops=stops, meters=meters, 
                 ways=ways, crossings=crossings, buildings=buildings, points=points, hoods=hoods)
 
 
@@ -127,7 +126,6 @@ class City:
         self.counts = Layer(d["counts"], lambda r: r[1])
         self.stops = Layer(d["stops"], lambda r: Point(r[1]))
         self.meters = Layer(d["meters"], lambda r: Point(r[1]))
-        self.signs = Layer(d["signs"], lambda r: Point(r[1]))
         self.ways = Layer(d["ways"], lambda r: r[2])
         self.crossings = Layer(d["crossings"], lambda r: r[1])
         self.buildings = Layer(d["buildings"], lambda r: r)

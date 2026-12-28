@@ -1,14 +1,22 @@
 """Find painted crosswalks in the aerial photo.
 
 Around the mouth of each street the photo is resampled into a rectangle lined up with the likely
-crossing direction (rows go up the street, columns run curb to curb). A ladder crosswalk is a band
-of evenly spaced bars; a plain one is two lines right across. Both are measured at every position
-and a few skews, and a small fitted classifier (tools/crossing_weights.json) turns the measurements
-into the chance of each kind.
+crossing direction (rows go up the street, columns run curb to curb). Two readers look at it:
+
+  look   plain image processing: a ladder crosswalk is a band of evenly spaced bars, a plain one
+         is two lines right across; both are measured at every position and a few skews
+  scan   texture features from the first layers of the same aerial-photo network tools/cars.py
+         uses, with a small linear layer on top (crossing_net.npz) that says for each foot of
+         street whether a crosswalk is there. That layer was fitted by tools/train_crossings.py
+         to about 3,300 crossings OpenStreetMap volunteers have tagged by type.
+
+A last small fit (crossing_weights.json), on streets read by eye, combines both with the records
+into the chance of no crosswalk, a plain one or a ladder.
 """
-import json, math, os
+import functools, json, math, os
 import numpy as np
 from scipy import ndimage
+from paint import percentile
 
 D = 0.25
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crossing_weights.json")
@@ -26,8 +34,8 @@ def _grid(photo, a, b, turn, back, ahead):
 
 
 def _norm(lum):
-    base = ndimage.median_filter(lum[::4, ::4], size=(21, 21), mode="nearest")
-    base = np.kron(base, np.ones((4, 4), np.float32))[:lum.shape[0], :lum.shape[1]]
+    base = ndimage.median_filter(lum[::6, ::6], size=(15, 15), mode="nearest")
+    base = np.kron(base, np.ones((6, 6), np.float32))[:lum.shape[0], :lum.shape[1]]
     return (lum - base) / np.maximum(base, 45.0) * 110         # shade and sun alike
 
 
@@ -43,8 +51,9 @@ def _cover(M):
     return M.mean(1), np.sort(t, 0)[1]
 
 
-def look(photo, l, cross, back=56.0, ahead=26.0):
-    """Best ladder and best pair of lines near the mouth of street l -> measurements."""
+def look(photo, l, cross, at):
+    """Best ladder and best pair of lines within a crosswalk's depth of `at`, where scan() thinks one is -> measurements."""
+    back, ahead = 17.0 - at, at + 17.0
     a, b = cross; L = math.dist(a, b); d = l["dir"]
     if L < 10:
         return None
@@ -57,10 +66,10 @@ def look(photo, l, cross, back=56.0, ahead=26.0):
         lum = _norm(rgb @ np.array([0.3, 0.59, 0.11], np.float32))
         yel = (rgb[..., 0] + rgb[..., 1]) / 2 - rgb[..., 2]
         # bars: bright across less than 3.5 ft, unbroken for 3 ft up the street
-        bar = ndimage.percentile_filter(lum - ndimage.grey_opening(lum, size=(1, 15)), 30, size=(13, 1))
+        bar = percentile(lum - ndimage.grey_opening(lum, size=(1, 15)), 30, 13, 0)
         bm = np.clip((bar - 9) / 14, 0, 1)
         # lines: bright for less than 2 ft up the street, unbroken for 4 ft across
-        lin = ndimage.percentile_filter(lum - ndimage.grey_opening(lum, size=(9, 1)), 30, size=(1, 17))
+        lin = percentile(lum - ndimage.grey_opening(lum, size=(9, 1)), 30, 17, 1)
         lm = np.clip((lin - 7) / 14, 0, 1)
         lm = lm * (ndimage.uniform_filter(yel, 5) < 60)
         # vary across: a ladder alternates, so count how many separate bars there are per 100 ft
@@ -114,16 +123,94 @@ def records(ctx, l):
     return best
 
 
-NAMES = ["one", "ladder", "bars", "bar_cover", "bar_out", "lines", "line_lo", "line_hi", "line_bars", "marked", "unmarked", "signal", "stop", "big", "ladder2", "lines2", "both"]
+# ---------------------------------------------------------------- the learned reader
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NET = os.path.join(HERE, "crossing_net.npz")
+BACK, AHEAD = 64.0, 32.0
+FEET = np.arange(int(BACK + AHEAD)) + 0.5 - BACK               # position of each row of features, feet out from the corner line
+
+
+@functools.lru_cache(maxsize=1)
+def _backbone():
+    import torch
+    from ultralytics import YOLO
+    torch.set_num_threads(1)
+    return YOLO(os.path.join(HERE, ".cache", "models", "yolo11s-obb.pt")).model.eval().model[:7]
+
+
+def features(photo, cross):
+    """Texture of the street, one row per foot."""
+    import torch
+    rgb, _, _ = _grid(photo, cross[0], cross[1], 0.0, BACK, AHEAD)
+    H, W = (int(np.ceil(n / 32) * 32) for n in rgb.shape[:2])
+    x = np.full((H, W, 3), 114, np.float32); x[:rgb.shape[0], :rgb.shape[1]] = rgb
+    t = torch.from_numpy(x / 255).permute(2, 0, 1)[None]
+    n = rgb.shape[0] // 4; out = []
+    with torch.no_grad():
+        for i, layer in enumerate(_backbone()):
+            t = layer(t)
+            if i not in (2, 4, 6):
+                continue
+            step = {2: 4, 4: 8, 6: 16}[i]
+            f = t[0].numpy()[:, :, :max(1, rgb.shape[1] // step)]
+            mean = f.mean(2)
+            weak = np.min([f[:, :, c].mean(2) if len(c) else mean for c in np.array_split(np.arange(f.shape[2]), 3)], 0)
+            r = np.concatenate([mean, weak])                     # average across the street, and the weakest third of it
+            at = np.clip((np.arange(n) + 0.5) * 4 / step - 0.5, 0, r.shape[1] - 1)
+            i0 = np.floor(at).astype(int); i1 = np.minimum(i0 + 1, r.shape[1] - 1); k = at - i0
+            out.append(r[:, i0] * (1 - k) + r[:, i1] * k)
+    F = np.concatenate(out).T.astype(np.float32)
+    return ndimage.uniform_filter1d(F, 9, axis=0, mode="nearest")   # a crosswalk is about nine feet deep
+
+
+def scan(F, net=None):
+    """-> (chance of a crosswalk at the best spot, chances of none/lines/ladder there, feet out from the corner line, those chances for every foot)"""
+    mu, sd, W, b = net or _net()
+    z = (F - mu) / sd @ W + b; z -= z.max(1, keepdims=True); p = np.exp(z)
+    return best((p / p.sum(1, keepdims=True)).astype(np.float16))
+
+
+def best(p, free=None):
+    """Pick the likeliest spot from chances per foot, a little in favour of where crosswalks usually are."""
+    q = p[:, 1].astype(float) + p[:, 2]
+    q *= np.interp(FEET[:len(p)], [-64, -36, -22, 0, 5, 14, 30], [0.3, 0.8, 1, 1, 0.75, 0.3, 0.1])
+    if free is not None:
+        q *= free[:len(p)]
+    j = int(q.argmax())
+    return float(q[j]), p[max(0, j - 3):j + 4].astype(float).mean(0).tolist(), float(FEET[j]), p
+
+
+@functools.lru_cache(maxsize=1)
+def _net():
+    d = np.load(NET)
+    return d["mu"].astype(np.float32), d["sd"].astype(np.float32), d["W"].astype(np.float32), d["b"].astype(np.float32)
+
+
+# ---------------------------------------------------------------- putting it together
+
+def _logit(p):
+    return float(np.log(np.clip(p, 1e-3, 1) / np.clip(1 - p, 1e-3, 1)))
 
 
 def vector(o):
-    f = o["f"]; g = lambda k: f.get(k, 0.0)
-    return np.array([1, g("ladder") * 5, min(g("bars"), 30) / 15, g("bar_cover") * 5, g("bar_out") * 5, g("lines") * 3, g("line_lo") * 3, g("line_hi") * 3, g("line_bars") * 5,
-                     o["rec"][0] == 1, o["rec"][0] == -1, o["control"] == "signal", o["control"] == "stop", o["big"], (g("ladder") * 5) ** 2 / 3, (g("lines") * 3) ** 2 / 3, g("ladder") * g("lines") * 10], float)
+    """Everything known about one street's crosswalk, as numbers. o: look, scan, rec, control, big, s0."""
+    r = o["look"] or {"f": {}, "ladder": None, "lines": None}; f = r["f"]; g = lambda k: f.get(k, 0.0)
+    a, p, v = o["scan"][:3]; rec, _, at = o["rec"]
+    near = lambda q: q is not None and abs((q[0] + q[1]) / 2 - v) < 4
+    return np.array([
+        _logit(a), _logit(p[1]), _logit(p[2]), max(0, _logit(a)), near(r["lines"]) * g("lines") * 3, near(r["ladder"]) * g("ladder") * 5,
+        rec == 1 and o["control"] == "signal", rec != 0 and at is not None and abs(at - o["s0"] - v) < 5,
+        1, g("ladder") * 5, min(g("bars"), 30) / 15, g("bar_cover") * 5, g("bar_out") * 5, g("lines") * 3, g("line_lo") * 3, g("line_hi") * 3, g("line_bars") * 5,
+        rec == 1, rec == -1, o["control"] == "signal", o["control"] == "stop", o["big"], (g("ladder") * 5) ** 2 / 3, (g("lines") * 3) ** 2 / 3, g("ladder") * g("lines") * 10], float)
+
+
+@functools.lru_cache(maxsize=1)
+def _weights():
+    return np.array(json.load(open(FILE))["weights"])
 
 
 def chances(o, W=None):
-    if W is None:
-        W = np.array(json.load(open(FILE))["weights"])
-    z = W @ vector(o); p = np.exp(z - z.max()); return p / p.sum()       # none, lines, ladder
+    """-> chances of none, lines, ladder"""
+    z = (_weights() if W is None else W) @ vector(o); p = np.exp(z - z.max())
+    return p / p.sum()

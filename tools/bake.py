@@ -288,6 +288,14 @@ def place_names(legs):
     return out
 
 
+def seeds(fix, cx, cy):
+    """Things already built that the city's data lacks. They are drawn relative to the entry's own "at" point."""
+    if not fix or not fix.get("seed"):
+        return []
+    dx, dy = fix["at"][0] - cx, cy - fix["at"][1]
+    return [dict(s, pts=[[round(p[0] + dx, 1), round(p[1] + dy, 1)] for p in s["pts"]]) if "pts" in s else s for s in fix["seed"]]
+
+
 def bake(city, J, slug, name, fix=None, photo=True):
     g = J.geom
     cx, cy, bb, road, legs = g["cx"], g["cy"], g["bb"], g["road"], g["legs"]
@@ -296,7 +304,7 @@ def bake(city, J, slug, name, fix=None, photo=True):
     ctx = lanes.Context(city, J, legs, road, img)
     for i, l in enumerate(legs):
         l["geo_cross"] = crossing_line(road, legs, corners, i)
-    lanes.read(ctx, fix or {})
+    lanes.read(ctx, snap_cross)
 
     L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
     V = lambda v: [round(v[0], 4), round(-v[1], 4)]
@@ -328,7 +336,7 @@ def bake(city, J, slug, name, fix=None, photo=True):
     out = {
         "slug": slug, "name": name, "hood": hood, "note": (fix or {}).get("note"),
         "at": [round(lon, 6), round(lat, 6)], "merc": merc, "half": round(g["half"], 1),
-        "control": ctx.control, "stops": ctx.stops(L), "seed": (fix or {}).get("seed", []),
+        "control": ctx.control, "stops": ctx.stops(L), "seed": seeds(fix, cx, cy),
         "road": rings(road), "buildings": buildings, "curbs": curbs, "extras": extras,
         "legs": [{
             "id": i, "name": l["name"], "speed": l["speed"] if (l["speed"] or 0) > 5 else None, "cls": (l["cls"] or "").strip() or None,
@@ -417,6 +425,7 @@ def main():
     if want:
         _todo = [t for t in _todo if t[1] in want]
     print(f"{len(_todo)} intersections, {time.time() - t0:.0f} s", flush=True)
+    _todo.sort(key=lambda t: (t[0].geom["cx"] // 1000, t[0].geom["cy"] // 1000))      # neighbours together, so photo squares are read once
     os.makedirs(os.path.join(OUT, "s"), exist_ok=True)
     if not want:
         for f in os.listdir(os.path.join(OUT, "s")):

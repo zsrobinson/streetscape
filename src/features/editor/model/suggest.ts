@@ -2,6 +2,7 @@ import type { Bump, Design, Leg, LegState, Site, Strip } from '../../../lib/type
 import { dot } from '../../../lib/geom.ts'
 import { legView, moving } from '../../../lib/lanes.ts'
 import { makeFrame } from './frame.ts'
+import { measure } from './metrics.ts'
 import { bumpDepth, cornerSide, newBump } from './items.ts'
 import { rightOf } from './names.ts'
 import { dietAllowed, presets, PRESET_TITLES, type Preset, type PresetId } from './presets.ts'
@@ -65,9 +66,13 @@ export function suggest(site: Site, d: Design, goal: Goal): Outcome {
 
   for (const legs of groups(site)) {
     const axis = rightOf(legs[0].dir)
-    const offers = legs.map((leg) =>
-      presets(leg, today[leg.id].strips, { bikeSide: dot(rightOf(leg.dir), axis) >= 0 ? 'right' : 'left' }).filter((p) => sound(leg, p, goal)),
-    )
+    const offers = legs.map((leg) => {
+      const f = makeFrame(leg, today[leg.id].cross)
+      const longest = (strips: Strip[]) => measure(f, strips, []).longest
+      // moving a median that is already there can leave a longer walk on one side of it
+      const limit = longest(today[leg.id].strips) + 0.3
+      return presets(leg, today[leg.id].strips, { bikeSide: dot(rightOf(leg.dir), axis) >= 0 ? 'right' : 'left' }).filter((p) => sound(leg, p, goal) && longest(p.strips) <= limit)
+    })
     const want = WANT[goal]
     // the first idea that works on every block of this street; failing that, the best each block can do
     const shared = want.find((id) => offers.every((o) => o.some((p) => p.id === id)))

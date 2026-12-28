@@ -125,6 +125,7 @@ test(`presets and suggestions hold on ${sites.length} real intersections`, () =>
       for (const it of o.design.items) {
         const out = outline(site, it)
         assert.ok(out && polyArea(out.poly) > 0 && out.poly.flat().every(Number.isFinite), `${site.slug}: bad bump-out`)
+        if (it.kind !== 'bump') continue
         const c = site.corners[it.corner]
         for (const [id, d] of [[c.legA, it.dA], [c.legB, it.dB]]) {
           const f = makeFrame(site.legs[id])

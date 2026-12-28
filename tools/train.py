@@ -17,8 +17,8 @@ TOP = 250
 def one(job):
     l, truth, th = job
     r = layout.choose(l["seen"], th, top=4000, measure=True)
-    want = evaluate.shape(truth)
-    hit = np.array([evaluate.shape(lanes.to_strips(l, x[1])) == want for x in r], bool)
+    want = lanes.shape(truth)
+    hit = np.array([lanes.shape(lanes.to_strips(x[1], l["width"])) == want for x in r], bool)
     keep = np.zeros(len(r), bool); keep[:TOP] = True; keep[np.flatnonzero(hit)[:12]] = True
     return np.array([x[2] for x in r])[keep], hit[keep]
 
@@ -56,8 +56,7 @@ def fit(data, strength, rounds=4, th=None):
 
 def right(job):
     l, truth, th = job
-    r = layout.choose(l["seen"], th, top=1)
-    return bool(r) and evaluate.shape(lanes.to_strips(l, r[0][1])) == evaluate.shape(truth)
+    return lanes.shape(lanes.best_layout(l["seen"], l["width"], th)[0]) == lanes.shape(truth)
 
 
 if __name__ == "__main__":

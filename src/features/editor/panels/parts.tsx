@@ -78,7 +78,7 @@ export function Stepper({ label, value, unit = 'ft', onStep, less, more, classNa
 const SURE: Record<Sure, { label: string; dot: string; more: string }> = {
   1: { label: 'A guess', dot: 'bg-amber-400', more: 'We worked these lanes out from the street’s width and public records. Compare them with the photo.' },
   2: { label: 'Likely right', dot: 'bg-lime-500', more: 'Records and the photo mostly agree on these lanes.' },
-  3: { label: 'Checked against the photo', dot: 'bg-emerald-500', more: 'These lanes were read off the 2025 photo and match the records.' },
+  3: { label: 'Matches the photo', dot: 'bg-emerald-500', more: 'What shows in the 2025 photo and the records point clearly to these lanes. About one street in ten marked this way still has something off, so a quick look is worth it.' },
 }
 
 /** How far to trust what is drawn as today's street, and why. */

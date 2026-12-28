@@ -249,7 +249,7 @@ export function LaneControls({ leg, strips, i, apply }: { leg: Leg; strips: Stri
 
 export function Facts({ leg }: { leg: Leg }) {
   const lines = [
-    leg.aadt && `About ${(Math.round(leg.aadt.n / 100) * 100).toLocaleString('en-US')} vehicles a day`,
+    leg.aadt && `About ${(Math.round(leg.aadt.n / 100) * 100).toLocaleString('en-US')} vehicles a day${leg.median ? ', both directions' : ''}`,
     leg.speed && leg.speed > 5 && `Posted ${leg.speed} mph`,
     leg.flow && `One way, ${dirWords(leg, { d: leg.flow })}`,
     leg.median && `Divided, with the median along the ${curbName(leg, leg.median)} edge`,

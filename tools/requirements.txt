@@ -1,0 +1,10 @@
+numba
+numpy
+openvino
+osmium
+pillow
+pyproj
+scipy
+shapely
+torch
+ultralytics

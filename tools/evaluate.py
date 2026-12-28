@@ -3,14 +3,14 @@
 tools/truth.json holds the hand readings: about 500 streets at 120 intersections, half used for
 tuning ("tune") and half never looked at while tuning ("test").
 
-usage: python3 tools/evaluate.py [tune|test|all] [-v]
+usage: python3 tools/evaluate.py [tune|test|all] [-v] [--fresh]
+       python3 tools/evaluate.py baked [tune|test|all]        the published files instead of the intermediate steps
 """
 import json, math, os, pickle, sys
-import bake, lanes, layout, paint
+import bake, crossings, lanes, layout, paint
 from city import City, ROOT
 
 OBS = os.path.join(ROOT, "tools", ".cache", "observed.pkl")
-MOVE = ("drive", "turn", "bus")
 
 
 def observed(fresh=False):
@@ -27,33 +27,14 @@ def observed(fresh=False):
         if not img.ok:
             continue
         ctx = lanes.Context(city, J, g["legs"], g["road"], img)
-        legs = []
-        for i, (l, seen) in enumerate(zip(g["legs"], lanes.observe_all(ctx))):
-            legs.append(dict(seen=seen, width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"],
-                             osm=l["osm"], vehicles=l["vehicles"], raw=[{k: v for k, v in q.items() if k != "path"} for q in l["raw_lines"]], control=ctx.control))
+        cs = bake.corners_of(g["road"], g["legs"])
+        for i, l in enumerate(g["legs"]):
+            l["geo_cross"] = bake.crossing_line(g["road"], g["legs"], cs, i)
+        legs = [dict(width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"], osm=l["osm"], fwd=l["fwd"], control=ctx.control, **ev)
+                for l, ev in zip(g["legs"], lanes.evidence(ctx))]
         out[s["slug"]] = dict(legs=legs, split=s["split"], kind=s["kind"], name=s["name"])
     pickle.dump(out, open(OBS, "wb"))
     return out
-
-
-def shape(strips):
-    """What matters about a layout: lanes each way, parking and bike lanes on each side."""
-    mv = [i for i, s in enumerate(strips) if s["k"] in MOVE]
-    a, b = (mv[0], mv[-1]) if mv else (0, 0)
-    cnt = lambda d: sum(1 for s in strips if s["k"] in MOVE and s.get("d") == d)
-    both = [s for s in strips if s["k"] in MOVE and s.get("d") == "both"]
-    wide_both = sum(1 for s in both if s["k"] != "turn"); turn_both = sum(1 for s in both if s["k"] == "turn")
-    n_in, n_out = cnt("in") + wide_both, cnt("out") + wide_both           # one shared lane serves both directions
-    left, right = strips[:a], strips[b + 1:]
-    has = lambda part, k: any(s["k"] == k for s in part)
-    # bike lanes may sit between a travel lane and a turn lane; side is decided by the middle of the street
-    tot = sum(s["w"] for s in strips); x = 0; bl = br = False
-    for s in strips:
-        if s["k"] == "bike":
-            if x + s["w"] / 2 < tot / 2: bl = True
-            else: br = True
-        x += s["w"]
-    return dict(lanes=(n_in, n_out, turn_both), parkL=has(left, "parking"), parkR=has(right, "parking"), bikeL=bl, bikeR=br)
 
 
 def edges(strips):
@@ -65,7 +46,7 @@ def edges(strips):
 
 def score(truth, guess_fn, obs, split, verbose=False):
     n = 0; t = dict(lanes=0, total=0, parkL=0, parkR=0, bikeL=0, bikeR=0, all=0, flow=0); bike = [0, 0, 0]; err = []; bad = []
-    by = {}
+    by = {}; sure = {1: [0, 0], 2: [0, 0], 3: [0, 0]}
     for slug, o in obs.items():
         if slug not in truth or (split != "all" and o["split"] != split):
             continue
@@ -73,13 +54,14 @@ def score(truth, guess_fn, obs, split, verbose=False):
             g = truth[slug]["legs"].get(str(i))
             if not g or g.get("sure", 3) < 2 or not g.get("strips"):
                 continue
-            G = guess_fn(l); a, b = shape(g["strips"]), shape(G); n += 1
+            G, p = guess_fn(l); a, b = lanes.shape(g["strips"]), lanes.shape(G); n += 1
             ok = {k: a[k] == b[k] for k in ("lanes", "parkL", "parkR", "bikeL", "bikeR")}
             ok["total"] = sum(a["lanes"]) == sum(b["lanes"]); ok["all"] = all(ok[k] for k in ("lanes", "parkL", "parkR", "bikeL", "bikeR"))
             ok["flow"] = {"two": None}.get(g["flow"], g["flow"]) == l["flow"]
             for k in t: t[k] += ok[k]
             for s in ("bikeL", "bikeR"):
                 bike[0] += a[s] and b[s]; bike[1] += (not a[s]) and b[s]; bike[2] += a[s] and not b[s]
+            z = sure[lanes.level(p)]; z[0] += ok["all"]; z[1] += 1
             d = by.setdefault(o["kind"], [0, 0]); d[0] += ok["all"]; d[1] += 1
             if ok["all"]:
                 c0 = g.get("curb", [0, 0])[0]
@@ -89,19 +71,72 @@ def score(truth, guess_fn, obs, split, verbose=False):
                 fmt = lambda S: " ".join(f"{s['k'][:4]}{'' if not s.get('d') else dict(__import__('builtins').dict(zip(['in','out','both'],['v','^','=']))).get(s['d'])}{s['w']:g}" for s in S)
                 bad.append(f"{slug}#{i} {l['name']} w{l['width']:.0f} {[k for k in ok if not ok[k]]}\n    eye  {fmt(g['strips'])}  sure{g.get('sure')} {g.get('note','')[:90]}\n    auto {fmt(G)}   lines {[(q['k'], round(q['o'],1), round(q['q'],2)) for q in l['seen'].lines]} park {[round(r,2) for r in l['seen'].park_rate]} osm {l['seen'].osm_n}")
     err.sort()
-    return dict(n=n, **{k: round(v / max(1, n), 3) for k, v in t.items()}, bike_tp_fp_fn=bike, edge_ft=(round(err[len(err) // 2], 2), round(err[int(len(err) * .9)], 2)) if err else None, by={k: f"{v[0]}/{v[1]}" for k, v in by.items()}), bad
+    return dict(n=n, **{k: round(v / max(1, n), 3) for k, v in t.items()}, bike_tp_fp_fn=bike, edge_ft=(round(err[len(err) // 2], 2), round(err[int(len(err) * .9)], 2)) if err else None, by={k: f"{v[0]}/{v[1]}" for k, v in by.items()}, by_confidence={k: f"{a}/{b}" for k, (a, b) in sure.items()}), bad
 
 
 def auto(l):
-    r = layout.choose(l["seen"], top=1)
-    return lanes.to_strips(l, r[0][1]) if r else [{"k": "drive", "w": l["width"], "d": l["flow"] or "both"}]
+    return lanes.best_layout(l["seen"], l["width"])
 
 
 def load_truth():
     return json.load(open(os.path.join(ROOT, "tools", "truth.json")))
 
 
+def crossing_rows(split):
+    truth, out = load_truth(), []
+    for slug, o in observed().items():
+        if slug in truth and split in ("all", o["split"]):
+            for i, l in enumerate(o["legs"]):
+                g = truth[slug]["legs"].get(str(i))
+                if g and l["cross"]:
+                    out.append((slug, l["cross"], g))
+    return out
+
+
+def score_crossings(split):
+    """Crosswalks: whether there is one, of which kind, and how far off its middle is drawn (feet)."""
+    kinds = ["none", "lines", "ladder"]; M = [[0] * 3 for _ in range(3)]; off = []; sure = {1: [0, 0], 2: [0, 0], 3: [0, 0]}
+    for _, c, g in crossing_rows(split):
+        p = crossings.chances(c); k = 0 if p[0] >= 0.5 else 1 + int(p[2] > p[1]); t = kinds.index(g["xw"]); M[t][k] += 1
+        s = sure[lanes.level(max(p[0], 1 - p[0]), 0.88, 0.7)]; s[1] += 1; s[0] += (t > 0) == (k > 0)
+        if t and k and g.get("xw_at"):
+            r = (c["look"] or {}).get(kinds[k]); v = c["scan"][2]
+            if r and abs((r[0] + r[1]) / 2 - v) < 4:
+                v = (r[0] + r[1]) / 2
+            off.append(abs(v + c["s0"] - sum(g["xw_at"]) / 2))
+    n = sum(map(sum, M)); off.sort()
+    return dict(n=n, present=round((M[0][0] + M[1][1] + M[1][2] + M[2][1] + M[2][2]) / n, 3), kind=round((M[0][0] + M[1][1] + M[2][2]) / n, 3), table=M,
+                feet_off=(round(off[len(off) // 2], 1), round(off[int(len(off) * 0.9)], 1)), by_confidence={k: f"{a}/{b}" for k, (a, b) in sure.items()})
+
+
+def score_baked(split):
+    """The same questions asked of the files the app loads, after every later step has had its say."""
+    truth = load_truth(); kinds = ["none", "lines", "ladder"]
+    lay = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; walk = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; kind = turn = turns = 0
+    for slug, o in observed().items():
+        path = os.path.join(ROOT, "public", "data", "s", slug + ".json")
+        if slug not in truth or split not in ("all", o["split"]) or not os.path.exists(path):
+            continue
+        legs = json.load(open(path))["legs"]
+        if [l["name"] for l in legs] != [l["name"] for l in o["legs"]]:
+            print("streets differ from when it was read:", slug); continue
+        for i, l in enumerate(legs):
+            g = truth[slug]["legs"].get(str(i))
+            if not g:
+                continue
+            if g.get("sure", 3) >= 2 and g.get("strips"):
+                ok = lanes.shape(g["strips"]) == lanes.shape(l["strips"]); lay[l["sure"]][1] += 1; lay[l["sure"]][0] += ok
+                t = lambda S: sorted((x["k"], x.get("d")) for x in S if x["k"] in ("turn", "bus"))
+                if ok and (t(g["strips"]) or t(l["strips"])):
+                    turns += 1; turn += t(g["strips"]) == t(l["strips"])
+            ok = (g["xw"] != "none") == (l["xw"] != "none"); walk[l["xwSure"]][1] += 1; walk[l["xwSure"]][0] += ok; kind += g["xw"] == l["xw"]
+    show = lambda d: f"{sum(v[0] for v in d.values())}/{sum(v[1] for v in d.values())}, by confidence " + ", ".join(f"{k}: {a}/{b}" for k, (a, b) in d.items())
+    print(f"as published, {split}: whole layout right {show(lay)}\n    crosswalk or not right {show(walk)}\n    kind of crosswalk right {kind}\n    turn and bus lanes named right {turn}/{turns}")
+
+
 if __name__ == "__main__":
     split = next((a for a in sys.argv[1:] if a in ("tune", "test", "all")), "all")
+    if "baked" in sys.argv:
+        sys.exit(score_baked(split))
     r, bad = score(load_truth(), auto, observed("--fresh" in sys.argv), split, "-v" in sys.argv)
-    print("\n".join(bad)); print(split, r)
+    print("\n".join(bad)); print("lanes     ", split, r); print("crosswalks", split, score_crossings(split))

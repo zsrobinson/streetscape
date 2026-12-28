@@ -7,10 +7,10 @@ photo shows the paint itself. Each is evidence; this module weighs them and says
 A layout is a list of strips from the left curb to the right curb, looking away from the
 intersection: {"k": kind, "w": feet, "d": "in" | "out" | "both"}.
 """
-import functools, math, os
+import functools, math, os, pickle
 import numpy as np
 from shapely.geometry import LineString, Point
-import layout, paint
+import crossings, layout, paint
 from city import unit
 
 ALIGN = 0.85
@@ -94,6 +94,11 @@ class Context:
             if abs(g[0] * l["dir"][0] + g[1] * l["dir"][1]) < 0.8:
                 continue
             d = geom.distance(q)
+            if not _same_name(a.get("ROADNAME"), l["key"]):
+                # a highway or ramp alongside is not this street; another name for the same street is fine when the line runs right down it
+                if d > 30 or "Ramp" in (a.get("ROADNAME") or "") or any(w in (a.get("F_SYSTEM_DESC") or "") for w in ("Interstate", "Freeways")):
+                    continue
+                d += 20
             if best is None or d < best[0]:
                 best = (d, a)
         l["aadt"] = {"n": int(best[1]["AADT"]), "cls": best[1].get("F_SYSTEM_DESC")} if best else None
@@ -259,21 +264,255 @@ def observe_all(ctx):
     return out
 
 
-def to_strips(l, best):
+MOVE = ("drive", "turn", "bus")
+def shape(strips):
+    """What matters about a layout: lanes each way, parking and bike lanes on each side."""
+    mv = [i for i, s in enumerate(strips) if s["k"] in MOVE]
+    a, b = (mv[0], mv[-1]) if mv else (0, 0)
+    cnt = lambda d: sum(1 for s in strips if s["k"] in MOVE and s.get("d") == d)
+    both = [s for s in strips if s["k"] in MOVE and s.get("d") == "both"]
+    wide_both = sum(1 for s in both if s["k"] != "turn"); turn_both = sum(1 for s in both if s["k"] == "turn")
+    n_in, n_out = cnt("in") + wide_both, cnt("out") + wide_both           # one shared lane serves both directions
+    left, right = strips[:a], strips[b + 1:]
+    has = lambda part, k: any(s["k"] == k for s in part)
+    # bike lanes may sit between a travel lane and a turn lane; side is decided by the middle of the street
+    tot = sum(s["w"] for s in strips); x = 0; bl = br = False
+    for s in strips:
+        if s["k"] == "bike":
+            if x + s["w"] / 2 < tot / 2: bl = True
+            else: br = True
+        x += s["w"]
+    return dict(lanes=(n_in, n_out, turn_both), parkL=has(left, "parking"), parkR=has(right, "parking"), bikeL=bl, bikeR=br)
+
+
+def to_strips(best, width):
     out = []
     for k, d, w in best:
         s = {"k": layout.NAMES[k], "w": r1(w)}
         if k in (layout.D, layout.B, layout.T, layout.X):
             s["d"] = d
         out.append(s)
-    return fit(out, l["width"]) if out else out
+    return fit(out, width) if out else out
 
 
-def read(ctx, fix):
+def best_layout(seen, width, th=None):
+    """-> (strips, chance that lanes, parking and bike lanes are all right)"""
+    ranked = layout.choose(seen, th, top=60)
+    if not ranked:
+        return fit([{"k": "drive", "w": width, "d": seen.flow or "both"}], width), 0.0
+    groups = {}
+    for p, best in ranked:                                   # layouts that differ only in a buffer or a foot of width count together
+        s = to_strips(best, width); g = groups.setdefault(str(shape(s)), [0.0, s]); g[0] += p
+    p, s = max(groups.values(), key=lambda g: g[0])
+    return s, p
+
+
+# ---------------------------------------------------------------- reading a junction
+
+VERSION = 5                                                  # raise this when what is gathered below changes
+SEEN = os.path.join(HERE, ".cache", "seen")
+
+
+def evidence(ctx):
+    """What was seen on every leg. Slow to gather (it reads the photo), so it is kept on disk and reused when only the weighing changes."""
+    c = ctx.J.area.centroid
+    key = [VERSION, ctx.control, [(round(l["exit"][0], 1), round(l["exit"][1], 1), round(l["lo"], 1), round(l["hi"], 1), l["flow"], round(l["geo_cross"][0][0], 1), round(l["geo_cross"][1][1], 1)) for l in ctx.legs]]
+    path = os.path.join(SEEN, f"{c.x:.0f}_{c.y:.0f}.pkl")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            k, out = pickle.load(f)
+        if k == key:
+            return out
+    out = []
+    for l, seen in zip(ctx.legs, observe_all(ctx)):
+        d = l["dir"]; a, b = l["geo_cross"]; ex = l["exit"]
+        ev = {"seen": seen, "lines": [{k: v for k, v in q.items() if k != "path"} for q in l["raw_lines"]], "tint": None, "cross": None}
+        if l["strip"] is not None:
+            st = l["strip"]; rows = st.rows(8, st.run - 2)
+            red = st.rgb[..., 0] - (st.rgb[..., 1] + st.rgb[..., 2]) / 2; green = st.rgb[..., 1] - (st.rgb[..., 0] + st.rgb[..., 2]) / 2
+            ev["tint"] = (st.o - st.lo, np.median(red[rows], 0).astype(np.float32), np.median(green[rows], 0).astype(np.float32))
+            if math.dist(a, b) >= 12:
+                found = crossings.scan(crossings.features(ctx.img, l["geo_cross"]))
+                ev["cross"] = dict(look=crossings.look(ctx.img, l, l["geo_cross"], found[2]) if found[0] > 0.03 else None, scan=found, rec=crossings.records(ctx, l), control=ctx.control,
+                                   big=1.0 if l["osm"].get("highway") in ("primary", "secondary", "trunk") else 0.5 if l["osm"].get("highway") == "tertiary" else 0.0,
+                                   s0=((a[0] + b[0]) / 2 - ex[0]) * d[0] + ((a[1] + b[1]) / 2 - ex[1]) * d[1])
+        out.append(ev)
+        l["strip"] = None
+    os.makedirs(SEEN, exist_ok=True)
+    with open(path + f".{os.getpid()}", "wb") as f:
+        pickle.dump((key, out), f)
+    os.replace(path + f".{os.getpid()}", path)
+    return out
+
+
+def _lane_list(l, key, d):
+    """An OSM per-lane tag for traffic heading in direction d, as our strips are ordered (left to right looking away)."""
+    o = l["osm"]
+    if l["flow"]:
+        v = o.get(key)
+    else:
+        v = o.get(key + (":forward" if (l["fwd"] > 0) == (d == "out") else ":backward"))
+    if not v:
+        return None
+    v = v.split("|")
+    return v if d == "out" else v[::-1]
+
+
+def name_lanes(l, strips, tint):
+    """Tell turn lanes and bus lanes from ordinary ones."""
+    for d in ("in", "out"):
+        at = [i for i, s in enumerate(strips) if s["k"] == "drive" and s.get("d") == d]
+        turns, buses = _lane_list(l, "turn:lanes", d), _lane_list(l, "bus:lanes", d) or _lane_list(l, "psv:lanes", d)
+        if d == "in" and turns and len(turns) == len(at):
+            for i, t in zip(at, turns):
+                if t and not any(x in t for x in ("through", "none", "merge")):
+                    strips[i]["k"] = "turn"
+            if all(strips[i]["k"] == "turn" for i in at) and l["flow"] is None and len(at) == 1:
+                strips[at[0]]["k"] = "drive"
+        if buses and len(buses) == len(at):
+            for i, t in zip(at, buses):
+                if t == "designated":
+                    strips[i]["k"] = "bus"
+    sides = side_tags(l, "busway")
+    mv = [i for i, s in enumerate(strips) if s["k"] in MOVE and s.get("d") != "both"]
+    x = 0; red = {}
+    for i, s in enumerate(strips):
+        if tint is not None and s["k"] in MOVE:
+            m = (tint[0] > x + 2) & (tint[0] < x + s["w"] - 2)
+            red[i] = float(np.median(tint[1][m])) if m.any() else 0.0
+        x += s["w"]
+    if not mv or len(mv) < 2:
+        return red
+    base = float(np.median(list(red.values()))) if red else 0.0
+    for tag, i in ((sides[0], mv[0]), (sides[1], mv[-1])):
+        if tag == "lane" and not any(strips[j]["k"] == "bus" and strips[j]["d"] == strips[i]["d"] for j in mv):
+            strips[i]["k"] = "bus"
+    for i in (mv[0], mv[-1]):
+        if red.get(i, 0) > 22 and red[i] > base + 14:
+            strips[i]["k"] = "bus"
+    return red
+
+
+def reasons(l, ev, strips, chance):
+    """What the layout rests on, in plain words, most telling first."""
+    seen = ev["seen"]; out = []
+    mv = [i for i, s in enumerate(strips) if s["k"] in MOVE]
+    x = 0; want = hit = 0
+    for i, s in enumerate(strips[:-1]):
+        x += s["w"]
+        if {s["k"], strips[i + 1]["k"]} & {"drive", "turn", "bus", "bike"} and not (s["k"] == "parking" or strips[i + 1]["k"] == "parking"):
+            want += 1; hit += any(abs(q["o"] - x) < 1.6 and q["q"] > 0.3 for q in seen.lines)
+    if ev["tint"] is None:
+        out.append("There was no photo to check this street against.")
+    elif want and hit == want:
+        out.append("The painted lines in the photo match these lanes.")
+    elif want and hit:
+        out.append(f"{hit} of the {want} lane lines show in the photo.")
+    elif want or not (seen.osm_n or any(s["k"] == "parking" for s in strips)):
+        out.append("No lane lines show in the photo, so the lanes are worked out from the street's width.")
+    n = len(mv) + sum(1 for i in mv if strips[i].get("d") == "both" and strips[i]["k"] == "drive")
+    if seen.osm_n:
+        out.append(f"OpenStreetMap also lists {seen.osm_n} lane{'s' if seen.osm_n > 1 else ''}." if seen.osm_n == n else f"OpenStreetMap lists {seen.osm_n} lane{'s' if seen.osm_n > 1 else ''} instead.")
+    parked = [i for i in (0, 1) if (seen.park_rate[i] or 0) > 0.06]
+    has = [strips[0]["k"] == "parking" or (len(strips) > 1 and strips[1]["k"] == "parking" and strips[0]["k"] in ("bike", "buffer")),
+           strips[-1]["k"] == "parking" or (len(strips) > 1 and strips[-2]["k"] == "parking" and strips[-1]["k"] in ("bike", "buffer"))]
+    if any(has):
+        empty = [i for i in (0, 1) if has[i] and i not in parked]
+        if sum(seen.meters):
+            out.append("There are parking meters on this block.")
+        elif not empty:
+            out.append("Cars are parked along " + ("both curbs" if all(has) else "that curb") + " in the photo.")
+        elif ev["tint"] is not None:
+            out.append("No cars were parked " + ("on this block" if len(empty) == sum(has) else "along one of the curbs") + " when the photo was taken, so parking there is a guess.")
+    if any(s["k"] == "bus" for s in strips):
+        out.append("The bus lane is on the map or painted red.")
+    return out
+
+
+def level(p, high=0.8, mid=0.5):
+    return 3 if p >= high else 2 if p >= mid else 1
+
+
+def place_cross(road, l, v, look, kind, snap):
+    """Move the corner-to-corner line to where the paint is, v feet further out."""
+    a, b = l["geo_cross"]; turn = 0.0
+    r = (look or {}).get("ladder" if kind == 2 else "lines")
+    if r and abs((r[0] + r[1]) / 2 - v) < 4:
+        v, turn = (r[0] + r[1]) / 2, r[2]
+    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); L = math.dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); out = (-u[1], u[0])
+    m = (m[0] + out[0] * v, m[1] + out[1] * v)
+    t = math.atan2(u[1], u[0]) + turn; u = (math.cos(t), math.sin(t))
+    p, q = snap(road, (m[0] - u[0] * L / 2, m[1] - u[1] * L / 2), (m[0] + u[0] * L / 2, m[1] + u[1] * L / 2))
+    # inside a wide intersection the curbs fall away: keep the street's own width there
+    if not 0.7 * L < math.dist(p, q) < 1.45 * L:
+        p, q = (m[0] - u[0] * L / 2, m[1] - u[1] * L / 2), (m[0] + u[0] * L / 2, m[1] + u[1] * L / 2)
+    return [p, q]
+
+
+def _mid(c):
+    return ((c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2)
+
+
+def clash(c, d):
+    """Whether two crossings are the same one, or cut through each other. Meeting at a corner is fine."""
+    if math.dist(_mid(c), _mid(d)) < 9:
+        return True
+    def pull(p, q):
+        L = math.dist(p, q) or 1; k = min(2.0, L / 4) / L
+        return (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k), (q[0] - (q[0] - p[0]) * k, q[1] - (q[1] - p[1]) * k)
+    return LineString(pull(*c)).intersects(LineString(pull(*d)))
+
+
+def read_crossing(ctx, l, ev, snap, taken=()):
+    """Set the crosswalk of street l from what was seen, leaving out the ones already `taken` by other streets."""
+    l["cross"], l["xw"], l["xw_sure"], l["reach"] = l["geo_cross"], "none", 1, 0.0
+    e = ev["cross"]
+    if not e:
+        rec = crossings.records(ctx, l)
+        if rec[0] == 1 and not taken:
+            l["xw"] = rec[1] or "lines"
+        return
+    if taken:
+        a, b = l["geo_cross"]; L = math.dist(a, b); out = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
+        free = np.array([not any(clash([(a[0] + out[0] * v, a[1] + out[1] * v), (b[0] + out[0] * v, b[1] + out[1] * v)], t) for t in taken) for v in crossings.FEET])
+        e = dict(e, scan=crossings.best(e["scan"][3], free), look=None)
+    p = crossings.chances(e); k = 0 if p[0] >= (0.3 if taken else 0.5) else 1 + int(p[2] > p[1])      # a second one here is rarer, so it has to be plain to see
+    l["xw"], l["xw_sure"], l["reach"] = ("none", "lines", "ladder")[k], level(max(p[0], 1 - p[0]), 0.88, 0.7), abs(e["scan"][2])
+    if k:
+        l["cross"] = place_cross(ctx.road, l, e["scan"][2], e["look"], k, snap)
+
+
+def settle_crossings(ctx, evs, snap):
+    """One painted crosswalk can be seen from two streets that face each other. The nearer one keeps it and the other looks again."""
+    for l, ev in zip(ctx.legs, evs):
+        read_crossing(ctx, l, ev, snap)
+    order = sorted(range(len(evs)), key=lambda i: (ctx.legs[i]["xw"] == "none", ctx.legs[i]["reach"]))
+    done = []
+    for i in order:
+        l = ctx.legs[i]
+        if l["xw"] != "none":
+            if any(clash(l["cross"], t) for t in done):
+                read_crossing(ctx, l, evs[i], snap, done)
+                if l["xw"] != "none" and any(clash(l["cross"], t) for t in done):
+                    l["xw"], l["cross"] = "none", l["geo_cross"]
+        if l["xw"] == "none" and any(clash(l["cross"], t) for t in done):
+            # nothing painted: the usual line from corner to corner would run into another crossing, so cross a little further up
+            a, b = l["geo_cross"]; L = math.dist(a, b); d = l["dir"]
+            for s in range(4, int(min(60, l["run"] * 0.6)), 4):
+                c = snap(ctx.road, (a[0] + d[0] * s, a[1] + d[1] * s), (b[0] + d[0] * s, b[1] + d[1] * s))
+                if math.dist(*c) < 1.3 * L + 4 and not any(clash(c, t) for t in done):
+                    l["cross"] = c
+                    break
+        done.append(l["cross"])
+
+
+def read(ctx, snap):
     """Fill in strips, crosswalk and confidence for every leg of a junction."""
-    for i, (l, seen) in enumerate(zip(ctx.legs, observe_all(ctx))):
-        ranked = layout.choose(seen)
-        l["strips"] = to_strips(l, ranked[0][1]) if ranked else fit([{"k": "drive", "w": l["width"], "d": l["flow"] or "both"}], l["width"])
-        l["sure"], l["why"] = 1, []
-        l["cross"], l["xw"], l["xw_sure"] = l["geo_cross"], "none", 1
-        l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in l["raw_lines"]]
+    evs = evidence(ctx)
+    for l, ev in zip(ctx.legs, evs):
+        strips, chance = best_layout(ev["seen"], l["width"])
+        name_lanes(l, strips, ev["tint"])
+        l["strips"], l["sure"], l["why"] = strips, level(chance) if ev["tint"] is not None else 1, reasons(l, ev, strips, chance)
+        l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in ev["lines"]]
+    settle_crossings(ctx, evs, snap)

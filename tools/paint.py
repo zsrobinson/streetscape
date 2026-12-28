@@ -7,6 +7,7 @@ in simple row and column statistics, and parked cars and shadows mostly average 
 """
 import functools, math, os
 import numpy as np
+from numba import njit
 from PIL import Image
 from scipy import ndimage
 
@@ -16,7 +17,7 @@ CELL = 1000
 Image.MAX_IMAGE_PIXELS = None
 
 
-@functools.lru_cache(maxsize=10)
+@functools.lru_cache(maxsize=8)
 def _cell(x, y):
     p = f"{IMG}/{x}_{y}.jpg"
     if not os.path.exists(p):
@@ -98,6 +99,42 @@ class Strip:
         return (self.o >= a) & (self.o <= b)
 
 
+@njit(cache=True)
+def _sliding(a, k, rank):
+    """Rank filter of k samples along the last axis, edges reflected."""
+    n, m = a.shape; out = np.empty_like(a); w = np.empty(k, a.dtype)
+    at = lambda i: -i - 1 if i < 0 else 2 * m - 1 - i if i >= m else i
+    for r in range(n):
+        row = a[r]
+        for j in range(k):                                    # first window, kept sorted from here on
+            v = row[at(j - k // 2)]; q = j
+            while q > 0 and w[q - 1] > v:
+                w[q] = w[q - 1]; q -= 1
+            w[q] = v
+        out[r, 0] = w[rank]
+        for i in range(1, m):
+            old = row[at(i - 1 - k // 2)]; new = row[at(i - k // 2 + k - 1)]
+            q = 0
+            while w[q] != old:
+                q += 1
+            while q < k - 1 and w[q + 1] < new:
+                w[q] = w[q + 1]; q += 1
+            while q > 0 and w[q - 1] > new:
+                w[q] = w[q - 1]; q -= 1
+            w[q] = new
+            out[r, i] = w[rank]
+    return out
+
+
+def percentile(a, pct, k, axis):
+    """scipy's percentile_filter along one axis, many times faster."""
+    a = np.ascontiguousarray(a if axis == 1 else a.T, np.float32)
+    if a.shape[1] < k:
+        return ndimage.percentile_filter(a if axis == 1 else a.T, pct, size=(1, k) if axis == 1 else (k, 1))
+    out = _sliding(a, k, int(k * pct / 100))
+    return out if axis == 1 else out.T
+
+
 def _tophat(a, w):
     """Narrow bright features only: what a street-wide opening of width w (samples) removes."""
     return a - ndimage.grey_opening(a, size=(1, w))
@@ -112,24 +149,27 @@ def responses(st):
     y2 = _tophat(ndimage.gaussian_filter1d(yel, 2.0, axis=1), 13)
     y = np.maximum(y, y2 * 1.3)
     k = 24                                                        # paint is continuous for at least a few feet
-    wl = ndimage.percentile_filter(w, 35, size=(k, 1)); yl = ndimage.percentile_filter(y, 35, size=(k, 1))
+    wl = percentile(w, 35, k, 0); yl = percentile(y, 35, k, 0)
     W = np.clip((wl - 5) / 16, 0, 1); Y = np.clip((yl - 3.5) / 9, 0, 1)
     yellowish = (yel - st.ybase[:, None]) > 6
     W = W * ~(ndimage.maximum_filter(yellowish & (Y > 0.15), size=(1, 5)))
     return W, Y
 
 
-def trace(resp, rows, lat=0.035):
-    """Best near-vertical path ending at each column -> (score per column, back pointers)."""
-    v = resp[rows]
+@njit(cache=True)
+def trace(v, lat=0.14):
+    """Best near-vertical path ending at each column -> (score per column, back pointers: 0 straight, 1 from the left, 2 from the right)."""
     n, m = v.shape
-    A = np.zeros((n, m), np.float32); B = np.zeros((n, m), np.int8)
-    A[0] = v[0]
+    A = v[0].copy(); B = np.zeros((n, m), np.int8)
     for r in range(1, n):
-        p = A[r - 1]
-        l = np.concatenate([[-1e9], p[:-1]]) - lat * 4; q = np.concatenate([p[1:], [-1e9]]) - lat * 4
-        c = np.stack([p, l, q]); k = np.argmax(c, 0)
-        A[r] = v[r] + c[k, np.arange(m)]; B[r] = k
+        P = A.copy()
+        for c in range(m):
+            best = P[c]; k = 0
+            if c > 0 and P[c - 1] - lat > best:
+                best = P[c - 1] - lat; k = 1
+            if c < m - 1 and P[c + 1] - lat > best:
+                best = P[c + 1] - lat; k = 2
+            A[c] = v[r, c] + best; B[r, c] = k
     return A, B
 
 
@@ -152,8 +192,8 @@ def lines(st, a=8.0, b=None, boxes=()):
         R = R.copy(); R[:, ~st.cols(st.lo + 1.0, st.hi - 1.0)] = 0
         need = 12 / DS * 0.55
         for _ in range(12):
-            A, B = trace(R, rows)
-            c = int(np.argmax(A[-1])); 
+            A, B = trace(np.ascontiguousarray(R[rows], np.float32))
+            c = int(np.argmax(A))
             path = np.zeros(len(rows), int); j = c
             for r in range(len(rows) - 1, -1, -1):
                 path[r] = j

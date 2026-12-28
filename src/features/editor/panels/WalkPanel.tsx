@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react'
-import type { Crosswalk, Leg, LegState, Site, View } from '@/lib/types'
+import type { Crosswalk, Leg, LegState, Site, Sure, View } from '@/lib/types'
 import { quickAdd, type LegView } from '@/lib/lanes'
 import { Button } from '@/components/ui/button'
 import { check } from '../model/checks'
@@ -35,6 +35,12 @@ export function Distance({ stats, view }: { stats: LegStats; view: View }) {
   )
 }
 
+const SEEN: Record<Sure, string[]> = {
+  3: ['The aerial photo shows this clearly.'],
+  2: ['This is the best reading of the aerial photo, but the paint may be worn or in shade.'],
+  1: ['The aerial photo is hard to read here, so check it.'],
+}
+
 export function WalkPanel({ site, leg, view, now, today, stats, onLeg, onBack, onLanes }: { site: Site; leg: Leg; view: View; now: LegView; today: LegView; stats: LegStats; onLeg: (p: LegState) => void; onBack: () => void; onLanes: () => void }) {
   const { name, side } = legTitle(site, leg)
   const isle = quickAdd(now.strips, 'median', leg)
@@ -44,7 +50,7 @@ export function WalkPanel({ site, leg, view, now, today, stats, onLeg, onBack, o
     <div className="flex flex-col gap-5">
       <PanelHead title="Crosswalk" sub={`${name}, ${side}`} onBack={onBack} />
       <Distance stats={stats} view={view} />
-      <Section title="Markings" aside={view === 'existing' ? <Trust sure={leg.xwSure} why={leg.why} mine={today.edited && now.xw !== leg.xw ? 'fixed' : undefined} /> : undefined}>
+      <Section title="Markings" aside={view === 'existing' ? <Trust sure={leg.xwSure} why={SEEN[leg.xwSure]} mine={today.edited && now.xw !== leg.xw ? 'fixed' : undefined} /> : undefined}>
         <Tiles
           label="Crosswalk markings"
           value={now.xw}

@@ -42,10 +42,15 @@ def layer(name):
     url, fields, extra = LAYERS[name]
     ids = sorted(get(url + "/query", dict(where="1=1", returnIdsOnly="true", f="json", **extra))["objectIds"])
     key = get(url, {"f": "json"}).get("objectIdField") or "OBJECTID"
+    ask = dict(outFields=fields if fields == "*" or key in fields.split(",") else f"{key},{fields}", outSR=2248, f="json", geometryPrecision=2)
     def page(c):
-        return get(url + "/query", dict(where=f"{key}>={c[0]} AND {key}<={c[-1]}", outFields=fields, outSR=2248, f="json", geometryPrecision=2, **extra))["features"]
+        return get(url + "/query", dict(ask, where=f"{key}>={c[0]} AND {key}<={c[-1]}", **extra))["features"]
     with ThreadPoolExecutor(4) as ex:
         rows = [f for r in ex.map(page, [ids[i:i + 1000] for i in range(0, len(ids), 1000)]) for f in r]
+    # the server is not consistent about lines that only graze the edge of the box
+    left = sorted(set(ids) - {f["attributes"][key] for f in rows})
+    for i in range(0, len(left), 100):
+        rows += get(url + "/query", dict(ask, objectIds=",".join(map(str, left[i:i + 100]))))["features"]
     if len(rows) < len(ids):
         raise RuntimeError(f"{name}: got {len(rows)} of {len(ids)}")
     with open(os.path.join(OUT, name + ".json"), "w") as f:
