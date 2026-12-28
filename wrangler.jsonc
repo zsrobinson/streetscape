@@ -1,14 +1,12 @@
 {
   // Static site on Cloudflare Workers. Build first: pnpm build
-  //   production    npx wrangler deploy --env=""
-  //   dev preview   npx wrangler deploy --env dev     (its own Worker, streetscape-dev, so it never touches production)
+  //   production              pnpm wrangler deploy
+  //   preview of this branch  pnpm wrangler preview
   "name": "streetscape",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
   },
-  "env": {
-    "dev": { "workers_dev": true }
-  }
+  "previews": {}
 }
