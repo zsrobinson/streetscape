@@ -11,6 +11,8 @@ from shapely.strtree import STRtree
 from city import street_name, unit
 
 JOIN = 62.0        # two junctions whose pavement is closer than this along a street are one place
+NEAR = 30.0        # the same when the city drew no intersection pavement for one of them, but it has signals
+HALVES = 110.0     # the same when they are the two halves of a divided street
 SPAN = 260.0       # but never let one place grow wider than this
 RUN = 170.0        # how far up each street the model goes
 NOT_STREETS = ("PARKING", "GARAGE", "PLAZA LOT")
@@ -18,11 +20,29 @@ NOT_STREETS = ("PARKING", "GARAGE", "PLAZA LOT")
 
 def is_street(s):
     n = (s["feanme"] or "").strip()
-    return bool(n) and not any(w in n for w in NOT_STREETS) and (s["speed"] or 25) > 5
+    return bool(n) and not any(w in n for w in NOT_STREETS) and (s["checked"] or (s["speed"] or 25) > 5)
 
 
 class Junction:
     __slots__ = ("nodes", "area", "legs", "names", "synthetic", "geom")
+
+
+def signal(city, n, within):
+    return any("traffic_signals" in (t.get("highway"), t.get("crossing")) for t, _ in city.points.near(Point(n[0], n[1]), within))
+
+
+def halves(city, a, b):
+    """Does one half of a divided street pass each of these two nodes, in opposite directions?"""
+    def runs(n):
+        out = []
+        for i, e in city.nodes[n]:
+            s = city.segs[i]; ow = (s["oneway"] or "").strip()
+            if ow in ("FT", "TF"):
+                p = s["pts"][0]; q = s["pts"][-1]; k = 1 if ow == "FT" else -1
+                out.append((s["feanme"], unit((q[0] - p[0]) * k, (q[1] - p[1]) * k)))
+        return out
+    A, B = runs(a), runs(b)
+    return any(n == m and d[0] * e[0] + d[1] * e[1] < -0.85 and sum(x[0] == n for x in A) > 1 and sum(x[0] == n for x in B) > 1 for n, d in A for m, e in B)
 
 
 def find(city):
@@ -31,8 +51,13 @@ def find(city):
     deg3 = {}
     for n, v in nodes.items():
         live = [(i, e) for i, e in v if is_street(segs[i]) and segs[i]["sha_class"] not in ("INT",)]
-        if len(live) >= 3:
-            deg3[n] = live
+        if len(live) < 3:
+            continue
+        # a ramp only makes an intersection where there are signals; elsewhere it is a merge
+        if sum(not segs[i]["ramp"] for i, _ in live) < 3 and not (
+                any(not segs[i]["ramp"] for i, _ in live) and signal(city, n, 80)):
+            continue
+        deg3[n] = live
     ints = [g for k, g in city.d["pave"].items() if k == "RDINT" for g in g]
     tree = STRtree(ints)
     keys = list(deg3)
@@ -67,13 +92,15 @@ def find(city):
     short = []
     for i, s in enumerate(segs):
         a, b = city.node_of(i, 0), city.node_of(i, 1)
-        if a == b or a not in deg3 or b not in deg3 or a not in poly_of or b not in poly_of:
+        if a == b or a not in deg3 or b not in deg3:
             continue
         L = city.lines[i].length
         if L < 190:
-            pa, pb = ints[poly_of[a][1]], ints[poly_of[b][1]]
+            pa, pb = [ints[poly_of[k][1]] if k in poly_of else Point(k[0], k[1]).buffer(16) for k in (a, b)]
             gap = city.lines[i].difference(unary_union([pa, pb])).length
-            if gap < JOIN:
+            known = (a in poly_of) + (b in poly_of)
+            bare = a if a not in poly_of else b
+            if gap < (JOIN if known == 2 else NEAR if known and signal(city, bare, 45) else 0) or known and gap < HALVES and halves(city, a, b):
                 short.append((gap, a, b))
     for _, a, b in sorted(short):
         join(a, b)
@@ -100,9 +127,26 @@ def find(city):
             n = todo.pop()
             for seg, end in city.nodes[n]:
                 far = city.node_of(seg, 1 - end)
-                if far not in owned and is_street(segs[seg]) and len(nodes[far]) > 1 and city.lines[seg].difference(J.area).length < 12:
+                if far not in owned and is_street(segs[seg]) and len(nodes[far]) > 1 and city.lines[seg].difference(J.area).length < (45 if any(segs[i]["ramp"] for i, _ in nodes[far]) else 12):
                     owned.add(far); J.nodes.add(far); todo.append(far)
+    # or pass through that pavement with no link to the rest at all
+    free = [n for n, v in nodes.items() if n not in owned and any(is_street(segs[i]) for i, _ in v)]
+    areas = [(J, J.area) for J in out if J.area is not None]
+    for i, j in zip(*STRtree([Point(n[0], n[1]) for n in free]).query([a for _, a in areas], predicate="intersects")):
+        J, n = areas[i][0], free[j]
+        if n not in owned and any(n[2] == m[2] for m in J.nodes):
+            owned.add(n); J.nodes.add(n)
     return out
+
+
+def real(city, Js):
+    """Give every junction its legs and keep the ones that are real. A place that is not real must not cut its neighbours' streets short."""
+    while True:
+        owner = {n: j for j in Js for n in j.nodes}
+        keep = [j for j in Js if legs_of(city, j, owner)]
+        if len(keep) == len(Js):
+            return keep
+        Js = keep
 
 
 def walk(city, seg, end, stop):
@@ -180,8 +224,13 @@ def legs_of(city, J, owner):
             ow = (s["oneway"] or "").strip()
             flow = None if ow not in ("FT", "TF") else ("out" if (ow == "FT") == (end == 0) else "in")
             out.append(dict(seg=seg, end=end, name=street_name(s), key=(s["feanme"] or "").strip(), speed=s["speed"], cls=s["sha_class"], flow=flow,
-                            drivable=s["drivable"], block=block, piece=substring(piece, 0, min(block, RUN)), whole=substring(piece, 0, block)))
+                            drivable=s["drivable"], ramp=s["ramp"], block=block, piece=substring(piece, 0, min(block, RUN)), whole=substring(piece, 0, block)))
+    # two lines that leave together and meet again, or a stub that runs into another leg, are one street
+    for l in sorted(out, key=lambda l: l["block"]):
+        q = Point(l["whole"].coords[-1])
+        if l["block"] < 110 and any(m is not l and m["block"] > l["block"] + 15 and 3 < m["whole"].project(q) and m["whole"].distance(q) < 6 for m in out):
+            out.remove(l)
     J.legs = out
-    if len(out) < 3:
+    if len(out) < 3 or sum(not l["ramp"] for l in out) < 2:
         return False
     return True

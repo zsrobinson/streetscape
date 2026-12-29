@@ -14,22 +14,24 @@ export const isEmpty = (d: Design) => !d.items.length && !Object.keys(d.today ??
 
 const KIND: Record<StripKind, string> = { drive: 'd', turn: 't', parking: 'p', bike: 'b', bus: 'u', buffer: 'f', median: 'm', walk: 'w', rail: 'r' }
 const DIR = { in: 'i', out: 'o', both: 'x' } as const
+const ALSO = { left: 'L', right: 'R', both: 'B' } as const
 const XW: Record<Crosswalk, string> = { none: 'n', lines: 'l', ladder: 'd' }
 const FINISH: Finish[] = ['paint', 'concrete', 'planted']
 const back = <K extends string>(m: Record<K, string>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k])) as Record<string, K>
 const KIND_OF = back(KIND)
 const DIR_OF = back(DIR)
 const XW_OF = back(XW)
+const ALSO_OF = back(ALSO)
 
 const r1 = (v: number) => Math.round(v * 10) / 10 || 0
 
-export const packStrips = (s: Strip[]) => s.map((x) => `${KIND[x.k]}${x.d ? DIR[x.d] : ''}${r1(x.w)}${x.isle ? `!${Math.round(x.isle)}` : ''}${x.to ? (x.to === 'left' ? '<' : '>') : ''}`).join(',')
+export const packStrips = (s: Strip[]) => s.map((x) => `${KIND[x.k]}${x.d ? DIR[x.d] : ''}${r1(x.w)}${x.isle ? `!${Math.round(x.isle)}` : ''}${x.to ? (x.to === 'left' ? '<' : '>') : ''}${x.also ? ALSO[x.also] : ''}`).join(',')
 export function unpackStrips(t: string): Strip[] | undefined {
   const out: Strip[] = []
   for (const part of t.split(',')) {
-    const m = part.match(/^([a-z])([iox]?)(\d+(?:\.\d+)?)(?:!(\d+))?([<>]?)$/)
+    const m = part.match(/^([a-z])([iox]?)(\d+(?:\.\d+)?)(?:!(\d+))?([<>]?)([LRB]?)$/)
     if (!m || !KIND_OF[m[1]]) return undefined
-    out.push({ k: KIND_OF[m[1]], w: Number(m[3]), ...(m[2] ? { d: DIR_OF[m[2]] } : {}), ...(m[4] ? { isle: Number(m[4]) } : {}), ...(m[5] ? { to: m[5] === '<' ? 'left' : 'right' } : {}) })
+    out.push({ k: KIND_OF[m[1]], w: Number(m[3]), ...(m[2] ? { d: DIR_OF[m[2]] } : {}), ...(m[4] ? { isle: Number(m[4]) } : {}), ...(m[5] ? { to: m[5] === '<' ? 'left' : 'right' } : {}), ...(m[6] ? { also: ALSO_OF[m[6]] } : {}) })
   }
   return out
 }

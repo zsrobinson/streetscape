@@ -182,6 +182,8 @@ test('bump-outs take the parking lane and no more', () => {
   assert.equal(bumpDepth([P(8), D('in'), D('out')], 'right'), 0)
   assert.equal(bumpClash([P(8), D('in', 10)], 'left', 8), null)
   assert.match(bumpClash([P(8), D('in', 10)], 'left', 12).text, /4 ft into the travel lane/)
+  assert.equal(bumpDepth([{ k: 'buffer', w: 9 }, { k: 'bike', w: 5, d: 'in' }, D('in')], 'left'), 9)
+  assert.equal(bumpDepth([P(7), { k: 'buffer', w: 3 }, { k: 'bike', w: 5, d: 'in' }, D('in')], 'left'), 7)
   assert.match(bumpClash([{ k: 'bike', w: 6, d: 'in' }, D('in')], 'left', 3).text, /bike lane/)
   assert.equal(newBump(0, { dA: 0, dB: 0 }).r, 5)
   assert.ok(crossingAt && frames)
@@ -196,4 +198,11 @@ test('light rail tracks keep their width and are no place to wait', () => {
   const m = measure(makeFrame(l), strips, [])
   assert.equal(m.parts.length, 1)
   assert.ok(m.longest > 40)
+})
+
+test('straight-and-turn arrows survive a shared link', async () => {
+  const { packStrips, unpackStrips } = await import('../../../lib/store.ts')
+  const strips = ['left', 'right', 'both'].map((also) => ({ k: 'drive', w: 10.5, d: 'in', also }))
+  assert.deepEqual(unpackStrips(packStrips(strips)), strips)
+  assert.deepEqual(unpackStrips('di10,ti9<'), [{ k: 'drive', w: 10, d: 'in' }, { k: 'turn', w: 9, d: 'in', to: 'left' }])
 })

@@ -5,7 +5,7 @@ import { hasDir, moving } from '@/lib/lanes'
 import { at, crossingAt, crossingReach, heading, lineAt, STOP_BAR, STOP_GAP, XW_HALF, type Frame } from '../model/frame'
 import { edges, isRefuge } from '../model/metrics'
 import { C } from './palette'
-import { Arrow, BikeMark, BusMark, Car, Tree, TurnArrow } from './symbols'
+import { Arrow, BikeMark, BusMark, Car, SplitArrow, Tree, TurnArrow } from './symbols'
 
 /**
  * light: thin lines over the photo, so the real street shows through.
@@ -58,6 +58,8 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
   const e = edges(leg, strips)
   const reach = crossingReach(f)
   const last = strips.length - 1
+  // a quiet street with no centre line painted stays that way until its lanes change
+  const plain = leg.plain && strips.length === leg.strips.length && strips.every((s, i) => s.k === leg.strips[i].k && s.d === leg.strips[i].d)
   const light = look === 'light'
   const end = f.end
   /** lanes start behind the stop bar, each at its own spot when the crossing is skewed */
@@ -136,11 +138,11 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
       })}
 
       {/* ---- lines between lanes ---- */}
-      {light && strips.slice(1).map((_, i) => <path key={`k${i}`} d={line(e[i + 1])} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
+      {light && strips.slice(1).map((s, i) => plain && divider(strips[i], s) === 'yellow2' ? null : <path key={`k${i}`} d={line(e[i + 1])} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
       {strips.slice(1).map((s, i) => {
         const o = e[i + 1]
         const l = divider(strips[i], s)
-        if (!l) return null
+        if (!l || (plain && l === 'yellow2')) return null
         const yellow = { stroke: paint('y'), strokeWidth: w, fill: 'none' }
         const white = { stroke: paint('w'), strokeWidth: w, fill: 'none' }
         if (l === 'yellow2') return <path key={i} d={line(o - 0.5) + line(o + 0.5)} {...yellow} />
@@ -260,6 +262,7 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
               <Arrow {...mark(s0 + symbolAt + 8, mid, 'out')} size={0.8} opacity={0.55} />
             </g>
           )
+        if (s.also && s.d === 'in') return <SplitArrow key={i} {...mark(s0 + symbolAt, mid, s.d)} side={s.also} opacity={o} />
         return <Arrow key={i} {...mark(s0 + symbolAt, mid, s.d)} size={light ? 0.85 : 1} opacity={o} />
       })}
 

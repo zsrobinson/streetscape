@@ -82,7 +82,7 @@ def layout(l, g, fit):
     flow = {"two": None}.get(g["flow"], g["flow"]); ways = {s.get("d") for s in S if s["k"] in MOVE[:3]}
     if flow and ways != {flow}:
         return None
-    out = [{k: s[k] for k in ("k", "w", "d", "to") if s.get(k) and (k != "d" or s["k"] in MOVE)} for s in S]
+    out = [{k: s[k] for k in ("k", "w", "d", "to", "also") if s.get(k) and (k != "d" or s["k"] in MOVE) and (k != "also" or s.get("d") == "in" and s["k"] in ("drive", "bus"))} for s in S]
     if any(s["k"] in MOVE and "d" not in s for s in out):
         return None
     out = fit(out, l["width"])
@@ -148,6 +148,13 @@ def crossing(l, g, base, snap, road, img=None):
         return g["xw"], None, False
     a, b = base; n = l["dir"]; m = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     now = (m.x - l["exit"][0]) * n[0] + (m.y - l["exit"][1]) * n[1]; v = sum(g["xw_at"]) / 2 - now
+    ends = g.get("xw_ends")
+    if ends and all(isinstance(e, (int, float)) for e in ends) and abs(ends[1] - ends[0]) < 1.3 * l["width"]:
+        # read at both curbs: the paint fit only has to agree or stay out of it
+        lo, hi = l.get("was", (l["lo"], l["hi"])); mid = (lo + hi) / 2; m = (ends[1] - ends[0]) / (hi - lo); v = sum(ends) / 2
+        fit = slant(img, dict(l, xw="none"), dict(g, xw_at=[v - 5, v + 5] if abs(v - sum(g["xw_at"]) / 2) > 8 else g["xw_at"]))
+        near = isinstance(fit, tuple) and abs(fit[1] - m) < 0.3 and abs(fit[0] - v) < 7
+        return g["xw"], _place(l, fit if near else (v, m), snap, road), True
     fit = slant(img, l, g)
     if fit == "keep":
         return g["xw"], None, False
@@ -169,7 +176,7 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         if lay and g.get("sure", 3) == 1:
             l["strips"], l["flow"] = lay; l["why"] = ["This street was measured on the 2025 photo, but shade or a bridge hides much of it."]
         elif lay:
-            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
+            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["centre"] = g.get("centre") is not None; l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
         x = crossing(l, g, l["geo_cross"], snap, road, img)
         if x:
             if x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 140 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):

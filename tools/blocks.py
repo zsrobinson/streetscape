@@ -33,7 +33,7 @@ def mirror(strips):
     """The same street looked at from its other end. A turn lane at one end is an ordinary lane at the other."""
     out = []
     for s in strips[::-1]:
-        s = {k: v for k, v in s.items() if k != "to"}
+        s = {k: v for k, v in s.items() if k not in ("to", "also")}
         if s.get("d"):
             s["d"] = BACK[s["d"]]
         if s["k"] == "turn" and s["d"] != "both":

@@ -215,6 +215,57 @@ def one_each(legs):
     return out
 
 
+def no_overlap(legs):
+    """Two streets cannot share the same pavement: keep the longer of them, and a street before a ramp."""
+    out = []
+    for l in sorted(legs, key=lambda l: (l["ramp"], -l["run"])):
+        s = substring(l["piece"], min(12.0, l["run"] * 0.3), min(l["run"], 70.0)); mid = (l["lo"] + l["hi"]) / 2
+        if s.length > 6 and abs(mid) > 0.5:
+            s = s.parallel_offset(abs(mid), "right" if mid > 0 else "left")
+        l["bed"] = s.buffer(l["width"] * 0.4, cap_style=2)
+        if l["bed"].is_empty or not any(m["bed"].intersection(l["bed"]).area > 0.6 * min(m["bed"].area, l["bed"].area) for m in out):
+            out.append(l)
+    for l in out:
+        l.pop("bed", None)
+    return out
+
+
+def plain(l):
+    """No centre line painted. Of the streets read up close, 96% of the quiet, narrow ones where no yellow was found had none"""
+    if l["flow"]:
+        return False
+    if l.get("read") and "centre" in l:
+        return not l["centre"]
+    return l["width"] < 42 and (l["aadt"] or {}).get("n", 0) <= 3000 and not any(m["k"] == "y" for m in l["marks"])
+
+
+def far_half(city, l, J):
+    """The other roadway of a divided street, where it runs past a T-junction without a node of its own there -> its line, starting level with this one"""
+    key = l["key"]; a, b = Point(l["piece"].coords[0]), Point(l["piece"].coords[-1]); d = heading(l["piece"], min(45.0, l["run"] * 0.5), 25)
+    side = 1 if l["flow"] == "in" else -1          # traffic keeps right, so coming in the other half is on the right looking away
+    out = []
+    for i in city.line_tree.query(l["piece"].buffer(110), predicate="intersects"):
+        s = city.segs[i]; ow = (s["oneway"] or "").strip()
+        if (s["feanme"] or "").strip() != key or ow not in ("FT", "TF") or i in {m["seg"] for m in J.legs}:
+            continue
+        L = city.lines[i]; q = L.interpolate(L.project(l["piece"].interpolate(0.5, normalized=True)))
+        k = L.project(q); u = heading(LineString(L.coords if ow == "FT" else L.coords[::-1]), (k if ow == "FT" else L.length - k), 25)
+        toward = u[0] * d[0] + u[1] * d[1]          # which way its traffic runs, against ours looking away
+        if (toward < -0.9 if l["flow"] == "out" else toward > 0.9):
+            out.append(L if ow == "FT" else LineString(L.coords[::-1]))
+    if not out:
+        return None
+    m = linemerge(out) if len(out) > 1 else out[0]
+    m = max(m.geoms, key=lambda g: g.intersection(l["piece"].buffer(110)).length) if hasattr(m, "geoms") else m
+    s0, s1 = m.project(a), m.project(b)
+    if abs(s1 - s0) < 40:
+        return None
+    p = substring(m, min(s0, s1), max(s0, s1)); p = p if s1 > s0 else LineString(p.coords[::-1])
+    mid = p.interpolate(min(45.0, p.length * 0.5)); c = l["piece"].interpolate(min(45.0, l["run"] * 0.5))
+    off = (mid.x - c.x) * d[1] - (mid.y - c.y) * d[0]
+    return p if 18 < off * side < 100 else None
+
+
 def geometry(city, J):
     """Pavement, streets and corners of one junction, in state plane feet."""
     ac = J.area.centroid
@@ -236,6 +287,7 @@ def geometry(city, J):
     main = min(polys, key=lambda p: p.distance(ac))
     if main.distance(ac) > 60:
         return None
+    road_all = road
     # a seam in the pavement data must not cut a street off
     road = unary_union([main] + [p for p in polys if p is not main and any(l["piece"].intersection(p).length > min(20.0, l["piece"].length * 0.5) for l in J.legs)])
     if J.synthetic:
@@ -257,6 +309,22 @@ def geometry(city, J):
         p = l["piece"].interpolate(s)
         l.update(lo=lo, hi=hi, prof=prof, width=hi - lo, dir=heading(l["piece"], s, 25), at=(p.x, p.y), exit=l["piece"].coords[0], run=l["piece"].length)
         legs.append(l)
+    # the half of a divided street that has a line of its own but no link to this intersection
+    for l in list(legs):
+        if l["open"] or l["ramp"] or l["flow"] is None or any(m is not l and m["key"] == l["key"] and m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.8 for m in legs):
+            continue
+        p = far_half(city, l, J)
+        m = p and measure(road_all, dict(l, piece=p))
+        if not m or not 14 < m[1] - m[0] < 80:
+            continue
+        s = min(45.0, p.length * 0.55); q = p.interpolate(s)
+        legs.append(dict(l, piece=p, lo=m[0], hi=m[1], prof=m[2], width=m[1] - m[0], dir=heading(p, s, 25), at=(q.x, q.y), exit=p.coords[0], run=p.length, flow="out" if l["flow"] == "in" else "in", far=True))
+    if any(l.get("far") for l in legs):
+        road = unary_union([road] + [g for g in polys if any(l.get("far") and l["piece"].intersection(g).length > 15 for l in legs)])
+        # what led across the median is now inside the intersection
+        links = [m for m in legs if any(l.get("far") and m["key"] != l["key"] and m["piece"].intersects(l["piece"]) for l in legs)]
+        if len({m["key"] for m in legs if not any(m is x for x in links)}) > 1:
+            legs = [m for m in legs if not any(m is x for x in links)]
     # one line for a divided street: add the half it leaves out
     for l in list(legs):
         if l["open"] or any(m is not l and m["key"] == l["key"] and m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.8 for m in legs):
@@ -282,11 +350,15 @@ def geometry(city, J):
         if not any(m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.94 and
                    abs((l["at"][0] - m["at"][0]) * m["dir"][1] - (l["at"][1] - m["at"][1]) * m["dir"][0]) < 9 and math.dist(l["exit"], m["exit"]) < 60 for m in keep):
             keep.append(l)
-    legs = sorted(keep, key=lambda l: math.atan2(l["at"][0] - cx, l["at"][1] - cy))      # clockwise, starting from the south
+    legs = no_overlap(keep)
+    legs = sorted(legs, key=lambda l: math.atan2(l["at"][0] - cx, l["at"][1] - cy))      # clockwise, starting from the south
     if len(legs) < 3 or len({l["key"] for l in legs}) < 2:
         return None
     names = place_names(legs)        # before any width is corrected, so links keep working
     road = closeup.curbs(J, legs, road)
+    apart = no_overlap(legs)         # corrected widths can show that two lines were one street
+    if len(apart) > 2:
+        legs = [l for l in legs if any(l is m for m in apart)]
     for l in legs:
         l["median"] = None
         for m in legs:
@@ -378,7 +450,7 @@ def place_names(legs):
     by = collections.OrderedDict()
     for l in legs:
         k = l["name"]
-        r = (rank.get((l["cls"] or "").strip(), 3), -l["width"])
+        r = (8 if l["ramp"] else rank.get((l["cls"] or "").strip(), 3), -l["width"])
         by[k] = min(by.get(k, (9, 0)), r)
     names = sorted(by, key=lambda k: by[k])
     # "E Biddle St" and "W Biddle St" at a dividing line read better as one name
@@ -451,7 +523,7 @@ def bake(city, J, slug, name, fix=None, photo=True):
             "flow": l["flow"], "median": l["median"], "aadt": l["aadt"], "stop": l["stop"],
             "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1), "lo": round(l["lo"], 1), "hi": round(l["hi"], 1),
             "run": round(l["run"], 1), "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-            "strips": l["strips"], **({"read": True} if l.get("read") else {}), "sure": 1 if l["open"] else l["sure"],
+            "strips": l["strips"], **({"read": True} if l.get("read") else {}), **({"plain": True} if plain(l) else {}), "sure": 1 if l["open"] else l["sure"],
             "why": (["The city's curb data shows open pavement here, so this street's width is assumed."] if l["open"] else []) + l["why"],
             "xw": l["xw"], "xwSure": l["xw_sure"], "cross": [L(p) for p in l["cross"]], "paint": l["marks"],
         } for i, l in enumerate(legs)],
@@ -469,9 +541,7 @@ _city = _todo = None
 
 def prepare(city):
     """All real intersections with their geometry worked out and a stable, readable slug each."""
-    Js = junctions.find(city)
-    owner = {n: j for j in Js for n in j.nodes}
-    return [j for j in Js if junctions.legs_of(city, j, owner)]
+    return junctions.real(city, junctions.find(city))
 
 
 def _geom(k):

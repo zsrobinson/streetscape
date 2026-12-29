@@ -31,8 +31,10 @@ export interface Leg {
   line: Pt[]
   /** lanes from the left curb to the right curb, spanning lo..hi */
   strips: Strip[]
-/** read one street at a time from the enlarged photo, not by the automatic reader */
+  /** read one street at a time from the enlarged photo, not by the automatic reader */
   read?: boolean
+  /** two ways of traffic with no line painted between them */
+  plain?: true
   sure: Sure
   /** what the layout is based on, in plain words */
   why: string[]
@@ -58,6 +60,8 @@ export interface Strip {
   isle?: number
   /** on a turn lane: which way it turns, when known. Otherwise its place in the street decides. */
   to?: 'left' | 'right'
+  /** on a travel or bus lane coming in: its painted arrow goes straight and also turns this way */
+  also?: 'left' | 'right' | 'both'
 }
 
 export interface LegState {

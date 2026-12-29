@@ -27,6 +27,22 @@ export function TurnArrow({ right, ...m }: Mark & { right?: boolean }) {
   )
 }
 
+/** Goes straight and also turns: a straight arrow with a branch to one side or both. */
+export function SplitArrow({ side, ...m }: Mark & { side: 'left' | 'right' | 'both' }) {
+  return (
+    <g transform={place(m)} opacity={m.opacity}>
+      <path fill="none" stroke={C.white} strokeWidth={0.8} d="M-5 0H2.4" />
+      <path fill={C.white} d="M2-1.5V1.5L5.4 0Z" />
+      {(side === 'both' ? [1, -1] : [side === 'left' ? 1 : -1]).map((y) => (
+        <g key={y} transform={`scale(1 ${y})`}>
+          <path fill="none" stroke={C.white} strokeWidth={0.8} d="M-4 0H-2.6Q-1 0-1-1.4V-1.7" />
+          <path fill={C.white} d="M-2.5-1.5H.5L-1-4Z" />
+        </g>
+      ))}
+    </g>
+  )
+}
+
 export function BikeMark(m: Mark) {
   return (
     <g transform={place(m)} opacity={m.opacity} fill="none" stroke={C.white} strokeWidth={0.36} strokeLinecap="round" strokeLinejoin="round">

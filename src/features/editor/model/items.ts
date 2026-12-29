@@ -59,13 +59,14 @@ export function roomAtCurb(strips: Strip[], side: 'left' | 'right'): { room: num
   const s = side === 'left' ? strips : [...strips].reverse()
   let room = 0
   for (const x of s) {
-    if (x.k !== 'parking' && x.k !== 'walk') return { room, next: x }
+    // painted-off space along the curb is room too; a buffer further out belongs to the bike lane
+    if (x.k !== 'parking' && x.k !== 'walk' && !(x.k === 'buffer' && x === s[0])) return { room, next: x }
     room += x.w
   }
   return { room, next: null }
 }
 
-/** A bump-out takes the parking lane beside it, and nothing where there is none. */
+/** A bump-out takes the parking or painted-off space beside it, and nothing where there is none. */
 export function bumpDepth(strips: Strip[], side: 'left' | 'right') {
   const { room } = roomAtCurb(strips, side)
   return Math.min(9, Math.floor(room * 2) / 2)

@@ -3,7 +3,7 @@
 Everything is in Maryland State Plane feet (EPSG:2248). Raw downloads live in
 tools/.cache/city (see tools/fetch.py); parsed layers are pickled next to them.
 """
-import collections, json, math, os, pickle
+import re, collections, json, math, os, pickle
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -80,22 +80,34 @@ def parse():
         g = esri_poly(f)
         if not g.is_empty:
             pave[(f["attributes"].get("SUBTYPE") or "?").strip()].append(g)
+    ways, crossings, buildings, points, rails = _parse_osm()
+    open_ = [w[2] for w in ways if w[1].get("highway") not in ("motorway", "service", "pedestrian", "cycleway", "busway")]
+    tree = STRtree(open_)
     segs, seen = [], set()
     for f in _load("cl"):
-        a = f["attributes"]
-        if a.get("subtype") != "STRPRD" or a.get("feat_status") not in ("A", None):
+        a = f["attributes"]; kind = a.get("subtype")
+        if kind not in ("STRPRD", "STRR", "STRSPR", "STREX", "STRURD") or a.get("feat_status") not in ("A", "P", None):
+            continue
+        if kind == "STREX" and re.match(r"(I|US|MD) \d", a.get("feanme") or ""):      # expressways; Russell St and MLK Blvd have street names
             continue
         for path in (f.get("geometry") or {}).get("paths", []):
-            key = (round(path[0][0]), round(path[0][1]), round(path[-1][0]), round(path[-1][1]), len(path))
-            if key in seen or len(path) < 2:
+            key = (round(path[0][0]), round(path[0][1]), round(path[-1][0]), round(path[-1][1]), *(round(v / 5) for v in LineString([p[:2] for p in path]).interpolate(0.5, normalized=True).coords[0])) if len(path) > 1 else None
+            if key is None or key in seen:
                 continue
             seen.add(key)
-            segs.append({k: a.get(k) for k in ("feanme", "dirpre", "dirsuf", "featype", "oneway", "speed", "sha_class", "drivable", "f_elev", "t_elev")} | {"pts": [tuple(p) for p in path]})
+            if kind != "STRPRD" or a.get("feat_status") == "P":
+                # ramps, planned streets and the parts of a highway that meet streets: only where OpenStreetMap has an ordinary road too
+                L = LineString([p[:2] for p in path])
+                if a.get("feat_status") == "P" and kind == "STRR" or kind == "STRSPR" and L.length < 250:
+                    continue
+                at = [L.interpolate(t, normalized=True) for t in (0.2, 0.5, 0.8)]
+                if any(not len(tree.query(p.buffer(25), predicate="intersects")) for p in at):
+                    continue
+            segs.append({k: a.get(k) for k in ("feanme", "dirpre", "dirsuf", "featype", "oneway", "speed", "sha_class", "drivable", "f_elev", "t_elev")} | {"ramp": kind in ("STRR", "STRSPR"), "checked": kind != "STRPRD" or a.get("feat_status") == "P"} | {"pts": [tuple(p) for p in path]})
     counts = [(f["attributes"], LineString(p)) for f in _load("aadt") for p in (f.get("geometry") or {}).get("paths", []) if len(p) > 1]
     pt = lambda f: (f["geometry"]["x"], f["geometry"]["y"])
     stops = [(f["attributes"], pt(f)) for f in _load("stops") if f.get("geometry")]
     meters = [(f["attributes"], pt(f)) for f in _load("meters") if f.get("geometry") and (f["attributes"].get("STATUS") or "") != "Removed"]
-    ways, crossings, buildings, points, rails = _parse_osm()
     hoods = []
     if os.path.exists(os.path.join(RAW, "hoods.json")):
         hoods = [(f["attributes"], esri_poly(f)) for f in _load("hoods")]
@@ -145,6 +157,16 @@ class City:
         for i, s in enumerate(self.segs):
             for end, p, z in ((0, s["pts"][0], s["f_elev"]), (1, s["pts"][-1], s["t_elev"])):
                 self.nodes[(round(p[0]), round(p[1]), int(z or 0))].append((i, end))
+        # a street that ends exactly where others pass, on another level, does meet them: the level on file is wrong
+        places = collections.defaultdict(list)
+        for n in self.nodes:
+            places[n[:2]].append(n)
+        self.same = {}
+        for ns in places.values():
+            ns.sort(key=lambda n: -len(self.nodes[n]))
+            for n in ns[1:]:
+                if len(self.nodes[n]) == 1:
+                    self.nodes[ns[0]] += self.nodes.pop(n); self.same[n] = ns[0]
         self.lines = [LineString(s["pts"]) for s in self.segs]
         self.line_tree = STRtree(self.lines)
 
@@ -163,7 +185,8 @@ class City:
     def node_of(self, seg, end):
         s = self.segs[seg]
         p = s["pts"][-1] if end else s["pts"][0]
-        return (round(p[0]), round(p[1]), int((s["t_elev"] if end else s["f_elev"]) or 0))
+        n = (round(p[0]), round(p[1]), int((s["t_elev"] if end else s["f_elev"]) or 0))
+        return self.same.get(n, n)
 
 
 def title(s):
@@ -179,7 +202,26 @@ def title(s):
     return " ".join(out)
 
 
+ROUTES = r"(?:I|US|MD) \d+[A-Z]?"
+
+
+def ramp_name(s):
+    """The city describes ramps in full ("NB I 95 EXIT 61 TO EB US 40"): keep the end that is not the street here."""
+    n = re.sub(r"\bEXIT \w+\b|\b[NSEW]B\b", " ", (s.get("feanme") or "").upper())
+    a, _, b = n.partition(" TO ")
+    if not b:
+        return "Ramp"
+    far = lambda t: re.search(ROUTES, t)
+    if far(b):
+        return "Ramp to " + far(b)[0].replace(" ", "-", 1)
+    if far(a):
+        return "Ramp from " + far(a)[0].replace(" ", "-", 1)
+    return "Ramp to " + title(" ".join(b.split()))
+
+
 def street_name(s):
+    if s.get("ramp"):
+        return ramp_name(s)
     return title(" ".join(v.strip() for v in (s.get("dirpre"), s.get("feanme"), s.get("featype"), s.get("dirsuf")) if v and v.strip()))
 
 

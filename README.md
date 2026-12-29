@@ -49,30 +49,33 @@ is documented in `src/lib/types.ts`.
 
 ## How accurate is it?
 
-The automatic reading is scored against 217 streets at 60 intersections that were kept out of all
-fitting. A vision model read those one at a time from the enlarged photo. That is a careful second look at the same
-photo, not a survey on the ground, so its own mistakes count here too:
+Every layout starts with an automatic reading. At 977 intersections, 711 of them with traffic signals, a vision
+model then read each street one at a time from the enlarged photo, and that reading is used instead. The app
+labels those streets "Read up close".
+
+As an overall check, 72 intersections (24 of those, 24 other signals and 24 without a signal) were compared
+with the photo street by street, again by a vision model:
+
+| Label in the app | Lanes right | Right or nearly | Crosswalk right |
+| --- | --- | --- | --- |
+| Read up close (108 streets that could be judged) | 79% | 93% | 93% |
+| Matches the photo (136) | 89% | 95% | 88% |
+| Likely right (13) | 12 of 13 | 13 of 13 | 13 of 13 |
+| A guess (27) | 48% | 56% | 79% |
+
+Another 11 roadways, mostly second halves of divided streets, were missing from the drawings. Some of those have
+since been added, and yellow lines that are not painted removed. That has not been scored again.
+
+The automatic reading alone is scored on 217 streets at 60 intersections that were kept out of all fitting:
 
 | | Right | When the app says it is sure |
 | --- | --- | --- |
-| The whole lane layout: every lane, direction, parking lane and bike lane | 82% | 92% |
-| Whether there is a painted crosswalk | 90% | 98% |
+| The whole lane layout: every lane, direction, parking lane and bike lane | 83% | 92% |
+| Whether there is a painted crosswalk | 92% | 97% |
 
-On streets that were easy to make out up close, 90% of layouts are right. The rest are mostly wide, unmarked
-blocks where the parking has to be guessed from the photo.
-
-Signalized intersections are harder. A separate check of 48 of them, by a vision model comparing the finished
-drawing with the photo street by street, found:
-
-| Label in the app | Lanes right | Right or nearly | Crosswalk within 5 ft |
-| --- | --- | --- | --- |
-| Read up close (71 streets that could be judged) | 72% | 94% | 83% |
-| Matches the photo (63) | 81% | 86% | 69% |
-| Likely right (28) | 39% | 50% | 76% |
-| A guess (27) | 44% | 52% | 90% |
-
-At signals, the app now labels streets that were "Likely right" as "A guess". Crosswalks have since been turned to follow their paint, which fixed most of the misplaced ones looked at. That
-has not been scored again.
+It does worse at the signals picked for close reading because it was unsure of them: about 70% of its layouts there
+matched. Nobody has checked any of this on
+the ground. The readings and the checks look at the same photos, so they can share mistakes.
 
 Lane lines land within half a foot of the paint in the typical case. Every street shows how sure its
 layout is, and fixing one takes a few taps.
@@ -84,9 +87,8 @@ Known limits:
 
 - The city's curb data dates from 2000 to 2008. Newer bump-outs, plazas and closed lanes are missing
   except at intersections that were read up close, or added in `tools/intersections.json`.
-- Of the 200 busiest unclear intersections, all were read up close. Before that, the automatic reader had only
-  about half of those streets right, so expect more mistakes at busy places without the "Read up close" label.
-- Lanes marked for both straight and turning traffic are drawn as straight lanes.
+- About 400 signals have not been read up close. The automatic reader was fairly sure of nearly all their streets.
+- Some second roadways, slip lanes and streets under viaducts are missing or badly drawn.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
 - An empty curb with no markings may or may not be a parking lane. Those are marked as less certain.
 
