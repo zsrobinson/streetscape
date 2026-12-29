@@ -90,6 +90,18 @@ def find(city):
         J.legs = []
         J.names = []
         out.append(J)
+    # the end of a ramp or a half of a divided street can meet the others at a point of its own, inside the same pavement
+    owned = {n for J in out for n in J.nodes}
+    for J in out:
+        if J.area is None:
+            continue
+        todo = list(J.nodes)
+        while todo:
+            n = todo.pop()
+            for seg, end in city.nodes[n]:
+                far = city.node_of(seg, 1 - end)
+                if far not in owned and is_street(segs[seg]) and len(nodes[far]) > 1 and city.lines[seg].difference(J.area).length < 12:
+                    owned.add(far); J.nodes.add(far); todo.append(far)
     return out
 
 

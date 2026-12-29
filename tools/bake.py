@@ -334,14 +334,18 @@ def crossing_line(road, legs, corners, i):
         if abs(u[0] * n[0] + u[1] * n[1]) > 0.85 and L < l["width"] * 1.5 + 4 and inside > L - 4:
             return snap_cross(road, left, right)
     base = [along(p) for p in (left, right) if p]
+    found = []
     for st in sorted({max(2.0, b) for b in base} or {4.0}) + [6.0, 12.0, 20.0, 30.0]:
         if st > l["run"] * 0.7:
             continue
         p = l["piece"].interpolate(st); h = heading(l["piece"], max(st, 14))
         c = chord(road, (p.x, p.y), h)
         if c and c[1] - c[0] <= l["width"] * 1.35 + 3:
-            nn = (h[1], -h[0])
-            return [(p.x + nn[0] * c[0], p.y + nn[1] * c[0]), (p.x + nn[0] * c[1], p.y + nn[1] * c[1])]
+            nn = (h[1], -h[0]); found.append((c[1] - c[0], [(p.x + nn[0] * c[0], p.y + nn[1] * c[0]), (p.x + nn[0] * c[1], p.y + nn[1] * c[1])]))
+            if c[1] - c[0] > l["width"] * 0.6:
+                return found[-1][1]
+    if found and max(found)[0] > max(8, l["width"] * 0.35):      # the mouth really is narrower than the street
+        return max(found)[1]
     p = l["at"]
     return [(p[0] + n[0] * l["lo"], p[1] + n[1] * l["lo"]), (p[0] + n[0] * l["hi"], p[1] + n[1] * l["hi"])]
 
@@ -407,7 +411,7 @@ def bake(city, J, slug, name, fix=None, photo=True):
         band = None if l["open"] else lanes.track_band(l, city.rails.near(l["piece"], 60))
         if band:
             lanes.put_tracks(l, band)
-    built = closeup.apply(J, legs, corners, road, snap_cross, lanes.fit, lanes.clash)
+    built = closeup.apply(J, legs, corners, road, snap_cross, lanes.fit, lanes.clash, img)
 
     L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
     V = lambda v: [round(v[0], 4), round(-v[1], 4)]

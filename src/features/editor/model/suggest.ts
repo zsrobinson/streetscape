@@ -3,7 +3,7 @@ import { dot } from '../../../lib/geom.ts'
 import { legView, moving } from '../../../lib/lanes.ts'
 import { makeFrame } from './frame.ts'
 import { measure } from './metrics.ts'
-import { bumpDepth, cornerSide, newBump } from './items.ts'
+import { bumpClash, bumpDepth, cornerSide, newBump } from './items.ts'
 import { rightOf } from './names.ts'
 import { dietAllowed, presets, PRESET_TITLES, type Preset, type PresetId } from './presets.ts'
 
@@ -63,6 +63,15 @@ export function suggest(site: Site, d: Design, goal: Goal): Outcome {
   const today = site.legs.map((leg) => legView(leg, d, 'existing'))
   const plan: Record<number, LegState> = {}
   const chosen: { leg: Leg; preset: Preset }[] = []
+  // a bump-out that stays must not end up in a lane
+  const kept = d.items.filter((it): it is Bump => it.kind === 'bump' && (it.built || !it.auto))
+  const fits = (leg: Leg, strips: Strip[]) =>
+    kept.every((b) => {
+      const c = site.corners[b.corner]
+      if (!c?.ok || (c.legA !== leg.id && c.legB !== leg.id)) return true
+      const [side, depth] = [cornerSide(site, c.id, makeFrame(leg)), c.legA === leg.id ? b.dA : b.dB]
+      return !bumpClash(strips, side, depth) || !!bumpClash(today[leg.id].strips, side, depth)
+    })
 
   for (const legs of groups(site)) {
     const axis = rightOf(legs[0].dir)
@@ -71,7 +80,7 @@ export function suggest(site: Site, d: Design, goal: Goal): Outcome {
       const longest = (strips: Strip[]) => measure(f, strips, []).longest
       // moving a median that is already there can leave a longer walk on one side of it
       const limit = longest(today[leg.id].strips) + 0.3
-      return presets(leg, today[leg.id].strips, { bikeSide: dot(rightOf(leg.dir), axis) >= 0 ? 'right' : 'left' }).filter((p) => sound(leg, p, goal) && longest(p.strips) <= limit)
+      return presets(leg, today[leg.id].strips, { bikeSide: dot(rightOf(leg.dir), axis) >= 0 ? 'right' : 'left' }).filter((p) => sound(leg, p, goal) && longest(p.strips) <= limit && fits(leg, p.strips))
     })
     const want = WANT[goal]
     // the first idea that works on every block of this street; failing that, the best each block can do

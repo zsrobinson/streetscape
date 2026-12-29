@@ -71,6 +71,9 @@ Known limits:
 
 - The city's curb data dates from 2000 to 2008. Newer bump-outs, plazas and closed lanes are missing
   except at intersections that were read up close, or added in `tools/intersections.json`.
+- Of the 200 busiest unclear intersections, all were read up close. Before that, the automatic reader had only
+  about half of those streets right, so expect more mistakes at busy places without the "Read up close" label.
+- Lanes marked for both straight and turning traffic are drawn as straight lanes.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
 - An empty curb with no markings may or may not be a parking lane. Those are marked as less certain.
 
