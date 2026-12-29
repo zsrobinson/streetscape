@@ -26,6 +26,7 @@ TO_WM = Transformer.from_crs(2248, 3857, always_xy=True)
 # in both systems at 30 places across the city (all within a quarter of a foot).
 DATUM = (-0.6, 2.75)
 OUT = os.environ.get("OUT") or os.path.join(ROOT, "public", "data")
+NEW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_streets.json")))
 FIXES = os.path.join(ROOT, "tools", "intersections.json")
 HALF = 210.0
 CURB_YEAR = "2000 to 2008"
@@ -286,6 +287,13 @@ def geometry(city, J):
         p = l["piece"].interpolate(min(30.0, l["piece"].length * 0.5))
         if road.distance(p) > 0.5:
             road = unary_union([road.buffer(0)] + [make_valid(g).buffer(0.5) for g in lanes_ if g.distance(p) < 0.5])
+    # paved streets the city's curb map lacks, measured on the photo: feet left and right of the centreline, looking up the street
+    for l in J.legs:
+        n = next((n for n in NEW if n["name"] == l["name"] and l["piece"].distance(Point(n["at"])) < 3), None)
+        if n:
+            c = list(l["piece"].coords); h = heading(l["piece"], 10)
+            line = LineString([(c[0][0] - h[0] * 15, c[0][1] - h[1] * 15)] + c)
+            road = unary_union([road] + [line.buffer(-v, single_sided=True) for v in n["curbs"]])
     polys = parts(road, "Polygon")
     main = min(polys, key=lambda p: p.distance(ac))
     if main.distance(ac) > 60:

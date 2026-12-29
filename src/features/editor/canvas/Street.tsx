@@ -52,6 +52,13 @@ function divider(a: Strip, b: Strip): Line {
   return 'solid'
 }
 
+/** Whether parking belongs to the left-hand curb. It need not touch it: a bike lane can run between. */
+function onLeft(strips: Strip[], i: number) {
+  const lanes = (part: Strip[]) => part.filter((s) => s.k === 'drive' || s.k === 'turn' || s.k === 'bus').length
+  const before = lanes(strips.slice(0, i)), after = lanes(strips.slice(i + 1))
+  return before === after ? i < strips.length / 2 : before < after
+}
+
 export const Street = memo(function Street({ uid, frame: f, strips, xw, look, freshWalk, stops, clear }: Props) {
   const { leg } = f
   const id = `${uid}${leg.id}`
@@ -134,7 +141,7 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
         if (s.k === 'bike') return <path key={i} d={band(a, b)} fill={paint('g')} />
         if (s.k === 'bus') return <path key={i} d={band(a, b)} fill={paint('r')} />
         if (s.k === 'parking' && !light) {
-          const from = i < strips.length / 2 ? clear?.left : clear?.right
+          const from = onLeft(strips, i) ? clear?.left : clear?.right
           return <path key={i} d={band(a, b, (o) => Math.max(start(o) + 10, from ?? 0))} fill={paint('p')} />
         }
         return null
@@ -171,7 +178,7 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
         const stay = end - fade * 0.7
 
         if (s.k === 'parking') {
-          const left = i < strips.length / 2
+          const left = onLeft(strips, i)
           const from = Math.max(s0 + 10, (left ? clear?.left : clear?.right) ?? 0)
           const stalls: number[] = []
           for (let t = from; t + 20 < end - fade * 0.4; t += 20) stalls.push(t)
