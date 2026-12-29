@@ -958,5 +958,1189 @@
 "y": 583052.0,
 "split": "tune",
 "kind": "local"
+},
+{
+"slug": "wabash-ave-rogers-ave",
+"name": "Wabash Ave & N Rogers Ave",
+"x": 1398838.2,
+"y": 610843.3,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "boston-st-ponca-st",
+"name": "Boston St & Ponca St",
+"x": 1438500.0,
+"y": 586975.3,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "belair-rd-mayfield-ave",
+"name": "Belair Rd & Mayfield Ave",
+"x": 1433208.2,
+"y": 603249.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "federal-st-rutland-ave",
+"name": "E Federal St & Rutland Ave",
+"x": 1427547.4,
+"y": 598243.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "washington-st-saint-lo-dr",
+"name": "N Washington St & Saint Lo Dr",
+"x": 1428182.2,
+"y": 600305.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "notre-dame-of-maryland-university-1-notre-dame-of-maryland-university-3",
+"name": "Notre Dame Of Maryland University 1 & Notre Dame Of Maryland University 3",
+"x": 1419652.7,
+"y": 613688.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "washington-blvd-inverness-ave",
+"name": "Washington Blvd & Inverness Ave",
+"x": 1408973.9,
+"y": 580850.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "36th-st-poole-st",
+"name": "W 36th St & Poole St",
+"x": 1414869.1,
+"y": 606112.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "frankford-ave-relcrest-rd",
+"name": "Frankford Ave & Relcrest Rd",
+"x": 1442482.9,
+"y": 601827.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "baltimore-national-pike-edmondson-ave-2",
+"name": "Baltimore National Pike & Edmondson Ave",
+"x": 1396382.6,
+"y": 592167.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "saint-albans-way-melrose-ave",
+"name": "Saint Albans Way & E Melrose Ave",
+"x": 1419051.9,
+"y": 619203.7,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "patterson-park-ave-prentiss-pl",
+"name": "N Patterson Park Ave & Prentiss Pl",
+"x": 1429656.8,
+"y": 596213.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "greenmount-ave-lorraine-ave",
+"name": "Greenmount Ave & E Lorraine Ave",
+"x": 1422816.1,
+"y": 602378.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "patapsco-ave-3rd-st",
+"name": "E Patapsco Ave & 3rd St",
+"x": 1423642.5,
+"y": 572418.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "hamilton-ave-twin-oak-ave",
+"name": "Hamilton Ave & Twin Oak Ave",
+"x": 1437089.7,
+"y": 613149.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "saint-paul-st-lanvale-st",
+"name": "Saint Paul St & E Lanvale St",
+"x": 1421330.2,
+"y": 598285.0,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "fairfax-rd-lawina-rd",
+"name": "Fairfax Rd & Lawina Rd",
+"x": 1399895.3,
+"y": 601938.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "frederick-ave-beechfield-ave",
+"name": "Frederick Ave & S Beechfield Ave",
+"x": 1399039.3,
+"y": 588224.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "biddle-st-homewood-ave",
+"name": "E Biddle St & Homewood Ave",
+"x": 1423680.1,
+"y": 596482.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "lombard-st-parkin-st",
+"name": "W Lombard St & Parkin St",
+"x": 1416900.8,
+"y": 590293.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "pratt-st-gay-st",
+"name": "E Pratt St & S Gay St",
+"x": 1423091.4,
+"y": 590234.8,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "olmstead-st-grace-ct",
+"name": "Olmstead St & Grace Ct",
+"x": 1429176.1,
+"y": 568759.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "oliver-st-chapel-st",
+"name": "E Oliver St & N Chapel St",
+"x": 1428122.3,
+"y": 597891.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "york-rd-hollen-rd",
+"name": "York Rd & Hollen Rd",
+"x": 1422639.2,
+"y": 620278.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "argonne-dr-41st-st",
+"name": "Argonne Dr & E 41st St",
+"x": 1424994.6,
+"y": 609448.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "fort-ave-clarkson-st",
+"name": "W Fort Ave & Clarkson St",
+"x": 1421013.7,
+"y": 585079.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "rockfield-ave-tippett-ave",
+"name": "Rockfield Ave & Tippett Ave",
+"x": 1400524.1,
+"y": 612328.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "edmondson-ave-edgewood-st",
+"name": "Edmondson Ave & N Edgewood St",
+"x": 1404158.2,
+"y": 592834.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "franklintown-rd-longwood-st",
+"name": "N Franklintown Rd & N Longwood St",
+"x": 1406602.9,
+"y": 593931.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "pimlico-rd-ken-oak-rd-2",
+"name": "Pimlico Rd & Ken Oak Rd",
+"x": 1405353.1,
+"y": 616083.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "roland-ave-lake-ave",
+"name": "Roland Ave & W Lake Ave",
+"x": 1415781.1,
+"y": 620282.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "herring-run-dr-hermosa-ave",
+"name": "Herring Run Dr & Hermosa Ave",
+"x": 1432256.5,
+"y": 613404.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "fort-ave-stack-st",
+"name": "E Fort Ave & Stack St",
+"x": 1424635.4,
+"y": 585016.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "birckhead-st-sumwalt-ct",
+"name": "Birckhead St & Sumwalt Ct",
+"x": 1422579.6,
+"y": 585381.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "curtain-ave-kennedy-ave",
+"name": "Curtain Ave & Kennedy Ave",
+"x": 1424767.3,
+"y": 600580.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "highland-ave-fait-ave",
+"name": "S Highland Ave & Fait Ave",
+"x": 1434384.2,
+"y": 589126.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "cold-spring-ln-pilgrim-rd",
+"name": "E Cold Spring Ln & Pilgrim Rd",
+"x": 1432365.3,
+"y": 611731.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "north-ave-mount-st",
+"name": "W North Ave & N Mount St",
+"x": 1412786.3,
+"y": 598668.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "mosher-st-dukeland-st",
+"name": "Mosher St & N Dukeland St",
+"x": 1407586.1,
+"y": 594754.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "wyndhurst-ave-blythewood-rd",
+"name": "Wyndhurst Ave & Blythewood Rd",
+"x": 1417590.4,
+"y": 614559.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "lafayette-ave-gilmor-st",
+"name": "W Lafayette Ave & N Gilmor St",
+"x": 1413379.6,
+"y": 594644.5,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "rogers-ave-wildwood-ln",
+"name": "W Rogers Ave & Wildwood Ln",
+"x": 1409704.3,
+"y": 617369.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "scott-st-mchenry-st",
+"name": "Scott St & McHenry St",
+"x": 1417365.5,
+"y": 589550.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "patterson-park-ave-gay-st",
+"name": "N Patterson Park Ave & N Gay St",
+"x": 1429514.3,
+"y": 599120.7,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "greenmount-ave-venable-ave",
+"name": "Greenmount Ave & Venable Ave",
+"x": 1422815.3,
+"y": 605731.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "reisterstown-rd-fear-ave",
+"name": "Reisterstown Rd & Fear Ave",
+"x": 1403410.8,
+"y": 610374.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "renick-ct-hyden-ct",
+"name": "Renick Ct & Hyden Ct",
+"x": 1426203.6,
+"y": 568869.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "boston-st-joplin-st",
+"name": "Boston St & Joplin St",
+"x": 1443471.4,
+"y": 587461.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "hamlet-ave-bayonne-ave",
+"name": "Hamlet Ave & Bayonne Ave",
+"x": 1435735.6,
+"y": 616108.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "harford-rd-christopher-ave",
+"name": "Harford Rd & Christopher Ave",
+"x": 1437837.2,
+"y": 616443.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "north-ave-eutaw-pl",
+"name": "W North Ave & Eutaw Pl",
+"x": 1415910.2,
+"y": 598808.0,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "fayette-st-broadway",
+"name": "E Fayette St & N Broadway",
+"x": 1427231.8,
+"y": 592921.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "bayard-st-ward-st",
+"name": "Bayard St & Ward St",
+"x": 1415329.5,
+"y": 587460.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "argonne-dr-the-alameda",
+"name": "Argonne Dr & The Alameda",
+"x": 1425341.0,
+"y": 609704.8,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "belvedere-ave-midwood-ave",
+"name": "E Belvedere Ave & Midwood Ave",
+"x": 1425356.2,
+"y": 616969.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "northern-pkwy-rogers-ave-2",
+"name": "W Northern Pkwy & W Rogers Ave",
+"x": 1404980.4,
+"y": 615681.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "franklin-st-stricker-st",
+"name": "W Franklin St & N Stricker St",
+"x": 1413859.4,
+"y": 592891.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "broening-hwy-north-service-rd",
+"name": "Broening Hwy & North Service Rd",
+"x": 1444681.3,
+"y": 579502.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "gwynns-falls-pkwy-rosedale-st",
+"name": "Gwynns Falls Pkwy & N Rosedale St",
+"x": 1405803.1,
+"y": 600268.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "cross-country-blvd-pimlico-rd",
+"name": "Cross Country Blvd & Pimlico Rd",
+"x": 1404735.8,
+"y": 618366.4,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "preston-st-collington-ave",
+"name": "E Preston St & N Collington Ave",
+"x": 1429176.2,
+"y": 597166.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "morris-rd-winterbourne-rd",
+"name": "Morris Rd & Winterbourne Rd",
+"x": 1404479.7,
+"y": 597264.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "mansion-house-dr-silver-spring-dr",
+"name": "Mansion House Dr & Silver Spring Dr",
+"x": 1413169.8,
+"y": 603874.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "belair-rd-kolb-ave",
+"name": "Belair Rd & Kolb Ave",
+"x": 1444492.8,
+"y": 614496.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "greenspring-ave-taney-rd",
+"name": "Greenspring Ave & Taney Rd",
+"x": 1402913.3,
+"y": 619724.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "boston-st-conkling-st",
+"name": "Boston St & S Conkling St",
+"x": 1435035.9,
+"y": 586827.8,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "montebello-ter-elsrode-ave",
+"name": "Montebello Ter & Elsrode Ave",
+"x": 1432723.0,
+"y": 610110.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "reisterstown-rd-auchentoroly-ter",
+"name": "Reisterstown Rd & Auchentoroly Ter",
+"x": 1409933.2,
+"y": 603038.2,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "monument-st-harford-ave",
+"name": "E Monument St & Harford Ave",
+"x": 1423895.1,
+"y": 594337.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "saint-paul-st-madison-st",
+"name": "Saint Paul St & E Madison St",
+"x": 1421536.5,
+"y": 594590.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "holabird-ave-imla-st",
+"name": "Holabird Ave & Imla St",
+"x": 1443208.5,
+"y": 585091.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "grenton-ave-crosswood-ave",
+"name": "Grenton Ave & Crosswood Ave",
+"x": 1435105.6,
+"y": 609453.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "saint-paul-st-greenway",
+"name": "Saint Paul St & Greenway",
+"x": 1420825.0,
+"y": 606253.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "eastern-ave-conkling-st",
+"name": "Eastern Ave & S Conkling St",
+"x": 1434851.5,
+"y": 590263.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "bonner-rd-wolcott-ave",
+"name": "Bonner Rd & Wolcott Ave",
+"x": 1401670.6,
+"y": 603160.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "eastern-ave-newkirk-st",
+"name": "Eastern Ave & S Newkirk St",
+"x": 1437845.4,
+"y": 590430.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "kitmore-rd-kelway-rd",
+"name": "Kitmore Rd & Kelway Rd",
+"x": 1427149.2,
+"y": 613726.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "baltimore-st-carrollton-ave",
+"name": "W Baltimore St & S Carrollton Ave",
+"x": 1415153.0,
+"y": 590910.5,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "overland-ave-montebello-ter",
+"name": "Overland Ave & Montebello Ter",
+"x": 1431716.1,
+"y": 611999.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "kent-st-tacoma-st",
+"name": "Kent St & Tacoma St",
+"x": 1415746.6,
+"y": 581710.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "laurens-st-calhoun-st",
+"name": "Laurens St & N Calhoun St",
+"x": 1414103.1,
+"y": 596255.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "eager-st-castle-st",
+"name": "E Eager St & N Castle St",
+"x": 1428663.4,
+"y": 595867.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "pulaski-hwy-linwood-ave",
+"name": "Pulaski Hwy & N Linwood Ave",
+"x": 1432223.8,
+"y": 593335.9,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "lombard-st-regester-st",
+"name": "E Lombard St & S Regester St",
+"x": 1427643.7,
+"y": 591621.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "northern-pkwy-purlington-way",
+"name": "E Northern Pkwy & Purlington Way",
+"x": 1419824.9,
+"y": 618123.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "mount-royal-ave-mosher-st",
+"name": "W Mount Royal Ave & Mosher St",
+"x": 1419064.9,
+"y": 598458.7,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "west-bay-ct-montcalm-ct",
+"name": "West Bay Ct & Montcalm Ct",
+"x": 1426396.3,
+"y": 568732.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "inglewood-ave-elsrode-ave",
+"name": "Inglewood Ave & Elsrode Ave",
+"x": 1438712.8,
+"y": 619890.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "light-st-montgomery-st",
+"name": "Light St & E Montgomery St",
+"x": 1421972.7,
+"y": 587781.3,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "echodale-ave-holder-ave",
+"name": "Echodale Ave & Holder Ave",
+"x": 1437135.6,
+"y": 611845.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "braddish-ave-walbrook-ave",
+"name": "Braddish Ave & Walbrook Ave",
+"x": 1408189.9,
+"y": 598750.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "25th-st-sherwood-ave",
+"name": "E 25th St & Sherwood Ave",
+"x": 1426491.1,
+"y": 601255.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "fort-ave-towson-st",
+"name": "E Fort Ave & Towson St",
+"x": 1427732.8,
+"y": 583645.0,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "garrison-ave-nelson-ave",
+"name": "W Garrison Ave & Nelson Ave",
+"x": 1402790.8,
+"y": 610804.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "frankford-ave-schaub-ave",
+"name": "Frankford Ave & Schaub Ave",
+"x": 1442310.4,
+"y": 603288.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "eastern-ave-macon-st",
+"name": "Eastern Ave & S Macon St",
+"x": 1437609.4,
+"y": 590421.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "eastern-ave-eden-st",
+"name": "Eastern Ave & S Eden St",
+"x": 1426038.0,
+"y": 589769.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "oakdale-rd-hawthorn-rd-2",
+"name": "Oakdale Rd & Hawthorn Rd",
+"x": 1416323.6,
+"y": 612795.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "lafayette-ave-etting-st",
+"name": "W Lafayette Ave & Etting St",
+"x": 1417016.3,
+"y": 595932.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "annabel-ave-4th-st",
+"name": "Annabel Ave & 4th St",
+"x": 1424250.6,
+"y": 572621.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "parkview-ave-chrysler-ave",
+"name": "Parkview Ave & Chrysler Ave",
+"x": 1395728.0,
+"y": 609332.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "charles-st-preston-st",
+"name": "N Charles St & W Preston St",
+"x": 1420964.4,
+"y": 596715.0,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "holabird-ave-joplin-st",
+"name": "Holabird Ave & Joplin St",
+"x": 1443455.1,
+"y": 585101.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "liberty-heights-ave-dukeland-st",
+"name": "Liberty Heights Ave & N Dukeland St",
+"x": 1406655.6,
+"y": 603283.2,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "roland-ave-gilman-school-2",
+"name": "Roland Ave & Gilman School 2",
+"x": 1415513.0,
+"y": 617132.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "forest-hill-ave-ottawa-ave",
+"name": "Forest Hill Ave & Ottawa Ave",
+"x": 1407994.0,
+"y": 582199.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "northern-pkwy-metro-dr",
+"name": "W Northern Pkwy & Metro Dr",
+"x": 1395522.6,
+"y": 610762.9,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "bonsal-st-toone-st",
+"name": "Bonsal St & Toone St",
+"x": 1441231.7,
+"y": 587664.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "kentucky-ave-kavon-ave",
+"name": "Kentucky Ave & Kavon Ave",
+"x": 1434001.2,
+"y": 603613.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "riverside-ave-clement-st",
+"name": "Riverside Ave & E Clement St",
+"x": 1423168.6,
+"y": 585547.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "wilkens-ave-bloomfield-ave",
+"name": "Wilkens Ave & Bloomfield Ave",
+"x": 1404830.0,
+"y": 585258.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "fleet-st-president-st",
+"name": "Fleet St & President St",
+"x": 1424952.4,
+"y": 589341.8,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "pulaski-hwy-monument-st-2",
+"name": "Pulaski Hwy & E Monument St",
+"x": 1438656.0,
+"y": 595193.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "7th-st-pontiac-ave",
+"name": "7th St & Pontiac Ave",
+"x": 1425314.7,
+"y": 571451.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "charles-st-charles-st-svc",
+"name": "N Charles St & N Charles St Svc",
+"x": 1420499.3,
+"y": 605740.4,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "loch-raven-rd-exeter-hall-ave",
+"name": "Loch Raven Rd & Exeter Hall Ave",
+"x": 1424485.4,
+"y": 602945.5,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "biddison-ln-eugene-ave",
+"name": "Biddison Ln & Eugene Ave",
+"x": 1438115.6,
+"y": 609391.9,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "monument-st-ajax-st",
+"name": "E Monument St & Ajax St",
+"x": 1424121.2,
+"y": 594346.4,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "orleans-st-central-ave",
+"name": "Orleans St & N Central Ave",
+"x": 1425582.8,
+"y": 593275.0,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "lafayette-ave-port-st",
+"name": "E Lafayette Ave & N Port St",
+"x": 1430104.9,
+"y": 599157.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "north-ave-smallwood-st",
+"name": "W North Ave & N Smallwood St",
+"x": 1410606.4,
+"y": 598534.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "northern-pkwy-preakness-way",
+"name": "W Northern Pkwy & Preakness Way",
+"x": 1406151.3,
+"y": 615462.3,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "dundalk-ave-gary-ave",
+"name": "Dundalk Ave & Gary Ave",
+"x": 1444025.1,
+"y": 587901.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "edmondson-ave-normandy-ave",
+"name": "Edmondson Ave & Normandy Ave",
+"x": 1402502.5,
+"y": 592753.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "charles-st-charles-st-svc-4",
+"name": "N Charles St & N Charles St Svc",
+"x": 1420585.0,
+"y": 603990.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "orleans-st-wolfe-st",
+"name": "Orleans St & N Wolfe St",
+"x": 1428172.2,
+"y": 593392.1,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "haven-st-gough-st",
+"name": "S Haven St & Gough St",
+"x": 1436143.4,
+"y": 591073.2,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "washington-blvd-ostend-st",
+"name": "Washington Blvd & W Ostend St",
+"x": 1415933.0,
+"y": 588406.5,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "frankford-ave-force-rd",
+"name": "Frankford Ave & Force Rd",
+"x": 1442360.1,
+"y": 602794.7,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "baltimore-st-clinton-st",
+"name": "E Baltimore St & N Clinton St",
+"x": 1433786.0,
+"y": 592380.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "mcculloh-st-reisterstown-rd",
+"name": "McCulloh St & Reisterstown Rd",
+"x": 1409767.8,
+"y": 603295.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "curran-dr-lake-montebello-dr",
+"name": "Curran Dr & Lake Montebello Dr",
+"x": 1430314.1,
+"y": 606202.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "fayette-st-colvin-st",
+"name": "E Fayette St & Colvin St",
+"x": 1424708.5,
+"y": 592044.8,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "frederick-ave-mallow-hill-rd",
+"name": "Frederick Ave & Mallow Hill Rd",
+"x": 1394730.8,
+"y": 587226.6,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "wildwood-pkwy-flowerton-rd",
+"name": "Wildwood Pkwy & Flowerton Rd",
+"x": 1401796.9,
+"y": 594474.0,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "andre-st-mccomas-st",
+"name": "Andre St & E McComas St",
+"x": 1427697.1,
+"y": 582575.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "york-rd-richwood-ave",
+"name": "York Rd & Richwood Ave",
+"x": 1422733.7,
+"y": 612244.3,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "chase-st-charles-st",
+"name": "W Chase St & N Charles St",
+"x": 1421005.6,
+"y": 595946.7,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "bonaparte-ave-sherwood-ave",
+"name": "Bonaparte Ave & Sherwood Ave",
+"x": 1425847.3,
+"y": 600445.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "pennington-ave-olmstead-st",
+"name": "Pennington Ave & Olmstead St",
+"x": 1428888.4,
+"y": 568740.0,
+"split": "tune",
+"kind": "signal"
+},
+{
+"slug": "washington-pl-mount-vernon-pl",
+"name": "Washington Pl & E Mount Vernon Pl",
+"x": 1421103.6,
+"y": 594176.9,
+"split": "tune",
+"kind": "big"
+},
+{
+"slug": "holly-ave-mount-holly-st",
+"name": "Holly Ave & Mount Holly St",
+"x": 1402324.4,
+"y": 599508.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "park-heights-ave-spaulding-ave",
+"name": "Park Heights Ave & Spaulding Ave",
+"x": 1404358.3,
+"y": 612603.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "greenspring-ave-oswego-ave",
+"name": "Greenspring Ave & Oswego Ave",
+"x": 1409460.2,
+"y": 608814.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "melrose-ave-pinehurst-rd",
+"name": "E Melrose Ave & Pinehurst Rd",
+"x": 1421026.1,
+"y": 619426.1,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "ostend-st-scott-st",
+"name": "W Ostend St & Scott St",
+"x": 1417471.7,
+"y": 586955.5,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "frederick-ave-millington-ave",
+"name": "Frederick Ave & Millington Ave",
+"x": 1409181.0,
+"y": 588518.8,
+"split": "tune",
+"kind": "local"
+},
+{
+"slug": "howard-st-24th-st",
+"name": "N Howard St & W 24th St",
+"x": 1419954.5,
+"y": 600991.3,
+"split": "tune",
+"kind": "big"
 }
 ]

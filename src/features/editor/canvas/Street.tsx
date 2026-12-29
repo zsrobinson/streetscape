@@ -238,7 +238,7 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
               </g>
             )
           // drivers coming in have the centre line on their left, which is the higher offset
-          const right = s.d === 'in' && inbound.length > 1 && i === inbound[0]
+          const right = s.to ? s.to === 'right' : s.d === 'in' && inbound.length > 1 && i === inbound[0]
           return <TurnArrow key={i} {...mark(t, mid, s.d)} right={right} opacity={o} />
         }
         if (s.d === 'both')

@@ -1,6 +1,6 @@
 # Streetscape
 
-Sketch safer streets on top of real intersections in Baltimore. Find any of the city's nearly 9,000
+Sketch safer streets on top of real intersections in Baltimore. Find any of the city's 9,700
 intersections, see how the street is laid out today over a current aerial photo, then narrow lanes,
 add bike and bus lanes, bump out corners, mark crosswalks and reclaim pavement, with crossing
 distances updating as you go. A design lives entirely in its link, so sharing one is copying the
@@ -49,12 +49,12 @@ is documented in `src/lib/types.ts`.
 
 ## How accurate is it?
 
-Measured on 218 streets at 60 intersections that were read by eye and never used for tuning:
+Measured on 217 streets at 60 intersections that were read by eye and kept out of all fitting:
 
 | | Right | When the app says it is sure |
 | --- | --- | --- |
-| The whole lane layout: every lane, direction, parking lane and bike lane | 79% | 89% |
-| Whether there is a painted crosswalk | 90% | 95% |
+| The whole lane layout: every lane, direction, parking lane and bike lane | 82% | 92% |
+| Whether there is a painted crosswalk | 90% | 98% |
 
 Lane lines land within half a foot of the paint in the typical case. Every street shows how sure its
 layout is, and fixing one takes a few taps.
@@ -90,7 +90,7 @@ downloads, and a few hours):
 
 What was seen in the photos is kept in `tools/.cache/seen`, so later bakes are quick. To improve the
 reading, add streets to `tools/truth.json` (`tools/sheets.py` draws them with a ruler), then run
-`tools/train.py` or `tools/train_crossings.py`.
+`tools/train.py`, `tools/train_crossings.py` or `tools/train_turns.py`.
 
 ## Deploying
 

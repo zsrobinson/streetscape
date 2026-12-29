@@ -23,13 +23,13 @@ const XW_OF = back(XW)
 
 const r1 = (v: number) => Math.round(v * 10) / 10 || 0
 
-export const packStrips = (s: Strip[]) => s.map((x) => `${KIND[x.k]}${x.d ? DIR[x.d] : ''}${r1(x.w)}${x.isle ? `!${Math.round(x.isle)}` : ''}`).join(',')
+export const packStrips = (s: Strip[]) => s.map((x) => `${KIND[x.k]}${x.d ? DIR[x.d] : ''}${r1(x.w)}${x.isle ? `!${Math.round(x.isle)}` : ''}${x.to ? (x.to === 'left' ? '<' : '>') : ''}`).join(',')
 export function unpackStrips(t: string): Strip[] | undefined {
   const out: Strip[] = []
   for (const part of t.split(',')) {
-    const m = part.match(/^([a-z])([iox]?)(\d+(?:\.\d+)?)(?:!(\d+))?$/)
+    const m = part.match(/^([a-z])([iox]?)(\d+(?:\.\d+)?)(?:!(\d+))?([<>]?)$/)
     if (!m || !KIND_OF[m[1]]) return undefined
-    out.push({ k: KIND_OF[m[1]], w: Number(m[3]), ...(m[2] ? { d: DIR_OF[m[2]] } : {}), ...(m[4] ? { isle: Number(m[4]) } : {}) })
+    out.push({ k: KIND_OF[m[1]], w: Number(m[3]), ...(m[2] ? { d: DIR_OF[m[2]] } : {}), ...(m[4] ? { isle: Number(m[4]) } : {}), ...(m[5] ? { to: m[5] === '<' ? 'left' : 'right' } : {}) })
   }
   return out
 }

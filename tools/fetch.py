@@ -88,7 +88,7 @@ def main():
             for p in (f.get("geometry") or {}).get("paths", []):
                 for q in (p[0], p[-1]):
                     k = (round(q[0]), round(q[1])); ends[k] = ends.get(k, 0) + 1
-    cells = {(int((x + a) // 1000), int((y + b) // 1000)) for (x, y), n in ends.items() if n >= 3 for a in (-210, 210) for b in (-210, 210)}
+    cells = {(int((x + a) // 1000), int((y + b) // 1000)) for (x, y), n in ends.items() if n >= 3 for a in (-330, 0, 330) for b in (-330, 0, 330)}
     old = os.path.join(OUT, "grid.json")
     if not os.path.exists(old):
         json.dump(sorted(cells), open(old, "w"))

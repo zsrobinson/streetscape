@@ -10,7 +10,7 @@ intersection: {"k": kind, "w": feet, "d": "in" | "out" | "both"}.
 import functools, math, os, pickle
 import numpy as np
 from shapely.geometry import LineString, Point
-import crossings, layout, paint
+import crossings, layout, paint, turns
 from city import unit
 
 ALIGN = 0.85
@@ -73,7 +73,10 @@ class Context:
         l["osm"], l["fwd"] = (best[1], best[2]) if best else ({}, 1)
         o = l["osm"]
         l["osm_flow"] = None
-        if o.get("oneway") in ("yes", "-1", "1", "true"):
+        if l.get("whole_road"):                                             # OpenStreetMap maps each direction on its own here
+            l["osm"] = o = {k: v for k, v in o.items() if k in ("highway", "name", "maxspeed")}
+            l["flow_src"] = "both"
+        elif o.get("oneway") in ("yes", "-1", "1", "true"):
             l["osm_flow"] = "out" if (o["oneway"] != "-1") == (l["fwd"] > 0) else "in"
             l["flow_src"] = "osm" if l["osm_flow"] != l["flow"] else "both"
             l["flow"] = l["osm_flow"]
@@ -309,14 +312,14 @@ def best_layout(seen, width, th=None):
 
 # ---------------------------------------------------------------- reading a junction
 
-VERSION = 5                                                  # raise this when what is gathered below changes
+VERSION = 6                                                  # raise this when what is gathered below changes
 SEEN = os.path.join(HERE, ".cache", "seen")
 
 
 def evidence(ctx):
     """What was seen on every leg. Slow to gather (it reads the photo), so it is kept on disk and reused when only the weighing changes."""
     c = ctx.J.area.centroid
-    key = [VERSION, ctx.control, [(round(l["exit"][0], 1), round(l["exit"][1], 1), round(l["lo"], 1), round(l["hi"], 1), l["flow"], round(l["geo_cross"][0][0], 1), round(l["geo_cross"][1][1], 1)) for l in ctx.legs]]
+    key = [VERSION, crossings.stamp(), ctx.control, [(round(l["exit"][0], 1), round(l["exit"][1], 1), round(l["lo"], 1), round(l["hi"], 1), l["flow"], round(l["geo_cross"][0][0], 1), round(l["geo_cross"][1][1], 1)) for l in ctx.legs]]
     path = os.path.join(SEEN, f"{c.x:.0f}_{c.y:.0f}.pkl")
     if os.path.exists(path):
         with open(path, "rb") as f:
@@ -332,12 +335,14 @@ def evidence(ctx):
             red = st.rgb[..., 0] - (st.rgb[..., 1] + st.rgb[..., 2]) / 2; green = st.rgb[..., 1] - (st.rgb[..., 0] + st.rgb[..., 2]) / 2
             ev["tint"] = (st.o - st.lo, np.median(red[rows], 0).astype(np.float32), np.median(green[rows], 0).astype(np.float32))
             if math.dist(a, b) >= 12:
-                found = crossings.scan(crossings.features(ctx.img, l["geo_cross"]))
-                ev["cross"] = dict(look=crossings.look(ctx.img, l, l["geo_cross"], found[2]) if found[0] > 0.03 else None, scan=found, rec=crossings.records(ctx, l), control=ctx.control,
+                base, _, found = crossings.seek(ctx.img, l, ctx.legs, l["geo_cross"]); a, b = base
+                ev["cross"] = dict(base=base, look=crossings.look(ctx.img, l, base, found[2]) if found[0] > 0.03 else None, scan=found, rec=crossings.records(ctx, l), control=ctx.control,
                                    big=1.0 if l["osm"].get("highway") in ("primary", "secondary", "trunk") else 0.5 if l["osm"].get("highway") == "tertiary" else 0.0,
                                    s0=((a[0] + b[0]) / 2 - ex[0]) * d[0] + ((a[1] + b[1]) / 2 - ex[1]) * d[1])
         out.append(ev)
         l["strip"] = None
+    if not (ctx.img and ctx.img.ok):
+        return out                                           # try again once the photo has been downloaded
     os.makedirs(SEEN, exist_ok=True)
     with open(path + f".{os.getpid()}", "wb") as f:
         pickle.dump((key, out), f)
@@ -358,17 +363,26 @@ def _lane_list(l, key, d):
     return v if d == "out" else v[::-1]
 
 
-def name_lanes(l, strips, tint):
+def name_lanes(ctx, l, strips, tint):
     """Tell turn lanes and bus lanes from ordinary ones."""
     for d in ("in", "out"):
         at = [i for i, s in enumerate(strips) if s["k"] == "drive" and s.get("d") == d]
-        turns, buses = _lane_list(l, "turn:lanes", d), _lane_list(l, "bus:lanes", d) or _lane_list(l, "psv:lanes", d)
-        if d == "in" and turns and len(turns) == len(at):
-            for i, t in zip(at, turns):
-                if t and not any(x in t for x in ("through", "none", "merge")):
+        tags, buses = _lane_list(l, "turn:lanes", d), _lane_list(l, "bus:lanes", d) or _lane_list(l, "psv:lanes", d)
+        if d == "in" and at:
+            edge = np.cumsum([0] + [s["w"] for s in strips])
+            for k, i in enumerate(at):
+                tag = turns.tag_of(tags[k] if tags and len(tags) == len(at) else None)
+                if ctx.img and ctx.img.ok:
+                    P = turns.place(k, len(at), strips[i]["w"], l, ctx.control)
+                    p, to = turns.only(turns.chance(turns.features(ctx.img, l, edge[i], edge[i + 1]), P), tag, P)
+                else:
+                    p, to = float(bool(tag)), {1: "left", 2: "right"}.get(tag)
+                if p > 0.5:
                     strips[i]["k"] = "turn"
+                    if to:
+                        strips[i]["to"] = to
             if all(strips[i]["k"] == "turn" for i in at) and l["flow"] is None and len(at) == 1:
-                strips[at[0]]["k"] = "drive"
+                strips[at[0]]["k"] = "drive"; strips[at[0]].pop("to", None)
         if buses and len(buses) == len(at):
             for i, t in zip(at, buses):
                 if t == "designated":
@@ -407,7 +421,7 @@ def reasons(l, ev, strips, chance):
     elif want and hit == want:
         out.append("The painted lines in the photo match these lanes.")
     elif want and hit:
-        out.append(f"{hit} of the {want} lane lines show in the photo.")
+        out.append(f"{hit} of the {want} lane lines {'shows' if hit == 1 else 'show'} in the photo.")
     elif want or not (seen.osm_n or any(s["k"] == "parking" for s in strips)):
         out.append("No lane lines show in the photo, so the lanes are worked out from the street's width.")
     n = len(mv) + sum(1 for i in mv if strips[i].get("d") == "both" and strips[i]["k"] == "drive")
@@ -426,6 +440,8 @@ def reasons(l, ev, strips, chance):
             out.append("No cars were parked " + ("on this block" if len(empty) == sum(has) else "along one of the curbs") + " when the photo was taken, so parking there is a guess.")
     if any(s["k"] == "bus" for s in strips):
         out.append("The bus lane is on the map or painted red.")
+    if any(s["k"] == "turn" and s.get("to") for s in strips):
+        out.append("Turn lanes come from arrows seen in the photo and turns drawn on OpenStreetMap.")
     return out
 
 
@@ -433,9 +449,9 @@ def level(p, high=0.8, mid=0.5):
     return 3 if p >= high else 2 if p >= mid else 1
 
 
-def place_cross(road, l, v, look, kind, snap):
-    """Move the corner-to-corner line to where the paint is, v feet further out."""
-    a, b = l["geo_cross"]; turn = 0.0
+def place_cross(road, base, v, look, kind, snap):
+    """Move the line that was scanned to where the paint is, v feet further out."""
+    a, b = base; turn = 0.0
     r = (look or {}).get("ladder" if kind == 2 else "lines")
     if r and abs((r[0] + r[1]) / 2 - v) < 4:
         v, turn = (r[0] + r[1]) / 2, r[2]
@@ -474,13 +490,13 @@ def read_crossing(ctx, l, ev, snap, taken=()):
             l["xw"] = rec[1] or "lines"
         return
     if taken:
-        a, b = l["geo_cross"]; L = math.dist(a, b); out = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
+        a, b = e["base"]; L = math.dist(a, b); out = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
         free = np.array([not any(clash([(a[0] + out[0] * v, a[1] + out[1] * v), (b[0] + out[0] * v, b[1] + out[1] * v)], t) for t in taken) for v in crossings.FEET])
         e = dict(e, scan=crossings.best(e["scan"][3], free), look=None)
     p = crossings.chances(e); k = 0 if p[0] >= (0.3 if taken else 0.5) else 1 + int(p[2] > p[1])      # a second one here is rarer, so it has to be plain to see
     l["xw"], l["xw_sure"], l["reach"] = ("none", "lines", "ladder")[k], level(max(p[0], 1 - p[0]), 0.88, 0.7), abs(e["scan"][2])
     if k:
-        l["cross"] = place_cross(ctx.road, l, e["scan"][2], e["look"], k, snap)
+        l["cross"] = place_cross(ctx.road, e["base"], e["scan"][2], e["look"], k, snap)
 
 
 def settle_crossings(ctx, evs, snap):
@@ -512,7 +528,7 @@ def read(ctx, snap):
     evs = evidence(ctx)
     for l, ev in zip(ctx.legs, evs):
         strips, chance = best_layout(ev["seen"], l["width"])
-        name_lanes(l, strips, ev["tint"])
+        name_lanes(ctx, l, strips, ev["tint"])
         l["strips"], l["sure"], l["why"] = strips, level(chance) if ev["tint"] is not None else 1, reasons(l, ev, strips, chance)
         l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in ev["lines"]]
     settle_crossings(ctx, evs, snap)

@@ -6,11 +6,23 @@ tuning ("tune") and half never looked at while tuning ("test").
 usage: python3 tools/evaluate.py [tune|test|all] [-v] [--fresh]
        python3 tools/evaluate.py baked [tune|test|all]        the published files instead of the intermediate steps
 """
-import json, math, os, pickle, sys
+import json, math, multiprocessing as mp, os, pickle, sys
 import bake, crossings, lanes, layout, paint
 from city import City, ROOT
 
 OBS = os.path.join(ROOT, "tools", ".cache", "observed.pkl")
+
+
+def which(l, readings):
+    """The reading that belongs to street l: same place on the ground, same direction."""
+    best = None
+    for i, g in readings.items():
+        dx, dy = g["at"][0] - l["at"][0], g["at"][1] - l["at"][1]
+        if g["dir"][0] * l["dir"][0] + g["dir"][1] * l["dir"][1] > 0.95:
+            off = abs(dx * l["dir"][1] - dy * l["dir"][0])
+            if off < 6 and math.hypot(dx, dy) < 40 and (best is None or off < best[0]):
+                best = (off, i)
+    return best and best[1]
 
 
 def observed(fresh=False):
@@ -19,22 +31,34 @@ def observed(fresh=False):
         return pickle.load(open(OBS, "rb"))
     city = City(); Js = bake.prepare(city)
     sites = json.load(open(os.path.join(ROOT, "tools", "eval_sites.json")))
-    out = {}
+    out = {}; truth = load_truth(); todo = []
     for s in sites:
         J = min(Js, key=lambda j: math.dist((j.area.centroid.x, j.area.centroid.y), (s["x"], s["y"])))
-        J.geom = bake.geometry(city, J); g = J.geom
-        img = paint.Photo(g["bb"])
-        if not img.ok:
-            continue
+        J.geom = bake.geometry(city, J)
+        if J.geom:
+            todo.append((s, J))
+    global _work
+    _work = city, truth
+    with mp.get_context("fork").Pool(os.cpu_count()) as pool:
+        for slug, o in pool.imap(_observe, todo):
+            if o:
+                out[slug] = o
+    pickle.dump(out, open(OBS, "wb"))
+    return out
+
+
+def _observe(t):
+    s, J = t; g = J.geom; city, truth = _work
+    img = paint.Photo(g["bb"])
+    if img.ok:
         ctx = lanes.Context(city, J, g["legs"], g["road"], img)
         cs = bake.corners_of(g["road"], g["legs"])
         for i, l in enumerate(g["legs"]):
             l["geo_cross"] = bake.crossing_line(g["road"], g["legs"], cs, i)
-        legs = [dict(width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"], osm=l["osm"], fwd=l["fwd"], control=ctx.control, **ev)
+        legs = [dict(tid=which(l, truth.get(s["slug"], {"legs": {}})["legs"]) if not (l.get("half") or l.get("whole_road")) else None, at=l["at"], dir=l["dir"], width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"], osm=l["osm"], fwd=l["fwd"], control=ctx.control, **ev)
                 for l, ev in zip(g["legs"], lanes.evidence(ctx))]
-        out[s["slug"]] = dict(legs=legs, split=s["split"], kind=s["kind"], name=s["name"])
-    pickle.dump(out, open(OBS, "wb"))
-    return out
+        return s["slug"], dict(legs=legs, split=s["split"], kind=s["kind"], name=s["name"], xy=(s["x"], s["y"]))
+    return s["slug"], None
 
 
 def edges(strips):
@@ -51,7 +75,7 @@ def score(truth, guess_fn, obs, split, verbose=False):
         if slug not in truth or (split != "all" and o["split"] != split):
             continue
         for i, l in enumerate(o["legs"]):
-            g = truth[slug]["legs"].get(str(i))
+            g = truth[slug]["legs"].get(l["tid"])
             if not g or g.get("sure", 3) < 2 or not g.get("strips"):
                 continue
             G, p = guess_fn(l); a, b = lanes.shape(g["strips"]), lanes.shape(G); n += 1
@@ -87,7 +111,7 @@ def crossing_rows(split):
     for slug, o in observed().items():
         if slug in truth and split in ("all", o["split"]):
             for i, l in enumerate(o["legs"]):
-                g = truth[slug]["legs"].get(str(i))
+                g = truth[slug]["legs"].get(l["tid"])
                 if g and l["cross"]:
                     out.append((slug, l["cross"], g))
     return out
@@ -113,15 +137,17 @@ def score_baked(split):
     """The same questions asked of the files the app loads, after every later step has had its say."""
     truth = load_truth(); kinds = ["none", "lines", "ladder"]
     lay = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; walk = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; kind = turn = turns = 0
+    data = os.path.join(ROOT, "public", "data")
+    rows = [(r[0], *bake.TO_LL.transform(r[3], r[4], direction="INVERSE")) for r in json.load(open(os.path.join(data, "index.json")))["sites"]]
     for slug, o in observed().items():
-        path = os.path.join(ROOT, "public", "data", "s", slug + ".json")
-        if slug not in truth or split not in ("all", o["split"]) or not os.path.exists(path):
+        if slug not in truth or split not in ("all", o["split"]):
             continue
-        legs = json.load(open(path))["legs"]
+        near = min(rows, key=lambda r: math.dist(r[1:], o["xy"]))[0]
+        legs = json.load(open(os.path.join(data, "s", near + ".json")))["legs"]
         if [l["name"] for l in legs] != [l["name"] for l in o["legs"]]:
             print("streets differ from when it was read:", slug); continue
-        for i, l in enumerate(legs):
-            g = truth[slug]["legs"].get(str(i))
+        for l, seen in zip(legs, o["legs"]):
+            g = truth[slug]["legs"].get(seen["tid"])
             if not g:
                 continue
             if g.get("sure", 3) >= 2 and g.get("strips"):

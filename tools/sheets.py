@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import LineString
 import paint
+from bake import DATUM
 from city import ROOT
 from pyproj import Transformer
 
@@ -18,7 +19,7 @@ PAD = 8          # feet shown beyond each curb
 
 def load(slug):
     s = json.load(open(os.path.join(ROOT, "public", "data", "s", slug + ".json")))
-    x, y = T.transform(*s["at"])
+    x, y = T.transform(*s["at"]); x -= DATUM[0]; y -= DATUM[1]
     # the file rounds the origin to six decimals (4 inches); good enough for a ruler, not for paint
     return s, x, y
 

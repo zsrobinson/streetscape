@@ -54,6 +54,8 @@ export interface Strip {
   d?: 'in' | 'out' | 'both'
   /** on a median or centre turn lane: feet of raised island beside the crosswalk, where people can wait halfway */
   isle?: number
+  /** on a turn lane: which way it turns, when known. Otherwise its place in the street decides. */
+  to?: 'left' | 'right'
 }
 
 export interface LegState {

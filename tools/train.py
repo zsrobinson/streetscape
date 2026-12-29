@@ -28,7 +28,7 @@ def rows(split, truth, obs):
     for slug, o in obs.items():
         if slug in truth and o["split"] == split:
             for i, l in enumerate(o["legs"]):
-                g = truth[slug]["legs"].get(str(i))
+                g = truth[slug]["legs"].get(l["tid"])
                 if g and g.get("sure", 3) >= 2 and g.get("strips") and {"two": None}.get(g["flow"], g["flow"]) == l["flow"]:
                     out.append((slug, l, g))
     return out

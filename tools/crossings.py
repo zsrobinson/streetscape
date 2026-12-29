@@ -13,7 +13,7 @@ crossing direction (rows go up the street, columns run curb to curb). Two reader
 A last small fit (crossing_weights.json), on streets read by eye, combines both with the records
 into the chance of no crosswalk, a plain one or a ladder.
 """
-import functools, json, math, os
+import functools, json, math, os, zlib
 import numpy as np
 from scipy import ndimage
 from paint import percentile
@@ -164,6 +164,32 @@ def features(photo, cross):
     return ndimage.uniform_filter1d(F, 9, axis=0, mode="nearest")   # a crosswalk is about nine feet deep
 
 
+def candidates(l, legs, geo):
+    """Lines a crosswalk over street l may follow: corner to corner, square across, or in line with the streets beside it."""
+    n = (l["dir"][1], -l["dir"][0]); a, b = geo
+    L = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    us = [((b[0] - a[0]) / L, (b[1] - a[1]) / L), n]
+    for k in legs:
+        if k is not l:
+            c = k["dir"][0] * n[0] + k["dir"][1] * n[1]
+            us.append((k["dir"][0] * (1 if c > 0 else -1), k["dir"][1] * (1 if c > 0 else -1)))
+    across = L * abs(us[0][0] * n[0] + us[0][1] * n[1]); out = []; used = []
+    for i, u in enumerate(us):
+        c = u[0] * n[0] + u[1] * n[1]; t = math.asin(max(-1, min(1, u[0] * n[1] - u[1] * n[0])))
+        if i and (c < 0.78 or any(abs(t - q) < 0.09 for q in used)):
+            continue
+        used.append(t); h = across / max(c, 0.6) / 2
+        out.append(geo if i == 0 else [(m[0] - u[0] * h, m[1] - u[1] * h), (m[0] + u[0] * h, m[1] + u[1] * h)])
+    return out[:4]
+
+
+def seek(photo, l, legs, geo):
+    """Try each line and keep the one that fits the paint best -> (line, its features, scan of it)"""
+    got = [(c, F, scan(F)) for c in candidates(l, legs, geo) for F in [features(photo, c)]]
+    top = max(got, key=lambda g: g[2][0])
+    return top if top[2][0] > got[0][2][0] + 0.03 else got[0]
+
+
 def scan(F, net=None):
     """-> (chance of a crosswalk at the best spot, chances of none/lines/ladder there, feet out from the corner line, those chances for every foot)"""
     mu, sd, W, b = net or _net()
@@ -185,6 +211,13 @@ def best(p, free=None):
 def _net():
     d = np.load(NET)
     return d["mu"].astype(np.float32), d["sd"].astype(np.float32), d["W"].astype(np.float32), d["b"].astype(np.float32)
+
+
+@functools.lru_cache(maxsize=1)
+def stamp():
+    """Which fit of the reader is in use, so saved readings can be told from out-of-date ones."""
+    with open(NET, "rb") as f:
+        return zlib.crc32(f.read())
 
 
 # ---------------------------------------------------------------- putting it together

@@ -5,9 +5,10 @@
 2. crossing_weights.json: combines that with the plain image measurements and the records. Fitted
    to the "tune" half of the streets read by eye.
 
-usage: python3 tools/train_crossings.py
+usage: python3 tools/train_crossings.py          fit the last stage
+       python3 tools/train_crossings.py net      gather examples again with the current reader and refit it first
 """
-import json, math, multiprocessing as mp, os, pickle, random
+import json, math, multiprocessing as mp, os, pickle, random, sys
 import numpy as np
 from scipy.optimize import minimize
 import bake, crossings, evaluate, lanes, paint
@@ -34,9 +35,20 @@ def _gather(j):
     for i, (l, r) in enumerate(zip(g["legs"], recs)):
         a, b = bake.crossing_line(g["road"], g["legs"], cs, i)
         if r[1] and math.dist(a, b) >= 12:
-            s0 = ((a[0] + b[0]) / 2 - l["exit"][0]) * l["dir"][0] + ((a[1] + b[1]) / 2 - l["exit"][1]) * l["dir"][1]
-            out.append((KINDS.index(r[1]), r[2] - s0, crossings.features(img, (a, b)).astype(np.float16)))
+            out.append(_example(img, l, g["legs"], (a, b), KINDS.index(r[1]), r[2]))
     return out
+
+
+def _example(img, l, legs, geo, kind, s):
+    """Features along the line that fits best, near the mapped spot when there is paint: the same choice the reader will make."""
+    best = None
+    for a, b in crossings.candidates(l, legs, geo):
+        s0 = ((a[0] + b[0]) / 2 - l["exit"][0]) * l["dir"][0] + ((a[1] + b[1]) / 2 - l["exit"][1]) * l["dir"][1]
+        F = crossings.features(img, (a, b)); at = s - s0; free = np.abs(crossings.FEET - at) < 7 if kind else None
+        q = crossings.scan(F)[0] if free is None else crossings.best(crossings.scan(F)[3], free)[0]
+        if best is None or q > best[0] + 0.03:
+            best = (q, at, F.astype(np.float16))
+    return kind, best[1], best[2]
 
 
 def gather():
@@ -106,8 +118,8 @@ def fit_last(X, y, ridge):
 
 
 def main():
-    if not os.path.exists(crossings.NET):
-        ex = pickle.load(open(EXAMPLES, "rb")) if os.path.exists(EXAMPLES) else gather()
+    if "net" in sys.argv:
+        ex = gather()
         mu, sd, W, b = train_net(ex)
         np.savez_compressed(crossings.NET, mu=mu.astype(np.float16), sd=sd.astype(np.float32), W=W, b=b)
         crossings._net.cache_clear()

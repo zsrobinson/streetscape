@@ -26,12 +26,14 @@ def esri_poly(f):
     g = unary_union(outer)
     return g.difference(unary_union(holes)) if holes else g
 
+RAIL = ("light_rail", "rail", "tram")
+
 
 def _parse_osm():
     import osmium
     from pyproj import Transformer
     tr = Transformer.from_crs(4326, 2248, always_xy=True)
-    ways, crossings, buildings, points = [], [], [], []
+    ways, crossings, buildings, points, rails = [], [], [], [], []
 
     class H(osmium.SimpleHandler):
         def node(self, n):
@@ -41,7 +43,7 @@ def _parse_osm():
 
         def way(self, w):
             hw = w.tags.get("highway")
-            if hw is None and "building" not in w.tags:
+            if hw is None and "building" not in w.tags and w.tags.get("railway") not in RAIL:
                 return
             try:
                 ll = [(n.lon, n.lat) for n in w.nodes]
@@ -57,12 +59,14 @@ def _parse_osm():
                 crossings.append((dict(w.tags), LineString(pts)))
             elif hw == "cycleway":
                 ways.append((w.id, dict(w.tags), LineString(pts)))
+            elif w.tags.get("railway") in RAIL:
+                rails.append(LineString(pts))
             elif "building" in w.tags and len(pts) > 3:
                 p = Polygon(pts)
                 buildings.append(p if p.is_valid else p.buffer(0))
 
     H().apply_file(os.path.join(RAW, "balt.osm.pbf"), locations=True)
-    return ways, crossings, buildings, points
+    return ways, crossings, buildings, points, rails
 
 
 def _load(name):
@@ -91,12 +95,12 @@ def parse():
     pt = lambda f: (f["geometry"]["x"], f["geometry"]["y"])
     stops = [(f["attributes"], pt(f)) for f in _load("stops") if f.get("geometry")]
     meters = [(f["attributes"], pt(f)) for f in _load("meters") if f.get("geometry") and (f["attributes"].get("STATUS") or "") != "Removed"]
-    ways, crossings, buildings, points = _parse_osm()
+    ways, crossings, buildings, points, rails = _parse_osm()
     hoods = []
     if os.path.exists(os.path.join(RAW, "hoods.json")):
         hoods = [(f["attributes"], esri_poly(f)) for f in _load("hoods")]
     return dict(pave=dict(pave), segs=segs, counts=counts, stops=stops, meters=meters, 
-                ways=ways, crossings=crossings, buildings=buildings, points=points, hoods=hoods)
+                ways=ways, crossings=crossings, buildings=buildings, points=points, hoods=hoods, rails=rails)
 
 
 class Layer:
@@ -130,6 +134,7 @@ class City:
         self.crossings = Layer(d["crossings"], lambda r: r[1])
         self.buildings = Layer(d["buildings"], lambda r: r)
         self.points = Layer(d["points"], lambda r: Point(r[1]))
+        self.rails = Layer(d["rails"], lambda r: r)
         self.hoods = Layer(d["hoods"], lambda r: r[1]) if d["hoods"] else None
         self._graph()
 
@@ -141,6 +146,19 @@ class City:
             for end, p, z in ((0, s["pts"][0], s["f_elev"]), (1, s["pts"][-1], s["t_elev"])):
                 self.nodes[(round(p[0]), round(p[1]), int(z or 0))].append((i, end))
         self.lines = [LineString(s["pts"]) for s in self.segs]
+        self.line_tree = STRtree(self.lines)
+
+    def lines_near(self, shape, along):
+        """Street lines in a shape that run alongside the line `along`, other than that street itself."""
+        out = []; mid = along.interpolate(0.5, normalized=True)
+        a, b = along.interpolate(max(0, along.length / 2 - 10)), along.interpolate(along.length / 2 + 10)
+        d = unit(b.x - a.x, b.y - a.y)
+        for i in self.line_tree.query(shape, predicate="intersects"):
+            g = self.lines[i]; s = g.project(mid); a, b = g.interpolate(max(0, s - 10)), g.interpolate(s + 10)
+            e = unit(b.x - a.x, b.y - a.y)
+            if abs(d[0] * e[0] + d[1] * e[1]) > 0.8 and g.distance(mid) > 3:
+                out.append(g)
+        return out
 
     def node_of(self, seg, end):
         s = self.segs[seg]

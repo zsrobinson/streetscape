@@ -11,7 +11,9 @@ usage: python3 tools/bake.py                 every intersection (4 processes)
        python3 tools/bake.py SLUG [SLUG ...]  just these, printed as they go
 """
 import collections, json, math, multiprocessing as mp, os, re, sys, time
+import numpy as np
 from pyproj import Transformer
+from shapely import make_valid
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, substring, unary_union
 import junctions, lanes, paint
@@ -19,7 +21,11 @@ from city import City, ROOT, title, unit
 
 TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
 TO_WM = Transformer.from_crs(2248, 3857, always_xy=True)
-OUT = os.path.join(ROOT, "public", "data")
+# The city's coordinates are on the North American datum and web maps are on the global one, which has drifted from it.
+# pyproj treats the two as equal, so the gap is added by hand: feet east and north, measured by matching the state's photo
+# in both systems at 30 places across the city (all within a quarter of a foot).
+DATUM = (-0.6, 2.75)
+OUT = os.environ.get("OUT") or os.path.join(ROOT, "public", "data")
 FIXES = os.path.join(ROOT, "tools", "intersections.json")
 HALF = 210.0
 CURB_YEAR = "2000 to 2008"
@@ -77,6 +83,46 @@ def measure(road, leg):
     near = [c for c in got if c[2] - c[1] <= w[len(w) // 4] * 1.25 + 1.5]   # skip driveways and side-street mouths
     lo = sorted(c[1] for c in near)[len(near) // 2]; hi = sorted(c[2] for c in near)[len(near) // 2]
     return lo, hi, got
+
+
+def other_half(road, leg, taken, rails):
+    """The city draws some divided streets as a single line down one side. Find the roadway across the median, if there is one.
+    -> (offset of its middle from leg's line, its half width) or None"""
+    piece, L = leg["piece"], leg["piece"].length
+    if L < 40:
+        return None
+    found = {1: [], -1: []}; split = {1: 0, -1: 0}; n = 0
+    for s in np.arange(min(25.0, L * 0.4), min(L - 6, 110.0), 7.0):
+        p = piece.interpolate(s); h = heading(piece, s); u = (h[1], -h[0]); n += 1
+        cut = LineString([(p.x - u[0] * 110, p.y - u[1] * 110), (p.x + u[0] * 110, p.y + u[1] * 110)]).intersection(road)
+        spans = sorted(sorted((c[0] - p.x) * u[0] + (c[1] - p.y) * u[1] for c in (g.coords[0], g.coords[-1])) for g in parts(cut, "LineString"))
+        for side in (1, -1):
+            # the median may start some way back from the corner: until then both halves are one stretch of pavement
+            whole = [(a, b) for a, b in spans if a < 0 < b and (b > leg["hi"] + 12 if side > 0 else a < leg["lo"] - 12)]
+            if whole:
+                a, b = (leg["hi"] + 2, whole[0][1]) if side > 0 else (whole[0][0], leg["lo"] - 2)
+                if 10 < b - a < 62:
+                    found[side].append(((a + b) / 2, b - a))
+                continue
+            gaps = [(a - leg["hi"], a, b) if side > 0 else (leg["lo"] - b, a, b) for a, b in spans if (a > leg["hi"] - 1 if side > 0 else b < leg["lo"] + 1)]
+            if gaps:
+                g, a, b = min(gaps)
+                if 1.5 < g < 34 and 10 < b - a < 62:
+                    split[side] += 1
+                    found[side].append(((a + b) / 2, b - a))
+    for side, v in found.items():
+        if len(v) < max(3, 0.65 * n) or split[side] < 3:
+            continue
+        mids = sorted(m for m, _ in v); mid = mids[len(mids) // 2]; w = sorted(w for _, w in v)[len(v) // 2]
+        if sum(abs(m - mid) < 5 for m in mids) < 0.75 * len(mids) or w < 17 or sum(abs(x - w) < 7 for _, x in v) < 0.75 * len(v):
+            continue                                                  # a sliver between two islands, or a shape too uneven to trust
+        q = piece.interpolate(min(45.0, L * 0.55)); h = heading(piece, min(45.0, L * 0.55)); at = Point(q.x + h[1] * mid, q.y - h[0] * mid)
+        if any(t.distance(at) < w / 2 + 3 for t in taken):         # that is some other street
+            continue
+        if any(r.distance(at) < w / 2 for r in rails):             # tracks, not a roadway
+            continue
+        return mid, w / 2
+    return None
 
 
 def fit_corner(road, l1, l2):
@@ -151,6 +197,24 @@ def fit_corner(road, l1, l2):
     return {"ok": True, "path": P, "pi": pi, "a": (adx, ady), "b": (bdx, bdy), "angle": theta, "radius": max((i1 - i0) - 4, 0) / abs(tot)}
 
 
+def one_each(legs):
+    """Where a wide street without a median is drawn as two lines, both would claim its whole width. Keep one, for both directions."""
+    out = []
+    for l in sorted(legs, key=lambda l: (-l["width"], -l["run"])):
+        for m in out:
+            if m["key"] != l["key"] or m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] < 0.94:
+                continue
+            off = (l["at"][0] - m["at"][0]) * m["dir"][1] - (l["at"][1] - m["at"][1]) * m["dir"][0]
+            shared = min(m["hi"], l["hi"] + off) - max(m["lo"], l["lo"] + off)
+            if shared > 0.6 * min(m["width"], l["width"]):
+                if m["flow"] != l["flow"]:
+                    m["flow"], m["whole_road"] = None, True
+                break
+        else:
+            out.append(l)
+    return out
+
+
 def geometry(city, J):
     """Pavement, streets and corners of one junction, in state plane feet."""
     ac = J.area.centroid
@@ -162,10 +226,18 @@ def geometry(city, J):
     if road.is_empty:
         return None
     road = road.buffer(0.4, join_style="mitre").buffer(-0.4, join_style="mitre")
+    # narrow streets are filed with the alleys
+    lanes_ = [g for k, g in near if k == "ALYPVD"]
+    for l in J.legs:
+        p = l["piece"].interpolate(min(30.0, l["piece"].length * 0.5))
+        if road.distance(p) > 0.5:
+            road = unary_union([road.buffer(0)] + [make_valid(g).buffer(0.5) for g in lanes_ if g.distance(p) < 0.5])
     polys = parts(road, "Polygon")
-    road = min(polys, key=lambda p: p.distance(ac))
-    if road.distance(ac) > 60:
+    main = min(polys, key=lambda p: p.distance(ac))
+    if main.distance(ac) > 60:
         return None
+    # a seam in the pavement data must not cut a street off
+    road = unary_union([main] + [p for p in polys if p is not main and any(l["piece"].intersection(p).length > min(20.0, l["piece"].length * 0.5) for l in J.legs)])
     if J.synthetic:
         # no intersection polygon on file: take the pavement where the streets' own widths overlap
         R = 14.0
@@ -176,11 +248,34 @@ def geometry(city, J):
         if not m or m[1] - m[0] < 8:
             continue
         lo, hi, prof = m
+        l["open"] = hi - lo > 115
+        if l["open"]:
+            # under a highway or beside a yard the pavement has no curbs to find: assume an ordinary street down the centreline
+            w = {"PART": 30.0, "MART": 24.0, "COLL": 20.0}.get((l["cls"] or "").strip(), 16.0)
+            lo, hi = max(lo, -w), min(hi, w)
         s = min(45.0, l["piece"].length * 0.55)
         p = l["piece"].interpolate(s)
         l.update(lo=lo, hi=hi, prof=prof, width=hi - lo, dir=heading(l["piece"], s, 25), at=(p.x, p.y), exit=l["piece"].coords[0], run=l["piece"].length)
         legs.append(l)
+    # one line for a divided street: add the half it leaves out
+    for l in list(legs):
+        if l["open"] or any(m is not l and m["key"] == l["key"] and m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.8 for m in legs):
+            continue
+        t = other_half(road, l, city.lines_near(l["piece"].buffer(90), l["piece"]), city.rails.near(l["piece"], 90))
+        if t:
+            mid, half = t
+            # looking away from the intersection, traffic going away keeps to the right
+            side = l["piece"].parallel_offset(abs(mid), "right" if mid > 0 else "left")
+            if side.geom_type != "LineString" or side.length < 25:
+                continue
+            if Point(side.coords[0]).distance(Point(l["exit"])) > Point(side.coords[-1]).distance(Point(l["exit"])):
+                side = LineString(list(side.coords)[::-1])
+            s = min(45.0, side.length * 0.55); p = side.interpolate(s)
+            legs.append(dict(l, piece=side, lo=-half, hi=half, width=2 * half, dir=heading(side, s, 25), at=(p.x, p.y), exit=side.coords[0], run=side.length,
+                             flow="out" if mid > 0 else "in", half=True))
+            l["flow"] = "in" if mid > 0 else "out"; l["half"] = True
     # two lines drawn over the same pavement are one street
+    legs = one_each(legs)
     keep = []
     for l in sorted(legs, key=lambda l: -l["run"]):
         if not any(m["dir"][0] * l["dir"][0] + m["dir"][1] * l["dir"][1] > 0.94 and
@@ -328,9 +423,10 @@ def bake(city, J, slug, name, fix=None, photo=True):
     others = [r for k, geom in g["near"] if k in ("RDPVD", "RDINT", "RDUPD") and geom.distance(road) > 1 for r in rings(geom, 0.4, 20)]
     extras += [{"kind": "road", **r} for r in others]
     buildings = [r["outer"] for b in city.buildings.near(clip) for r in rings(b, 0.6, 40)]
-    lon, lat = TO_LL.transform(cx, cy)
+    gx, gy = cx + DATUM[0], cy + DATUM[1]
+    lon, lat = TO_LL.transform(gx, gy)
     # the photo comes from a web-mercator tile cache; over a few hundred feet that is a plain affine map
-    m0 = TO_WM.transform(cx, cy); mx = TO_WM.transform(cx + 100, cy); my = TO_WM.transform(cx, cy - 100)
+    m0 = TO_WM.transform(gx, gy); mx = TO_WM.transform(gx + 100, gy); my = TO_WM.transform(gx, gy - 100)
     merc = [round(m0[0], 3), round(m0[1], 3), *(round(v, 7) for v in ((mx[0] - m0[0]) / 100, (mx[1] - m0[1]) / 100, (my[0] - m0[0]) / 100, (my[1] - m0[1]) / 100))]
     hood = next((a.get("Name") for a, _ in city.hoods.near(Point(cx, cy))), None) if city.hoods else None
     out = {
@@ -343,7 +439,8 @@ def bake(city, J, slug, name, fix=None, photo=True):
             "flow": l["flow"], "median": l["median"], "aadt": l["aadt"], "stop": l["stop"],
             "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1), "lo": round(l["lo"], 1), "hi": round(l["hi"], 1),
             "run": round(l["run"], 1), "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-            "strips": l["strips"], "sure": l["sure"], "why": l["why"],
+            "strips": l["strips"], "sure": 1 if l["open"] else l["sure"],
+            "why": (["The city's curb data shows open pavement here, so this street's width is assumed."] if l["open"] else []) + l["why"],
             "xw": l["xw"], "xwSure": l["xw_sure"], "cross": [L(p) for p in l["cross"]], "paint": l["marks"],
         } for i, l in enumerate(legs)],
         "corners": [dict({"id": i, "legA": c["legA"], "legB": c["legB"], "ok": c["ok"], "why": c.get("why")},
