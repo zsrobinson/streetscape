@@ -1,9 +1,10 @@
-"""Make the lanes follow the paint. Lanes are measured at one place, some 45 feet up the street, and drawn along the
+"""Make the lanes follow the street. Lanes are measured at one place, some 45 feet up the street, and drawn along the
 city's centreline, which can run a few degrees off the painted lines or cut a curve. Here the whole set of lines is
-slid sideways, foot by foot, to where the photo shows the most paint under it."""
+slid sideways, foot by foot: first to stay between the curbs, then to where the photo shows the most paint under it."""
 import numpy as np
 from scipy import ndimage
 from shapely.geometry import LineString
+from shapely.prepared import prep
 import lanes, paint
 
 STEP = 16                                    # samples per station: 4 feet
@@ -41,23 +42,67 @@ def follow(st, edges, near=4.0, far=130.0):
     return st.s[rows[::STEP]] + 2, SH[path], float(M[:, zero].mean()), float((M[range(n), path] - M[:, zero]).mean())
 
 
-def line(img, l):
-    """The street's line as the paint runs, or None to leave it as it is"""
-    S = l["strips"]; P = l["piece"]
-    if not img or not img.ok or l["open"] or len(S) < 3 or P.length < 50 or not (l.get("read") or l["sure"] >= 2 and len(l.get("marks") or ()) >= 2):
-        return None
-    edges = list(l["lo"] + np.cumsum([s["w"] for s in S])[:-1])
-    f = follow(paint.Strip(img, P, l["lo"], l["hi"], min(135.0, P.length)), edges)
-    if not f:
-        return None
-    s, d, base, gain = f
-    # the lanes were measured near READ_AT, so sliding far there means these are other lines
-    if gain < 0.12 or base + gain < 0.3 or abs(d[np.abs(s - min(READ_AT, P.length / 2)) < 9]).min() > 1.0 or abs(d).max() < 0.75:
-        return None
-    d = ndimage.gaussian_filter1d(d, 2.0, mode="nearest")
+def slide(P, s, d):
+    """Line P moved d feet to its right at stations s"""
     at = np.unique(np.concatenate([[0], s, np.arange(s[-1] + 8, P.length, 8), [P.length]])); at = at[at <= P.length]
     C, N = paint.frame(P, np.maximum(at, 1e-6)); v = np.interp(at, s, d)
     return LineString(C + N * v[:, None]).simplify(0.12)
+
+
+def between(road, l, far=170.0):
+    """The street's line, bent to keep the same distance to both curbs as where the lanes were measured, or the line as it is"""
+    P = l["piece"]; W = l["width"]; mid = (l["lo"] + l["hi"]) / 2
+    if l["open"] or P.length < 40:
+        return P
+    here = prep(road)
+    for _ in range(3):                       # the first pass measures across the old line, the next across the new one
+        s0 = min(READ_AT, P.length * 0.55); s = np.arange(4.0, min(far, P.length - 1), 4.0); C, N = paint.frame(P, s)
+        got = np.full(len(s), np.nan); order = np.argsort(abs(s - s0)); near = {}
+        for i in order:                      # walk out from where the lanes were measured, so that a neighbouring road is not picked up
+            side = 1 if s[i] >= s0 else -1; last = near.get(side, near.get(0, 0.0))
+            a, b = (C[i] + N[i] * (mid + last + k * (W / 2 + 12)) for k in (-1, 1)); cut = LineString([a, b]).intersection(road) if here.intersects(LineString([a, b])) else None
+            best = None
+            for g in getattr(cut, "geoms", [cut]) if cut is not None else ():
+                if g.geom_type != "LineString" or g.length < 6:
+                    continue
+                u, v = sorted(float(np.dot(np.array(q) - C[i], N[i])) for q in (g.coords[0], g.coords[-1])); m = (u + v) / 2 - mid
+                if abs(v - u - W) < max(2.5, 0.09 * W) and abs(m - last) < 3 and (best is None or abs(m - last) < abs(best - last)):
+                    best = m
+            if best is not None:
+                got[i] = best; near[side] = best
+                near.setdefault(0, best)
+        ok = ~np.isnan(got)
+        if ok.sum() < 8 or not ok[abs(s - s0) < 13].any():
+            return P
+        d = np.interp(s, s[ok], got[ok]); d = d - np.interp(s0, s[ok], got[ok])
+        i0 = int(np.argmax(ok))              # where the street opens into the intersection there are no curbs: carry on in the same direction
+        if i0 and ok.sum() > i0:
+            k = np.polyfit(s[i0:i0 + 8], d[i0:i0 + 8], 1)[0]; d[:i0] = d[i0] - np.clip(k, -0.2, 0.2) * np.minimum(s[i0] - s[:i0], 30)
+        d = ndimage.gaussian_filter1d(ndimage.median_filter(d, 5, mode="nearest"), 1.5, mode="nearest"); d -= np.interp(s0, s, d)
+        if abs(d).max() < 0.5:
+            break
+        P = slide(P, s, d)
+    return P
+
+
+def line(img, l, road):
+    """The street's line as the curbs and the paint run"""
+    S = l["strips"]; old = l["piece"]; new = between(road, l)
+    if not img or not img.ok or l["open"] or len(S) < 3 or old.length < 50 or not (l.get("read") or l["sure"] >= 2 and len(l.get("marks") or ()) >= 2):
+        return new
+    edges = list(l["lo"] + np.cumsum([s["w"] for s in S])[:-1]); best = None
+    for P in (old,) if new is old else (new, old):
+        f = follow(paint.Strip(img, P, l["lo"], l["hi"], min(135.0, P.length)), edges)
+        # clear paint right under the city's line outranks the curbs, which flare at bays and corners
+        if f and (best is None or f[2] > best[1][2] + 0.1):
+            best = P, f
+    if not best:
+        return new
+    P, (s, d, base, gain) = best
+    # the lanes were measured near READ_AT, so sliding far there means these are other lines
+    if gain < 0.12 or base + gain < 0.3 or abs(d[np.abs(s - min(READ_AT, P.length / 2)) < 9]).min() > 1.0 or abs(d).max() < 0.75:
+        return P
+    return slide(P, s, ndimage.gaussian_filter1d(d, 2.0, mode="nearest"))
 
 
 def centre(l):
