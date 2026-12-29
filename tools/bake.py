@@ -291,6 +291,7 @@ def geometry(city, J):
     for l in J.legs:
         n = next((n for n in NEW if n["name"] == l["name"] and l["piece"].distance(Point(n["at"])) < 3), None)
         if n:
+            l["added"] = True
             c = list(l["piece"].coords); h = heading(l["piece"], 10)
             line = LineString([(c[0][0] - h[0] * 15, c[0][1] - h[1] * 15)] + c)
             road = unary_union([road] + [line.buffer(-v, single_sided=True) for v in n["curbs"]])
@@ -461,7 +462,8 @@ def place_names(legs):
     by = collections.OrderedDict()
     for l in legs:
         k = l["name"]
-        r = (8 if l["ramp"] else rank.get((l["cls"] or "").strip(), 3), -l["width"])
+        # a street we added must not rename the intersection: people already have its link
+        r = (8 if l["ramp"] or l.get("added") else rank.get((l["cls"] or "").strip(), 3), -l["width"])
         by[k] = min(by.get(k, (9, 0)), r)
     names = sorted(by, key=lambda k: by[k])
     # "E Biddle St" and "W Biddle St" at a dividing line read better as one name

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CloudOff, MapPinOff } from 'lucide-react'
 import type { Site } from '@/lib/types'
-import { loadSite } from '@/lib/data'
+import { loadSite, lookAgain, type SiteRow } from '@/lib/data'
+import { moveSketch } from '@/lib/store'
 import { go } from '@/lib/route'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -20,7 +21,7 @@ const MOVED: Record<string, string> = {
   northmaryland: 'north-ave-maryland-ave',
 }
 
-type State = { site: Site } | { bad: 'missing' | 'offline' } | null
+type State = { site: Site } | { bad: 'missing' | 'offline'; near?: SiteRow[] } | null
 
 export default function Editor({ slug }: { slug: string }) {
   const [state, setState] = useState<State>(null)
@@ -32,7 +33,14 @@ export default function Editor({ slug }: { slug: string }) {
     setState(null)
     loadSite(slug).then(
       (site) => live && setState({ site }),
-      (e: Error) => live && setState({ bad: e.message === 'not found' ? 'missing' : 'offline' }),
+      async (e: Error) => {
+        if (e.message !== 'not found') return live && setState({ bad: 'offline' })
+        const { moved, near } = await lookAgain(slug).catch(() => ({ moved: undefined, near: [] }))
+        if (!live) return
+        if (!moved) return setState({ bad: 'missing', near })
+        moveSketch(slug, moved)
+        go(moved, { replace: true, hash: location.hash.slice(1) })
+      },
     )
     return () => {
       live = false
@@ -47,9 +55,19 @@ export default function Editor({ slug }: { slug: string }) {
           <EmptyMedia variant="icon">{state.bad === 'missing' ? <MapPinOff /> : <CloudOff />}</EmptyMedia>
           <EmptyTitle>{state.bad === 'missing' ? 'No intersection here' : 'This intersection did not load'}</EmptyTitle>
           <EmptyDescription>
-            {state.bad === 'missing' ? 'The address may be mistyped, or the intersection may go by another name. Find it on the map instead.' : 'Check your connection, then try again. Your sketches are safe on this device.'}
+            {state.bad === 'missing' ? state.near?.length ? 'The address may be mistyped. Did you mean one of these?' : 'The address may be mistyped, or the intersection may go by another name. Find it on the map instead.' : 'Check your connection, then try again. Your sketches are safe on this device.'}
           </EmptyDescription>
         </EmptyHeader>
+        {!!state.near?.length && (
+          <EmptyContent>
+            {state.near.map((r) => (
+              <Button key={r.slug} size="lg" variant="outline" className="h-auto w-full flex-col items-start gap-0 rounded-2xl px-4 py-2.5" onClick={() => go(r.slug, { replace: true })}>
+                {r.name}
+                {r.hood && <span className="text-xs font-normal text-muted-foreground">{r.hood}</span>}
+              </Button>
+            ))}
+          </EmptyContent>
+        )}
         <EmptyContent className="flex-row justify-center gap-2">
           {state.bad === 'offline' && <Button size="lg" className="pointer-coarse:h-11" onClick={() => setTries((n) => n + 1)}>Try again</Button>}
           <Button size="lg" variant={state.bad === 'offline' ? 'outline' : 'default'} className="pointer-coarse:h-11" onClick={() => go(null)}>Go to the map</Button>

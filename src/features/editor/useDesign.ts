@@ -66,9 +66,9 @@ export function useDesign(site: Site) {
     // still the empty drawing from before the saved one was read: writing it would wipe the sketch
     if (!start.current || cur.current !== design) return
     const changed = !sameDesign(design, start.current)
-    if (changed) saveSketch(site.slug, sameDesign(design, base) ? EMPTY : design)
+    if (changed) saveSketch(site, sameDesign(design, base) ? EMPTY : design)
     const t = setTimeout(async () => {
-      const enc = sameDesign(design, base) ? '' : await encode(design)
+      const enc = sameDesign(design, base) ? '' : await encode(design, site)
       if (cur.current !== design) return
       if (enc !== written.current) {
         written.current = enc
@@ -113,6 +113,6 @@ export function useDesign(site: Site) {
 
 /** The full address of a design, encoded now rather than a beat later. */
 export async function linkTo(site: Site, d: Design) {
-  const enc = sameDesign(d, seeded(site)) ? '' : await encode(d)
+  const enc = sameDesign(d, seeded(site)) ? '' : await encode(d, site)
   return `${location.origin}/${site.slug}${enc ? `#${enc}` : ''}`
 }

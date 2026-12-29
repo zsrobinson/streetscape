@@ -51,3 +51,15 @@ export function loadSite(slug: string): Promise<Site> {
   }
   return p
 }
+
+const words = (slug: string) => slug.toLowerCase().split('-').sort().join('-')
+
+/** An address that matches nothing: the same streets in another order, or else the closest intersections by name. */
+export async function lookAgain(slug: string): Promise<{ moved?: string; near: SiteRow[] }> {
+  const rows = await loadIndex()
+  const key = words(slug)
+  const moved = rows.find((r) => words(r.slug) === key)
+  if (moved) return { moved: moved.slug, near: [] }
+  const { buildEngine, search } = await import('./search')
+  return { near: search(buildEngine(rows), slug.replace(/-/g, ' '), 3).hits.map((h) => h.row) }
+}

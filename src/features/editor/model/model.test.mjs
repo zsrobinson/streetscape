@@ -215,3 +215,24 @@ test('straight-and-turn arrows survive a shared link', async () => {
   assert.deepEqual(unpackStrips(packStrips(strips)), strips)
   assert.deepEqual(unpackStrips('di10,ti9<'), [{ k: 'drive', w: 10, d: 'in' }, { k: 'turn', w: 9, d: 'in', to: 'left' }])
 })
+
+test('a design saved before a rebuild finds its streets again', async () => {
+  const at = (deg, r = 45) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r]
+  const place = (...degs) => ({
+    legs: degs.map((d, id) => ({ id, at: at(d) })),
+    corners: degs.map((_, i) => ({ ok: true, legA: i, legB: (i + 1) % degs.length })),
+  })
+  const before = place(180, 270, 0)
+  const bump = (corner) => ({ kind: 'bump', corner, dA: 20, dB: 20, lA: 24, lB: 24, r: 10, id: 'i0', finish: 'paint', color: 0, built: false })
+  const saved = { items: [bump(1)], plan: { 1: { xw: 'ladder' }, 2: { xw: 'none' } } }
+  const link = await decode(await encode(saved, before))
+  // unchanged, and nudged a few degrees
+  assert.deepEqual(tidy(link, before), saved)
+  assert.deepEqual(tidy(link, place(184, 266, 3)), saved)
+  // a street to the southwest was added: west is now 2 and north is 3
+  const after = tidy(link, place(180, 225, 270, 0))
+  assert.deepEqual(after, { items: [bump(2)], plan: { 2: { xw: 'ladder' }, 3: { xw: 'none' } } })
+  // the corner is gone when a new street splits it, and so is a street that no longer exists
+  assert.deepEqual(tidy(link, place(180, 270, 315, 0)).items, [])
+  assert.deepEqual(tidy(link, place(90, 180, 270)), { items: [], plan: { 2: { xw: 'ladder' } } })
+})

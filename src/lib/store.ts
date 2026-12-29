@@ -37,7 +37,7 @@ export function unpackStrips(t: string): Strip[] | undefined {
 }
 
 type PackedLeg = { s?: string; x?: string; c?: number[]; k?: 1 }
-type Packed = { i?: (string | number | number[])[][]; t?: Record<string, PackedLeg>; p?: Record<string, PackedLeg> }
+type Packed = { a?: number[]; i?: (string | number | number[])[][]; t?: Record<string, PackedLeg>; p?: Record<string, PackedLeg> }
 
 const packLeg = (l: LegState): PackedLeg => ({
   ...(l.strips ? { s: packStrips(l.strips) } : {}),
@@ -51,7 +51,11 @@ const packLegs = (m: Record<number, LegState> | undefined) => {
 }
 const flags = (it: Item) => (it.built ? 1 : 0) + (it.auto ? 2 : 0)
 
-export function pack(d: Design): Packed {
+type Arms = { legs: { id: number; at: Pt }[] }
+/** Which way each street leaves, in degrees. Streets are numbered, and a later build of the city may number them differently. */
+export const armsOf = (site: Arms) => site.legs.map((l) => Math.round((Math.atan2(l.at[0], -l.at[1]) * 180) / Math.PI))
+
+export function pack(d: Design, site?: Arms): Packed {
   const i = d.items.map((it) =>
     it.kind === 'bump'
       ? ['b', it.corner, r1(it.dA), r1(it.dB), r1(it.lA), r1(it.lB), r1(it.r), FINISH.indexOf(it.finish), it.color, flags(it)]
@@ -60,7 +64,7 @@ export function pack(d: Design): Packed {
   )
   const t = packLegs(d.today)
   const p = packLegs(d.plan)
-  return { ...(i.length ? { i } : {}), ...(t ? { t } : {}), ...(p ? { p } : {}) }
+  return { ...(site ? { a: armsOf(site) } : {}), ...(i.length ? { i } : {}), ...(t ? { t } : {}), ...(p ? { p } : {}) }
 }
 
 const num = (v: unknown, or = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : or)
@@ -102,7 +106,8 @@ export function unpack(v: Packed): Design {
   }
   const today = unpackLegs(v.t)
   const plan = unpackLegs(v.p)
-  return { items, ...(today ? { today } : {}), ...(plan ? { plan } : {}) }
+  const arms = Array.isArray(v.a) && v.a.every((n) => Number.isFinite(n)) ? { arms: v.a } : {}
+  return { items, ...(today ? { today } : {}), ...(plan ? { plan } : {}), ...arms }
 }
 
 // ---------- link text ----------
@@ -115,9 +120,9 @@ async function pipe(bytes: Uint8Array, via: CompressionStream | DecompressionStr
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-export async function encode(d: Design): Promise<string> {
+export async function encode(d: Design, site?: Arms): Promise<string> {
   if (isEmpty(d)) return ''
-  const bytes = new TextEncoder().encode(JSON.stringify(pack(d)))
+  const bytes = new TextEncoder().encode(JSON.stringify(pack(d, site)))
   // browsers from before 2023 cannot deflate; the old, longer links still work everywhere
   if (typeof CompressionStream === 'undefined') return toB64(new TextEncoder().encode(JSON.stringify(d)))
   return TAG + toB64(await pipe(bytes, new CompressionStream('deflate-raw')))
@@ -136,8 +141,27 @@ export async function decode(s: string): Promise<Design | null> {
   }
 }
 
-/** Drop anything that does not belong to this site: links can be old, or edited by hand. */
-export function tidy(d: Design, site: { legs: { id: number }[]; corners: { ok: boolean }[] }): Design {
+type Place = Arms & { corners: { ok: boolean; legA: number; legB: number }[] }
+
+/** Where each street and corner of a saved design is now, when the city was rebuilt since. Null when nothing moved. */
+function moves(arms: number[] | undefined, site: Place) {
+  if (!arms) return null
+  const now = armsOf(site)
+  const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
+  if (now.length === arms.length && arms.every((a, i) => apart(a, now[i]) < 12)) return null
+  const pairs = arms.flatMap((a, from) => now.map((b, to) => ({ from, to, gap: apart(a, b) }))).filter((p) => p.gap < 25).sort((p, q) => p.gap - q.gap)
+  const leg = new Map<number, number>()
+  for (const { from, to } of pairs) if (!leg.has(from) && ![...leg.values()].includes(site.legs[to].id)) leg.set(from, site.legs[to].id)
+  // corner i lies between street i and the next one clockwise
+  const corner = (i: number) => site.corners.findIndex((c) => c.legA === leg.get(i) && c.legB === leg.get((i + 1) % arms.length))
+  return { leg, corner }
+}
+
+/** Put a saved design on this site as it is now, and drop what does not belong: links can be old, or edited by hand. */
+export function tidy(saved: Design, site: Place): Design {
+  const to = moves(saved.arms, site)
+  const place = (m: Design['plan']) => m && to ? Object.fromEntries(Object.entries(m).flatMap(([id, l]) => (to.leg.has(Number(id)) ? [[to.leg.get(Number(id)), l]] : []))) : m
+  const d: Design = !to ? saved : { items: saved.items.map((it) => (it.kind === 'bump' ? { ...it, corner: to.corner(it.corner) } : it)), today: place(saved.today), plan: place(saved.plan) }
   const legs = (m: Design['plan']) => {
     const e = Object.entries(m ?? {}).filter(([id]) => site.legs.some((l) => l.id === Number(id)))
     return e.length ? Object.fromEntries(e) : undefined
@@ -182,7 +206,12 @@ export function loadSketch(slug: string): Design | null {
     return null
   }
 }
-export const saveSketch = (slug: string, d: Design) => write(KEY + slug, isEmpty(d) ? null : JSON.stringify(pack(d)))
+export const saveSketch = (site: Arms & { slug: string }, d: Design) => write(KEY + site.slug, isEmpty(d) ? null : JSON.stringify(pack(d, site)))
+/** An intersection goes by a new address: take the sketch along, unless there is one there already. */
+export const moveSketch = (from: string, to: string) => {
+  const s = read(KEY + from)
+  if (s && !read(KEY + to)) write(KEY + to, s)
+}
 export const sameDesign = (a: Design, b: Design) => JSON.stringify(pack(a)) === JSON.stringify(pack(b))
 
 export const recall = (k: string) => read(`streetscape:${k}`)

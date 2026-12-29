@@ -160,6 +160,8 @@ export interface Design {
   today?: Record<number, LegState>
   /** the proposal, by leg id; a leg without an entry stays as it is today */
   plan?: Record<number, LegState>
+  /** compass bearing of every street when this was saved, by leg id. Only between reading a design and tidy() */
+  arms?: number[]
 }
 
 /** A photo the person supplied, laid over the map. Kept in this browser tab only. */
