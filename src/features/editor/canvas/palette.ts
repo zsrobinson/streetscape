@@ -20,6 +20,7 @@ export const C = {
   planted: '#8dc48f',
   plantedDark: '#6fae76',
   concrete: '#dde3da',
+  track: '#2f332f',
   concreteEdge: '#f7faf5',
   tactile: '#f0c75e',
   leaf: '#1f7a4d',

@@ -388,6 +388,11 @@ def name_lanes(ctx, l, strips, tint):
             for i, t in zip(at, buses):
                 if t == "designated":
                     strips[i]["k"] = "bus"
+        elif buses and len(at) > 1:
+            # the map counts a lane more or less than we do: a bus lane at the edge is still the one at the edge
+            for t, i in ((buses[0], at[0]), (buses[-1], at[-1])):
+                if t == "designated":
+                    strips[i]["k"] = "bus"
     sides = side_tags(l, "busway")
     mv = [i for i, s in enumerate(strips) if s["k"] in MOVE and s.get("d") != "both"]
     x = 0; red = {}
@@ -398,12 +403,12 @@ def name_lanes(ctx, l, strips, tint):
         x += s["w"]
     if not mv or len(mv) < 2:
         return red
-    base = float(np.median(list(red.values()))) if red else 0.0
+    base = min(red.values()) if red else 0.0
     for tag, i in ((sides[0], mv[0]), (sides[1], mv[-1])):
         if tag == "lane" and not any(strips[j]["k"] == "bus" and strips[j]["d"] == strips[i]["d"] for j in mv):
             strips[i]["k"] = "bus"
     for i in (mv[0], mv[-1]):
-        if red.get(i, 0) > 22 and red[i] > base + 14:
+        if red.get(i, 0) > 10 and red[i] > base + 7:
             strips[i]["k"] = "bus"
     return red
 
@@ -522,6 +527,51 @@ def settle_crossings(ctx, evs, snap):
                     l["cross"] = c
                     break
         done.append(l["cross"])
+
+
+def track_band(l, rails):
+    """Where light rail runs along inside this street: feet from the left curb to its near and far edge, or None"""
+    found = []
+    for r in rails:
+        off = []
+        for d in np.arange(0, r.length, 10):
+            p = r.interpolate(float(d)); s = l["piece"].project(p)
+            if not 15 < s < min(l["run"] - 5, 120):
+                continue
+            a, b = l["piece"].interpolate(max(0, s - 5)), l["piece"].interpolate(s + 5); L = math.dist((a.x, a.y), (b.x, b.y)) or 1
+            q = l["piece"].interpolate(s); off.append((s, (p.x - q.x) * (b.y - a.y) / L - (p.y - q.y) * (b.x - a.x) / L))
+        if len(off) > 2 and max(o[0] for o in off) - min(o[0] for o in off) > 35 and np.ptp([o[1] for o in off]) < 9:
+            m = float(np.median([o[1] for o in off]))
+            if l["lo"] + 2 < m < l["hi"] - 2:
+                found.append(m - l["lo"])
+    if not found:
+        return None
+    a, b = max(0.0, min(found) - 5.5), min(l["width"], max(found) + 5.5)
+    a, b = 0.0 if a < 6 else a, l["width"] if l["width"] - b < 6 else b
+    if b - a < 18:
+        return None      # one track alone is a siding or a crossing, not trains sharing the street
+    # the map's tracks can be a few feet off, and two of them take about 24 ft
+    if b - a > 25 and (a == 0) != (b == l["width"]):
+        a, b = (0.0, 24.0) if a == 0 else (l["width"] - 24, l["width"])
+    return a, b
+
+
+def put_tracks(l, band):
+    """Lay the street out around light rail. What is left on each side is shared out as ordinary lanes."""
+    a, b = band; W = l["width"]
+    if a == 0 and b == W and W > 31 and l["flow"]:
+        a, b = (0.0, 23.5) if l["flow"] == "out" else (W - 23.5, W)      # one lane fits beside them, on the right-hand side
+    def side(w, d):
+        n = max(1, round(w / 13)) if w >= 8 else 0
+        if d is None:                                                    # everything that moves is on this side of the tracks
+            n = max(2, n)
+            return [{"k": "drive", "w": r1(w / n), "d": "in" if i < n // 2 else "out"} for i in range(n)] if w >= 18 else side(w, "both")
+        return [{"k": "drive", "w": r1(w / n), "d": d} for _ in range(n)]
+    L, R = (l["flow"], l["flow"]) if l["flow"] else ("in", "out") if a >= 8 and W - b >= 8 else (None, None)
+    out = side(a, L) + [{"k": "rail", "w": r1(b - a)}] + side(W - b, R)
+    out[[s["k"] for s in out].index("rail")]["w"] += l["width"] - total(out)
+    out = [dict(s, w=r1(s["w"])) for s in out]
+    l["strips"], l["sure"], l["why"] = out, 1, ["Light rail tracks run along this street.", "The lanes beside them were worked out from the width that is left."]
 
 
 def read(ctx, snap):

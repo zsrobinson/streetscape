@@ -186,3 +186,14 @@ test('bump-outs take the parking lane and no more', () => {
   assert.equal(newBump(0, { dA: 0, dB: 0 }).r, 5)
   assert.ok(crossingAt && frames)
 })
+
+test('light rail tracks keep their width and are no place to wait', () => {
+  const strips = [{ k: 'drive', w: 10, d: 'in' }, { k: 'rail', w: 24 }, { k: 'drive', w: 10, d: 'out' }]
+  const l = { ...leg(44), exit: [0, 0], line: [[0, 0], [0, -150]], run: 150, cross: [[-22, -10], [22, -10]] }
+  for (const e of [setWidth(strips, 0, 9), insertStrip(strips, 0, { k: 'buffer' }), removeStrip(strips, 0)])
+    if (e.ok) assert.equal(e.strips.find((s) => s.k === 'rail').w, 24)
+  assert.deepEqual(presets(l, strips), [])
+  const m = measure(makeFrame(l), strips, [])
+  assert.equal(m.parts.length, 1)
+  assert.ok(m.longest > 40)
+})

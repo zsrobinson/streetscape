@@ -3,7 +3,7 @@
 1. crossing_net.npz: says for each foot of street whether a crosswalk is there. Fitted to crossings
    that OpenStreetMap volunteers tagged by type, away from every street in tools/truth.json.
 2. crossing_weights.json: combines that with the plain image measurements and the records. Fitted
-   to the "tune" half of the streets read by eye.
+   to the "tune" half of the streets read one at a time by a vision model.
 
 usage: python3 tools/train_crossings.py          fit the last stage
        python3 tools/train_crossings.py net      gather examples again with the current reader and refit it first

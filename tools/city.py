@@ -43,7 +43,7 @@ def _parse_osm():
 
         def way(self, w):
             hw = w.tags.get("highway")
-            if hw is None and "building" not in w.tags and w.tags.get("railway") not in RAIL:
+            if hw is None and "building" not in w.tags and (w.tags.get("railway") not in RAIL or w.tags.get("tunnel") == "yes"):
                 return
             try:
                 ll = [(n.lon, n.lat) for n in w.nodes]

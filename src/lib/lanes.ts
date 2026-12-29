@@ -16,6 +16,7 @@ export const KINDS: Kind[] = [
   { id: 'buffer', label: 'Buffer', hint: '2 to 3 ft of striped space, with posts, protects a bike lane from traffic or car doors.' },
   { id: 'median', label: 'Median', hint: '6 ft or more gives people a safe place to wait partway across.' },
   { id: 'walk', label: 'Wider sidewalk', hint: 'Pavement given back to people: trees, benches, bus stops, shorter crossings.' },
+  { id: 'rail', label: 'Light rail tracks', hint: 'Trains run here. The tracks keep their width, and nobody can wait on them.' },
 ]
 export const kind = (k: StripKind) => KINDS.find((x) => x.id === k)!
 
@@ -36,9 +37,12 @@ const LIMITS: Record<StripKind, Limits> = {
   buffer: { min: 2, ideal: 3, max: 6 },
   median: { min: 6, ideal: 8, max: 20 },
   walk: { min: 2, ideal: 6, max: 20 },
+  rail: { min: 11, ideal: 24, max: 26 },
 }
 /** Least, best and most width for a strip. Lanes shared by both directions need more. */
-export function limits(s: Pick<Strip, 'k' | 'd'>): Limits {
+export function limits(s: Pick<Strip, 'k' | 'd'> & { w?: number }): Limits {
+  // tracks already laid do not move to make room
+  if (s.k === 'rail' && s.w) return { min: s.w, ideal: s.w, max: s.w }
   if (s.d === 'both' && s.k === 'bike') return { min: 8, ideal: 10, max: 12 }
   if (s.d === 'both' && s.k === 'drive') return { min: 10, ideal: 14, max: 18 }
   return LIMITS[s.k]
@@ -149,7 +153,7 @@ function give(strips: Strip[], amount: number, near: number, except: (i: number)
     const next = strips
       .map((s, i) => ({ s, i }))
       .filter(({ i }) => !except(i))
-      .sort((a, b) => Math.abs(a.i - near) - Math.abs(b.i - near) || GROW.indexOf(a.s.k) - GROW.indexOf(b.s.k))
+      .sort((a, b) => Number(a.s.k === 'rail') - Number(b.s.k === 'rail') || Math.abs(a.i - near) - Math.abs(b.i - near) || GROW.indexOf(a.s.k) - GROW.indexOf(b.s.k))
     for (const { s, i } of next) {
       const step = Math.min(left, Math.max(0, Math.round(limits(s).max * 10) - w[i]))
       w[i] += step

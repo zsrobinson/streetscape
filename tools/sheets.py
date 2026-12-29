@@ -1,4 +1,4 @@
-"""Draw each street of an intersection as a straight strip of photo with a ruler, for reading lanes by eye.
+"""Draw each street of an intersection as a straight strip of photo with a ruler, for reading lanes one street at a time.
 
 Up is away from the intersection. The ruler counts feet from the left curb on file (0) to the right.
 usage: python3 tools/sheets.py OUTDIR SLUG...   (needs tools/.cache/img)

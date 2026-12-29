@@ -44,12 +44,14 @@ const PLURAL: Record<StripKind, [string, string]> = {
   buffer: ['buffer', 'buffers'],
   median: ['median', 'medians'],
   walk: ['wider sidewalk', 'wider sidewalks'],
+  rail: ['light rail', 'light rail'],
 }
 /** "2 travel lanes, parking on both sides" */
 export function describe(strips: Strip[]) {
   const n = (k: StripKind) => strips.filter((s) => s.k === k).length
   const out: string[] = []
   for (const k of ['drive', 'turn', 'bus', 'bike', 'median'] as StripKind[]) if (n(k)) out.push(`${n(k)} ${PLURAL[k][n(k) > 1 ? 1 : 0]}`)
+  if (n('rail')) out.push('light rail tracks')
   if (n('parking')) out.push(n('parking') > 1 ? 'parking on both sides' : 'parking on one side')
   if (n('walk')) out.push(n('walk') > 1 ? 'wider sidewalks' : 'a wider sidewalk')
   return out.join(', ')

@@ -1,28 +1,17 @@
-"""Score the automatic street reader against streets read by eye.
+"""Score the automatic street reader against streets read one at a time by a vision model.
 
-tools/truth.json holds the hand readings: about 500 streets at 120 intersections, half used for
-tuning ("tune") and half never looked at while tuning ("test").
+tools/truth.json holds the streets read one at a time from the photo. Most are for tuning ("tune");
+those at 60 intersections are kept out of all fitting ("test").
 
 usage: python3 tools/evaluate.py [tune|test|all] [-v] [--fresh]
-       python3 tools/evaluate.py baked [tune|test|all]        the published files instead of the intermediate steps
+       python3 tools/evaluate.py baked [tune|test|all]        the finished files, but without the close readings that replace some of them
 """
 import json, math, multiprocessing as mp, os, pickle, sys
-import bake, crossings, lanes, layout, paint
+import bake, closeup, crossings, lanes, layout, paint
 from city import City, ROOT
 
+closeup.ON = False      # the automatic reading is what is being fitted and scored
 OBS = os.path.join(ROOT, "tools", ".cache", "observed.pkl")
-
-
-def which(l, readings):
-    """The reading that belongs to street l: same place on the ground, same direction."""
-    best = None
-    for i, g in readings.items():
-        dx, dy = g["at"][0] - l["at"][0], g["at"][1] - l["at"][1]
-        if g["dir"][0] * l["dir"][0] + g["dir"][1] * l["dir"][1] > 0.95:
-            off = abs(dx * l["dir"][1] - dy * l["dir"][0])
-            if off < 6 and math.hypot(dx, dy) < 40 and (best is None or off < best[0]):
-                best = (off, i)
-    return best and best[1]
 
 
 def observed(fresh=False):
@@ -38,7 +27,7 @@ def observed(fresh=False):
         if J.geom:
             todo.append((s, J))
     global _work
-    _work = city, truth
+    truth = load_truth(); _work = city, truth
     with mp.get_context("fork").Pool(os.cpu_count()) as pool:
         for slug, o in pool.imap(_observe, todo):
             if o:
@@ -55,7 +44,7 @@ def _observe(t):
         cs = bake.corners_of(g["road"], g["legs"])
         for i, l in enumerate(g["legs"]):
             l["geo_cross"] = bake.crossing_line(g["road"], g["legs"], cs, i)
-        legs = [dict(tid=which(l, truth.get(s["slug"], {"legs": {}})["legs"]) if not (l.get("half") or l.get("whole_road")) else None, at=l["at"], dir=l["dir"], width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"], osm=l["osm"], fwd=l["fwd"], control=ctx.control, **ev)
+        legs = [dict(tid=closeup.which(l, truth.get(s["slug"], {"legs": {}})["legs"]) if not (l.get("half") or l.get("whole_road")) else None, at=l["at"], dir=l["dir"], width=l["width"], name=l["name"], flow=l["flow"], flow_src=l["flow_src"], lo=l["lo"], hi=l["hi"], median=l["median"], osm=l["osm"], fwd=l["fwd"], control=ctx.control, **ev)
                 for l, ev in zip(g["legs"], lanes.evidence(ctx))]
         return s["slug"], dict(legs=legs, split=s["split"], kind=s["kind"], name=s["name"], xy=(s["x"], s["y"]))
     return s["slug"], None
@@ -133,17 +122,28 @@ def score_crossings(split):
                 feet_off=(round(off[len(off) // 2], 1), round(off[int(len(off) * 0.9)], 1)), by_confidence={k: f"{a}/{b}" for k, (a, b) in sure.items()})
 
 
+def _one(t):
+    return t[0], bake.bake(_work, t[1], t[0], t[0])["legs"]
+
+
+def _published(split):
+    """What the app would be given for the sample without the close readings."""
+    global _work
+    truth = load_truth(); _work = City(); Js = bake.prepare(_work); obs = observed(); todo = []
+    for e in json.load(open(os.path.join(ROOT, "tools", "eval_sites.json"))):
+        if e["slug"] in obs and e["slug"] in truth and split in ("all", e["split"]):
+            J = min(Js, key=lambda j: math.dist((j.area.centroid.x, j.area.centroid.y), (e["x"], e["y"])))
+            J.geom = bake.geometry(_work, J); todo.append((e["slug"], J))
+    with mp.get_context("fork").Pool(os.cpu_count()) as pool:
+        for slug, legs in pool.imap(_one, todo):
+            yield slug, obs[slug], legs
+
+
 def score_baked(split):
-    """The same questions asked of the files the app loads, after every later step has had its say."""
+    """The same questions asked of what the app loads, after every later step has had its say."""
     truth = load_truth(); kinds = ["none", "lines", "ladder"]
     lay = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; walk = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; clear = {2: [0, 0], 3: [0, 0]}; kind = turn = turns = 0
-    data = os.path.join(ROOT, "public", "data")
-    rows = [(r[0], *bake.TO_LL.transform(r[3], r[4], direction="INVERSE")) for r in json.load(open(os.path.join(data, "index.json")))["sites"]]
-    for slug, o in observed().items():
-        if slug not in truth or split not in ("all", o["split"]):
-            continue
-        near = min(rows, key=lambda r: math.dist(r[1:], o["xy"]))[0]
-        legs = json.load(open(os.path.join(data, "s", near + ".json")))["legs"]
+    for slug, o, legs in _published(split):
         if [l["name"] for l in legs] != [l["name"] for l in o["legs"]]:
             print("streets differ from when it was read:", slug); continue
         for l, seen in zip(legs, o["legs"]):
@@ -158,7 +158,7 @@ def score_baked(split):
                     turns += 1; turn += t(g["strips"]) == t(l["strips"])
             ok = (g["xw"] != "none") == (l["xw"] != "none"); walk[l["xwSure"]][1] += 1; walk[l["xwSure"]][0] += ok; kind += g["xw"] == l["xw"]
     show = lambda d: f"{sum(v[0] for v in d.values())}/{sum(v[1] for v in d.values())}, by confidence " + ", ".join(f"{k}: {a}/{b}" for k, (a, b) in d.items())
-    print(f"as published, {split}: whole layout right {show(lay)}\n    of those, streets that were hard (2) or easy (3) to read by eye {show(clear)}\n    crosswalk or not right {show(walk)}\n    kind of crosswalk right {kind}\n    turn and bus lanes named right {turn}/{turns}")
+    print(f"as published, {split}: whole layout right {show(lay)}\n    of those, streets that were hard (2) or easy (3) to read up close {show(clear)}\n    crosswalk or not right {show(walk)}\n    kind of crosswalk right {kind}\n    turn and bus lanes named right {turn}/{turns}")
 
 
 if __name__ == "__main__":

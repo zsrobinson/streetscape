@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowUp, Bike, Bus, Car, Check, ChevronLeft, CircleHelp, CircleParking, CornerUpLeft, Footprints, Minus, Plus, TreeDeciduous, type LucideProps } from 'lucide-react'
+import { ArrowUp, Bike, Bus, Car, Check, ChevronLeft, CircleHelp, CircleParking, CornerUpLeft, Footprints, Minus, Plus, TramFront, TreeDeciduous, type LucideProps } from 'lucide-react'
 import type { Leg, Strip, StripKind, Sure } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ const ICONS: Record<StripKind, (p: LucideProps) => ReactNode> = {
   buffer: (p) => <Hatch {...p} />,
   median: (p) => <TreeDeciduous {...p} />,
   walk: (p) => <Footprints {...p} />,
+  rail: (p) => <TramFront {...p} />,
 }
 export const KindIcon = ({ k, ...p }: { k: StripKind } & LucideProps) => ICONS[k](p)
 
@@ -81,9 +82,11 @@ const SURE: Record<Sure, { label: string; dot: string; more: string }> = {
   3: { label: 'Matches the photo', dot: 'bg-emerald-500', more: 'What shows in the 2025 photo and the records point clearly to these lanes. About one street in ten marked this way still has something off, so a quick look is worth it.' },
 }
 
+const READ = { label: 'Read up close', dot: 'bg-emerald-500', more: 'This street was measured on its own on the enlarged 2025 photo, with more care than the automatic reading most streets get. Nobody has checked it on site.' }
+
 /** How far to trust what is drawn as today's street, and why. */
-export function Trust({ sure, why, mine, className }: { sure: Sure; why: string[]; mine?: 'fixed' | 'confirmed'; className?: string }) {
-  const s = SURE[sure]
+export function Trust({ sure, why, read, mine, className }: { sure: Sure; why: string[]; read?: boolean; mine?: 'fixed' | 'confirmed'; className?: string }) {
+  const s = read ? READ : SURE[sure]
   if (mine)
     return (
       <span className={cn('inline-flex h-7 items-center gap-1.5 rounded-full bg-secondary px-2.5 text-xs font-medium', className)}>

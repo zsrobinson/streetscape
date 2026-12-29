@@ -80,7 +80,7 @@ export function Overview(p: Props) {
                 </button>
                 {existing && (
                   <div className="px-2 pb-2">
-                    <Trust sure={leg.sure} why={leg.why} mine={v.edited ? 'fixed' : design.today?.[leg.id]?.ok ? 'confirmed' : undefined} className="h-6" />
+                    <Trust sure={leg.sure} read={leg.read} why={leg.why} mine={v.edited ? 'fixed' : design.today?.[leg.id]?.ok ? 'confirmed' : undefined} className="h-6" />
                   </div>
                 )}
               </li>

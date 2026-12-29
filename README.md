@@ -49,15 +49,17 @@ is documented in `src/lib/types.ts`.
 
 ## How accurate is it?
 
-Measured on 217 streets at 60 intersections that were read by eye and kept out of all fitting:
+The automatic reading is scored against 217 streets at 60 intersections that were kept out of all
+fitting. A vision model read those one at a time from the enlarged photo. That is a careful second look at the same
+photo, not a survey on the ground, so its own mistakes count here too:
 
 | | Right | When the app says it is sure |
 | --- | --- | --- |
 | The whole lane layout: every lane, direction, parking lane and bike lane | 82% | 92% |
 | Whether there is a painted crosswalk | 90% | 98% |
 
-On streets that were easy to read by eye, 90% of layouts are right. The rest are mostly wide, unmarked
-blocks where even a person has to guess at the parking.
+On streets that were easy to make out up close, 90% of layouts are right. The rest are mostly wide, unmarked
+blocks where the parking has to be guessed from the photo.
 
 Lane lines land within half a foot of the paint in the typical case. Every street shows how sure its
 layout is, and fixing one takes a few taps.
@@ -68,7 +70,7 @@ the city for things that cannot be right, such as lanes against a one-way street
 Known limits:
 
 - The city's curb data dates from 2000 to 2008. Newer bump-outs, plazas and closed lanes are missing
-  unless they were added by hand in `tools/intersections.json`.
+  except at intersections that were read up close, or added in `tools/intersections.json`.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
 - An empty curb with no markings may or may not be a parking lane. Those are marked as less certain.
 

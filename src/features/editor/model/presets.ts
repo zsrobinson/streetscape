@@ -57,7 +57,8 @@ export const dietAllowed = (leg: Leg) => !leg.aadt || leg.aadt.n <= DIET_LIMIT
 export function presets(leg: Leg, today: Strip[], opts: { bikeSide?: Side } = {}): Preset[] {
   const width = legWidth(leg)
   const { core, parkL, parkR, bikeL, bikeR } = split(today)
-  if (!core.length) return []
+  // the ready-made layouts all assume the whole street can be shared out, which tracks do not allow
+  if (!core.length || today.some((s) => s.k === 'rail')) return []
   const flow = leg.flow
   const canL = leg.median !== 'left'
   const canR = leg.median !== 'right'

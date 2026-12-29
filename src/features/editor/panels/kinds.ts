@@ -12,6 +12,7 @@ export const FILL: Record<StripKind, string> = {
   buffer: hatch,
   median: C.planted,
   walk: '#cfd8cc',
+  rail: `repeating-linear-gradient(90deg, #6d655c 0 3px, #a49a8d 3px 5px)`,
 }
 export const dark = (k: StripKind) => k === 'median' || k === 'walk'
 

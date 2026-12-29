@@ -28,6 +28,7 @@ export function check(leg: Leg, strips: Strip[], today: Strip[], xw: Crosswalk =
       buffer: 'Under 2 ft there is no room for posts.',
       median: 'People need 6 ft to wait safely with a stroller or a bike.',
       walk: 'Too thin to build. Give it 2 ft or more.',
+      rail: 'One track needs 11 ft.',
     }[s.k]
     const hard = moving(s) || s.k === 'bike'
     out.push({ level: hard ? 'fix' : 'mind', text: `This ${name} is ${ft(s.w)} ft. ${why}`, at: i })

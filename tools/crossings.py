@@ -10,7 +10,7 @@ crossing direction (rows go up the street, columns run curb to curb). Two reader
          street whether a crosswalk is there. That layer was fitted by tools/train_crossings.py
          to about 3,300 crossings OpenStreetMap volunteers have tagged by type.
 
-A last small fit (crossing_weights.json), on streets read by eye, combines both with the records
+A last small fit (crossing_weights.json), on streets read one at a time by a vision model, combines both with the records
 into the chance of no crosswalk, a plain one or a ladder.
 """
 import functools, json, math, os, zlib

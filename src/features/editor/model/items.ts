@@ -71,7 +71,7 @@ export function bumpDepth(strips: Strip[], side: 'left' | 'right') {
   return Math.min(9, Math.floor(room * 2) / 2)
 }
 
-const LANE = { drive: 'travel lane', turn: 'turn lane', bus: 'bus lane', bike: 'bike lane', buffer: 'buffer', median: 'median', parking: 'parking', walk: 'sidewalk' } as const
+const LANE = { drive: 'travel lane', turn: 'turn lane', bus: 'bus lane', bike: 'bike lane', buffer: 'buffer', median: 'median', parking: 'parking', walk: 'sidewalk', rail: 'light rail tracks' } as const
 
 /** What a bump-out would get in the way of on one of its two streets. */
 export function bumpClash(strips: Strip[], side: 'left' | 'right', depth: number): { over: number; text: string } | null {

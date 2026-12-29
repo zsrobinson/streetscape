@@ -3,7 +3,7 @@
 Each lane heading for the intersection is straightened and turned so traffic drives up the picture.
 Texture features from the first layers of the aerial-photo network that tools/cars.py uses are pooled
 along the lane, and a small layer on top (turn_net.npz, fitted by tools/train_turns.py) gives the chance
-that the arrows there allow only a turn. A last small fit (turn_weights.json), on streets read by eye,
+that the arrows there allow only a turn. A last small fit (turn_weights.json), on streets read one at a time by a vision model,
 adds what the records say.
 """
 import functools, json, os

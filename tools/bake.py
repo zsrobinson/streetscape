@@ -16,7 +16,7 @@ from pyproj import Transformer
 from shapely import make_valid
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, substring, unary_union
-import junctions, lanes, paint
+import blocks, closeup, junctions, lanes, paint
 from city import City, ROOT, title, unit
 
 TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
@@ -274,6 +274,7 @@ def geometry(city, J):
             legs.append(dict(l, piece=side, lo=-half, hi=half, width=2 * half, dir=heading(side, s, 25), at=(p.x, p.y), exit=side.coords[0], run=side.length,
                              flow="out" if mid > 0 else "in", half=True))
             l["flow"] = "in" if mid > 0 else "out"; l["half"] = True
+    legs = closeup.real(J, legs)
     # two lines drawn over the same pavement are one street
     legs = one_each(legs)
     keep = []
@@ -284,6 +285,8 @@ def geometry(city, J):
     legs = sorted(keep, key=lambda l: math.atan2(l["at"][0] - cx, l["at"][1] - cy))      # clockwise, starting from the south
     if len(legs) < 3 or len({l["key"] for l in legs}) < 2:
         return None
+    names = place_names(legs)        # before any width is corrected, so links keep working
+    road = closeup.curbs(J, legs, road)
     for l in legs:
         l["median"] = None
         for m in legs:
@@ -292,7 +295,7 @@ def geometry(city, J):
             off = (m["at"][0] - l["at"][0]) * l["dir"][1] - (m["at"][1] - l["at"][1]) * l["dir"][0]
             if abs(off) > 12:
                 l["median"] = "right" if off > 0 else "left"
-    return dict(cx=cx, cy=cy, bb=bb, half=reach, near=near, road=road, legs=legs)
+    return dict(cx=cx, cy=cy, bb=bb, half=reach, near=near, road=road, legs=legs, names=names)
 
 
 def corners_of(road, legs):
@@ -400,6 +403,11 @@ def bake(city, J, slug, name, fix=None, photo=True):
     for i, l in enumerate(legs):
         l["geo_cross"] = crossing_line(road, legs, corners, i)
     lanes.read(ctx, snap_cross)
+    for l in legs:
+        band = None if l["open"] else lanes.track_band(l, city.rails.near(l["piece"], 60))
+        if band:
+            lanes.put_tracks(l, band)
+    built = closeup.apply(J, legs, corners, road, snap_cross, lanes.fit, lanes.clash)
 
     L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
     V = lambda v: [round(v[0], 4), round(-v[1], 4)]
@@ -432,14 +440,14 @@ def bake(city, J, slug, name, fix=None, photo=True):
     out = {
         "slug": slug, "name": name, "hood": hood, "note": (fix or {}).get("note"),
         "at": [round(lon, 6), round(lat, 6)], "merc": merc, "half": round(g["half"], 1),
-        "control": ctx.control, "stops": ctx.stops(L), "seed": seeds(fix, cx, cy),
+        "control": ctx.control, "stops": ctx.stops(L), "seed": seeds(fix, cx, cy) or [dict(b, pts=[L(p) for p in b["pts"]]) if "pts" in b else b for b in built],
         "road": rings(road), "buildings": buildings, "curbs": curbs, "extras": extras,
         "legs": [{
             "id": i, "name": l["name"], "speed": l["speed"] if (l["speed"] or 0) > 5 else None, "cls": (l["cls"] or "").strip() or None,
             "flow": l["flow"], "median": l["median"], "aadt": l["aadt"], "stop": l["stop"],
             "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1), "lo": round(l["lo"], 1), "hi": round(l["hi"], 1),
             "run": round(l["run"], 1), "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-            "strips": l["strips"], "sure": 1 if l["open"] else l["sure"],
+            "strips": l["strips"], **({"read": True} if l.get("read") else {}), "sure": 1 if l["open"] else l["sure"],
             "why": (["The city's curb data shows open pavement here, so this street's width is assumed."] if l["open"] else []) + l["why"],
             "xw": l["xw"], "xwSure": l["xw_sure"], "cross": [L(p) for p in l["cross"]], "paint": l["marks"],
         } for i, l in enumerate(legs)],
@@ -489,11 +497,9 @@ def name_all(Js):
     out = []
     taken = {}
     fixes = json.load(open(FIXES)) if os.path.exists(FIXES) else []
-    for J in Js:
-        J.names = place_names(J.geom["legs"])
     order = sorted(Js, key=lambda J: (round(J.geom["cx"]), round(J.geom["cy"])))
     for J in order:
-        names = J.names[:2]
+        names = J.geom["names"][:2]
         name = " & ".join(names)
         s = slugify([re.sub(r"^[NSEW] ", "", n) for n in names])
         taken[s] = taken.get(s, 0) + 1
@@ -540,6 +546,7 @@ def main():
                     print(len(rows), f"{time.time() - t0:.0f} s", flush=True)
     print(f"{len(rows)} baked, {bad} failed, {time.time() - t0:.0f} s", flush=True)
     if not want:
+        print("other end of the block: %d carried over, %d doubted" % blocks.settle(os.path.join(OUT, "s"), lambda *p: TO_LL.transform(*p, direction="INVERSE")), flush=True)
         rows.sort()
         hoods = sorted({r[2] for r in rows if r[2]})
         with open(os.path.join(OUT, "index.json"), "w") as f:

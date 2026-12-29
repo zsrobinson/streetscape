@@ -1,6 +1,6 @@
-"""Fit the layout weights to streets read by eye (the "tune" half of tools/truth.json only).
+"""Fit the layout weights to streets read one at a time by a vision model (the "tune" half of tools/truth.json only).
 
-For each street the chance given to the layouts that match the hand reading is pushed up, and
+For each street the chance given to the layouts that match the close reading is pushed up, and
 weights are held near their starting guesses so a few hundred streets are enough.
 
 usage: python3 tools/train.py [strength]

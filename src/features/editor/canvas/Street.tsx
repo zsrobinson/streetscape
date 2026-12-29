@@ -113,6 +113,7 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
         {look === 'full' && grad('a', C.asphalt)}
         {!light && grad('m', C.planted)}
         {!light && grad('c', C.concrete)}
+        {!light && grad('t', C.track)}
         {!light && grad('e', C.concreteEdge)}
         {light && grad('k', '#10241a', 0.3)}
       </defs>
@@ -204,6 +205,17 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
               <path d={band(a, b, from)} fill={paint('c')} />
               <path d={line(inner, from(inner))} stroke={paint('e')} strokeWidth={0.7} fill="none" />
               {trees.map((p, j) => <Tree key={j} at={p} r={Math.min(2.6, s.w * 0.36)} />)}
+            </g>
+          )
+        }
+        if (s.k === 'rail') {
+          if (light) return null
+          // 4 ft 8 1/2 in between the rails, one or two tracks
+          const mids = s.w >= 18 ? [lo + s.w / 4, hi - s.w / 4] : [mid]
+          return (
+            <g key={i} stroke={paint('t')} fill="none">
+              {mids.flatMap((m) => [-2.35, 2.35].map((g) => <path key={m + g} d={line(m + g)} strokeWidth={0.42} />))}
+              {mids.map((m) => <path key={m} d={line(m)} strokeWidth={8} opacity={0.18} />)}
             </g>
           )
         }

@@ -66,7 +66,7 @@ export function StreetPanel(p: StreetProps) {
         <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">Does this match the photo?</p>
-            <Trust sure={leg.sure} why={leg.why} mine={p.today.edited ? 'fixed' : p.confirmed ? 'confirmed' : undefined} className="bg-background" />
+            <Trust sure={leg.sure} read={leg.read} why={leg.why} mine={p.today.edited ? 'fixed' : p.confirmed ? 'confirmed' : undefined} className="bg-background" />
           </div>
           {!p.today.edited && !p.confirmed && (
             <Button variant="outline" size="sm" className="self-start pointer-coarse:h-10" onClick={() => onLeg({ ok: true })}>
@@ -90,7 +90,7 @@ export function StreetPanel(p: StreetProps) {
       ) : (
         <div className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>Today’s layout:</span>
-          <Trust sure={leg.sure} why={leg.why} mine={p.today.edited ? 'fixed' : p.confirmed ? 'confirmed' : undefined} className="h-6" />
+          <Trust sure={leg.sure} read={leg.read} why={leg.why} mine={p.today.edited ? 'fixed' : p.confirmed ? 'confirmed' : undefined} className="h-6" />
           <Button variant="link" size="xs" className="px-0.5 text-leaf pointer-coarse:h-10" onClick={() => p.onView('existing')}>
             Not right? Fix it
           </Button>

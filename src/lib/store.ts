@@ -12,7 +12,7 @@ export const isEmpty = (d: Design) => !d.items.length && !Object.keys(d.today ??
 
 // ---------- compact shape ----------
 
-const KIND: Record<StripKind, string> = { drive: 'd', turn: 't', parking: 'p', bike: 'b', bus: 'u', buffer: 'f', median: 'm', walk: 'w' }
+const KIND: Record<StripKind, string> = { drive: 'd', turn: 't', parking: 'p', bike: 'b', bus: 'u', buffer: 'f', median: 'm', walk: 'w', rail: 'r' }
 const DIR = { in: 'i', out: 'o', both: 'x' } as const
 const XW: Record<Crosswalk, string> = { none: 'n', lines: 'l', ladder: 'd' }
 const FINISH: Finish[] = ['paint', 'concrete', 'planted']

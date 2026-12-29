@@ -6,7 +6,7 @@ the boundaries that agree best with what was seen: painted lines, where vehicles
 widths. Records (OpenStreetMap, parking meters, one-way signs) shift the odds.
 
 The score is a weighted sum of simple measurements, so tools/train.py can fit the weights to
-streets read by eye, and the scores of all layouts together give the chance each one is right.
+streets read one at a time by a vision model, and the scores of all layouts together give the chance each one is right.
 The fitted weights are in tools/weights.json.
 """
 import json, os

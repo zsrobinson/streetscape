@@ -6,7 +6,7 @@ usage: python3 tools/train_turns.py [again]      again: gather the examples afre
 import json, math, multiprocessing as mp, os, pickle, random, sys
 import numpy as np
 from scipy.optimize import minimize
-import bake, evaluate, lanes, paint, turns
+import bake, closeup, evaluate, lanes, paint, turns
 from city import City, ROOT
 
 EXAMPLES = os.path.join(ROOT, "tools", ".cache", "turn_examples.pkl")
@@ -55,7 +55,7 @@ def _site_job(e):
         return []
     img = paint.Photo(g["bb"]); ctx = lanes.Context(_city, J, g["legs"], g["road"], img)
     for l in g["legs"]:
-        r = _truth.get(e["slug"], {"legs": {}})["legs"].get(evaluate.which(l, _truth.get(e["slug"], {"legs": {}})["legs"]))
+        r = _truth.get(e["slug"], {"legs": {}})["legs"].get(closeup.which(l, _truth.get(e["slug"], {"legs": {}})["legs"]))
         if not r or r.get("sure", 3) < 2 or not r.get("strips") or not img.ok:
             continue
         at = lanes_in(r["strips"]); tags = lanes._lane_list(l, "turn:lanes", "in")

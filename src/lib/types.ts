@@ -31,6 +31,8 @@ export interface Leg {
   line: Pt[]
   /** lanes from the left curb to the right curb, spanning lo..hi */
   strips: Strip[]
+/** read one street at a time from the enlarged photo, not by the automatic reader */
+  read?: boolean
   sure: Sure
   /** what the layout is based on, in plain words */
   why: string[]
@@ -43,7 +45,7 @@ export interface Leg {
 }
 
 /** 'walk' is only ever proposed: pavement given back to the sidewalk along the whole block */
-export type StripKind = 'drive' | 'turn' | 'parking' | 'bike' | 'bus' | 'buffer' | 'median' | 'walk'
+export type StripKind = 'drive' | 'turn' | 'parking' | 'bike' | 'bus' | 'buffer' | 'median' | 'walk' | 'rail'
 export type Crosswalk = 'none' | 'lines' | 'ladder'
 
 /** One lane-like band of a street. Listed left to right, looking away from the intersection. */
