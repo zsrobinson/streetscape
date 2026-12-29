@@ -50,8 +50,7 @@ def walks(J):
 def real(J, legs):
     """Leave out streets that turned out not to be there, such as a viaduct passing overhead."""
     R = readings(J)
-    keep = [l for l in legs if not (R and R.get(which(l, R), {}).get("gone"))]
-    return keep if len(keep) > 2 else legs
+    return [l for l in legs if not (R and R.get(which(l, R), {}).get("gone"))]
 
 
 def curbs(J, legs, road):
@@ -87,14 +86,14 @@ def layout(l, g, fit):
         return None
     if abs(sum(s["w"] for s in S) - l["width"]) > 3 or not any(s["k"] in MOVE[:3] for s in S):
         return None
-    flow = {"two": None}.get(g["flow"], g["flow"]); ways = {s.get("d") for s in S if s["k"] in MOVE[:3]}
+    flow = {"two": None}.get(g["flow"], g["flow"]); ways = {s.get("d") for s in S if s["k"] in MOVE[:3] and not (s["k"] == "turn" and s.get("d") == "both")}
     if flow and ways != {flow}:
         return None
     out = [{k: s[k] for k in ("k", "w", "d", "to", "also") if s.get(k) and (k != "d" or s["k"] in MOVE) and (k != "also" or s.get("d") == "in" and s["k"] in ("drive", "bus"))} for s in S]
     if any(s["k"] in MOVE and "d" not in s for s in out):
         return None
     out = fit(out, l["width"])
-    if min(s["w"] for s in out) < 1.4 or any(not 7.4 <= s["w"] <= 24 for s in out if s["k"] in MOVE[:3]):
+    if min(s["w"] for s in out) < 1 or any(not 7.4 <= s["w"] <= 24 for s in out if s["k"] in MOVE[:3]):
         return None                                  # stretching it to these curbs gave a lane nobody would paint
     return out, flow
 
