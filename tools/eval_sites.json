@@ -15782,5 +15782,117 @@
 "y": 586540.5,
 "split": "tune",
 "kind": null
+},
+{
+"slug": "linwood-ave-dillon-st",
+"name": null,
+"x": 1432500.1,
+"y": 588282.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lloyd-st-watson-st",
+"name": null,
+"x": 1425144.5,
+"y": 591567.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-virginia-ave",
+"name": null,
+"x": 1405554.5,
+"y": 611123.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-mondawmin-ave",
+"name": null,
+"x": 1404929.6,
+"y": 600584.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greene-st-pierce-st",
+"name": null,
+"x": 1418767.5,
+"y": 592974.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-elderon-ave",
+"name": null,
+"x": 1398315.7,
+"y": 610202.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-cedargarden-rd",
+"name": null,
+"x": 1398820.5,
+"y": 586885.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-hill-ave-druid-park-lake-dr",
+"name": null,
+"x": 1413334.3,
+"y": 600584.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-high-st",
+"name": null,
+"x": 1424229.3,
+"y": 591850.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-nasco-pl",
+"name": null,
+"x": 1429033.6,
+"y": 616758.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edison-hwy-lyndale-ave",
+"name": null,
+"x": 1433175.9,
+"y": 601145.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-swansea-rd",
+"name": null,
+"x": 1430417.7,
+"y": 615717.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "tudor-arms-ave-39th-st",
+"name": null,
+"x": 1418142.3,
+"y": 607959.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chandlery-st-portal-st",
+"name": null,
+"x": 1444834.9,
+"y": 584381.6,
+"split": "tune",
+"kind": null
 }
 ]
