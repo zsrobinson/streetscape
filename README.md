@@ -61,6 +61,19 @@ photo, not a survey on the ground, so its own mistakes count here too:
 On streets that were easy to make out up close, 90% of layouts are right. The rest are mostly wide, unmarked
 blocks where the parking has to be guessed from the photo.
 
+Signalized intersections are harder. A separate check of 48 of them, by a vision model comparing the finished
+drawing with the photo street by street, found:
+
+| Label in the app | Lanes right | Right or nearly | Crosswalk within 5 ft |
+| --- | --- | --- | --- |
+| Read up close (71 streets that could be judged) | 72% | 94% | 83% |
+| Matches the photo (63) | 81% | 86% | 69% |
+| Likely right (28) | 39% | 50% | 76% |
+| A guess (27) | 44% | 52% | 90% |
+
+At signals, the app now labels streets that were "Likely right" as "A guess". Crosswalks have since been turned to follow their paint, which fixed most of the misplaced ones looked at. That
+has not been scored again.
+
 Lane lines land within half a foot of the paint in the typical case. Every street shows how sure its
 layout is, and fixing one takes a few taps.
 

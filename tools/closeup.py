@@ -52,12 +52,12 @@ def curbs(J, legs, road):
     R = readings(J)
     for l in legs:
         g = R.get(which(l, R)) if R else None
-        if not g or l["open"] or l.get("half") or l.get("whole_road") or not g.get("strips") or not g.get("curb"):
+        if not g or not g.get("strips") or not g.get("curb") or l["open"] and g.get("sure", 3) < 2:
             continue
         # both offsets are from the street's centreline, which may have been drawn a little differently when it was read
         off = (g["at"][0] - l["at"][0]) * l["dir"][1] - (g["at"][1] - l["at"][1]) * l["dir"][0]
         lo, hi = (g["lo"] + off + c for c in g["curb"])
-        if abs(sum(s["w"] for s in g["strips"]) - (hi - lo)) > 2 or not 9 < hi - lo < 115 or max(abs(lo - l["lo"]), abs(hi - l["hi"])) < 2.5:
+        if abs(sum(s["w"] for s in g["strips"]) - (hi - lo)) > 2 or not 9 < hi - lo < 115 or max(abs(lo - l["lo"]), abs(hi - l["hi"])) < 2.5 and abs(hi - lo - l["width"]) < 2.5:
             continue
         for new, old, side in ((lo, l["lo"], -1), (hi, l["hi"], 1)):
             if 2.5 < (new - old) * side < 14:                      # further out than on file: there is pavement the file lacks
@@ -75,7 +75,7 @@ def curbs(J, legs, road):
 def layout(l, g, fit):
     """Lanes as read, stretched to the curbs on file. None when the reading was unsure or saw the curbs somewhere else."""
     S = g.get("strips")
-    if not S or l.get("half") or l.get("whole_road") or l.get("open"):
+    if not S:
         return None
     if abs(sum(s["w"] for s in S) - l["width"]) > 3 or not any(s["k"] in MOVE[:3] for s in S):
         return None
@@ -121,9 +121,23 @@ def slant(img, l, g):
         # the automatic reader looked at more than brightness: where its line fits about as well, it stays
         S, O = line(l["cross"])
         m0 = (S[1] - S[0]) / (O[1] - O[0]) if abs(O[1] - O[0]) > 5 else 9; at = S[0] + m0 * (mid - O[0]) - v
-        if abs(at) < 6 and abs(m0) < 1.2 and max(score(at + k, m0)[0] for k in (-1.5, -1, -0.5, 0, 0.5, 1, 1.5)) + 0.006 * abs(at) > 0.72 * top[0]:
+        stay = max(score(at + k, m0)[0] for k in (-1.5, -1, -0.5, 0, 0.5, 1, 1.5)) + 0.006 * abs(at) if abs(at) < 6 and abs(m0) < 1.2 else 0
+        # a small tilt at a square corner is more often a stop bar or a car than a crooked crosswalk
+        square = abs(m0) < 0.14 and abs(usual) < 0.14 and abs(top[2]) < 0.5
+        if stay > (0.35 if square else 0.72) * top[0]:
             return "keep"
     return top[1], top[2]
+
+
+_mid = lambda c: ((c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2)
+
+
+def _place(l, at, snap, road):
+    """A crossing from its distance up the street at the middle and its slope"""
+    s, m = at; mid = (l["lo"] + l["hi"]) / 2; C, N = paint.frame(l["piece"], [s + m * (o - mid) for o in (l["lo"], l["hi"])])
+    p, q = (tuple(c + k * o) for c, k, o in zip(C, N, (l["lo"], l["hi"])))
+    P, Q = snap(road, p, q); L = math.dist(p, q)
+    return [P, Q] if 0.75 * L < math.dist(P, Q) < 1.4 * L else [p, q]
 
 
 def crossing(l, g, base, snap, road, img=None):
@@ -138,17 +152,14 @@ def crossing(l, g, base, snap, road, img=None):
     if fit == "keep":
         return g["xw"], None, False
     if fit:
-        s, m = fit; mid = (l["lo"] + l["hi"]) / 2; C, N = paint.frame(l["piece"], [s + m * (o - mid) for o in (l["lo"], l["hi"])])
-        p, q = (tuple(c + k * o) for c, k, o in zip(C, N, (l["lo"], l["hi"])))
-        P, Q = snap(road, p, q); L = math.dist(p, q)
-        return g["xw"], [P, Q] if 0.75 * L < math.dist(P, Q) < 1.4 * L else [p, q], True
+        return g["xw"], _place(l, fit, snap, road), True
     p, q = snap(road, (a[0] + n[0] * v, a[1] + n[1] * v), (b[0] + n[0] * v, b[1] + n[1] * v)); L = math.dist(a, b)
     return g["xw"], [p, q] if 0.7 * L < math.dist(p, q) < 1.45 * L else [(a[0] + n[0] * v, a[1] + n[1] * v), (b[0] + n[0] * v, b[1] + n[1] * v)], False
 
 
 def apply(J, legs, corners, road, snap, fit, clash, img=None):
     """Put the readings of this intersection in place -> bump-outs to draw as already built"""
-    R = readings(J); got = {}
+    R = readings(J); got = {}; moves = []
     for i, l in enumerate(legs):
         g = R.get(which(l, R)) if R else None
         if not g:
@@ -158,14 +169,26 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         if lay and g.get("sure", 3) == 1:
             l["strips"], l["flow"] = lay; l["why"] = ["This street was measured on the 2025 photo, but shade or a bridge hides much of it."]
         elif lay:
-            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
+            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
         x = crossing(l, g, l["geo_cross"], snap, road, img)
         if x:
-            mid = lambda c: ((c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2)
-            near = math.dist((sum(p[0] for p in x[1]) / 2, sum(p[1] for p in x[1]) / 2), mid(l["geo_cross"])) < 140 if x[1] else False
-            if near and (x[2] or l["xw"] == "none" or math.dist(mid(l["cross"]), mid(x[1])) > 6) and not any(clash(x[1], m["cross"]) for m in legs if m is not l):
-                l["cross"] = x[1]
+            if x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 140 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
+                moves.append((l, x[1]))
             l["xw"] = x[0]; l["xw_sure"] = 3 if easy else 2
+    # crosswalks the automatic reader found: same place, but turned to follow the paint
+    for i, l in enumerate(legs):
+        if l["xw"] != "none" and (i not in got or got[i].get("sure", 3) < 2):
+            at = [((p[0] - l["exit"][0]) * l["dir"][0] + (p[1] - l["exit"][1]) * l["dir"][1]) for p in l["cross"]]
+            turned = slant(img, l, {"xw": l["xw"], "xw_at": [sum(at) / 2 - 5, sum(at) / 2 + 5]})
+            if turned and turned != "keep":
+                c = _place(l, turned, snap, road)
+                if math.dist(*c) > 0.85 * math.dist(*l["cross"]):
+                    moves.append((l, c))
+    # a neighbour may have to move out of the way first; one with no paint does not hold up one that has it
+    for last in (False, True):
+        for l, c in moves[:]:
+            if not any(clash(c, m["cross"]) for m in legs if m is not l and (m["xw"] != "none" or not last)):
+                l["cross"] = c; moves.remove((l, c))
     return bumps(legs, corners, got)
 
 

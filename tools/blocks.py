@@ -42,6 +42,15 @@ def mirror(strips):
     return out
 
 
+def busy(s):
+    """At traffic signals the "likely right" layouts turned out right only half the time, so call them guesses"""
+    n = 0
+    for l in s["legs"] if s["control"] == "signal" else []:
+        if l["sure"] == 2 and not l.get("read") and not l["why"][0].startswith("Taken from"):
+            l["sure"] = 1; l["why"].append("Busy intersections like this one are easy to misread."); n += 1
+    return n
+
+
 def settle(folder, where):
     """Go through the baked files. where: turns a file's `at` into feet"""
     files = {}; legs = []
@@ -66,6 +75,9 @@ def settle(folder, where):
         if l["sure"] > 1:
             l["sure"] -= 1; l["why"].append("The other end of this block looks different.")
             doubted += 1; dirty.add(a["slug"])
+    for f, s in files.items():
+        if busy(s):
+            dirty.add(f)
     for f in dirty:
         with open(os.path.join(folder, f), "w") as fh:
             json.dump(files[f], fh, separators=(",", ":"), ensure_ascii=False)
