@@ -15894,5 +15894,7925 @@
 "y": 584381.6,
 "split": "tune",
 "kind": null
+},
+{
+"slug": "russell-st-martin-luther-king-jr-blvd",
+"name": null,
+"x": 1418994.5,
+"y": 588170.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-perring-pkwy-2",
+"name": null,
+"x": 1429941.1,
+"y": 613010.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "orleans-st-colvin-st",
+"name": null,
+"x": 1424003.1,
+"y": 593175.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-umbra-st",
+"name": null,
+"x": 1439595.5,
+"y": 590535.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-ramp-to-i-83",
+"name": null,
+"x": 1412070.4,
+"y": 611508.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edison-hwy-cliftmont-ave",
+"name": null,
+"x": 1433321.4,
+"y": 601909.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-29th-st",
+"name": null,
+"x": 1427323.9,
+"y": 604073.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-arabia-ave",
+"name": null,
+"x": 1434662.1,
+"y": 609981.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-campbells-ln",
+"name": null,
+"x": 1422628.1,
+"y": 617041.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-bonsal-st",
+"name": null,
+"x": 1441227.4,
+"y": 587115.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleet-st-bond-st",
+"name": null,
+"x": 1426890.6,
+"y": 589451.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-woodhaven-ave",
+"name": null,
+"x": 1402865.8,
+"y": 603121.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "25th-st-walpert-ave",
+"name": null,
+"x": 1423889.4,
+"y": 601739.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-willard-st",
+"name": null,
+"x": 1410126.1,
+"y": 589288.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aisquith-st-lanvale-st",
+"name": null,
+"x": 1424818.0,
+"y": 598482.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pimlico-rd-taney-rd",
+"name": null,
+"x": 1403668.5,
+"y": 620026.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mannasota-ave-brehms-ln",
+"name": null,
+"x": 1433943.3,
+"y": 602628.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleetwood-ave-ashley-ave",
+"name": null,
+"x": 1444860.6,
+"y": 615565.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-westport-st",
+"name": null,
+"x": 1415005.3,
+"y": 580707.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-chinquapin-pkwy",
+"name": null,
+"x": 1425786.0,
+"y": 619399.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-morris-st",
+"name": null,
+"x": 1418254.5,
+"y": 596060.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "union-ave-clipper-mill-rd",
+"name": null,
+"x": 1413659.2,
+"y": 606683.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankfurst-ave-childs-st",
+"name": null,
+"x": 1429845.5,
+"y": 573427.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-ridgeview-ave",
+"name": null,
+"x": 1442802.4,
+"y": 614534.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "preston-st-linwood-ave",
+"name": null,
+"x": 1432009.5,
+"y": 597324.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fremont-ave-winchester-st",
+"name": null,
+"x": 1415236.7,
+"y": 595985.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "patapsco-ave-coal-pier-rd",
+"name": null,
+"x": 1430428.9,
+"y": 570409.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sipple-ave-furley-ave",
+"name": null,
+"x": 1439153.2,
+"y": 605509.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-woodcrest-ave",
+"name": null,
+"x": 1401374.7,
+"y": 618840.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harvest-rd-sunny-ln",
+"name": null,
+"x": 1413445.5,
+"y": 614461.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "linkwood-rd-tuscany-rd",
+"name": null,
+"x": 1418277.7,
+"y": 609910.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "todd-ave-knell-ave",
+"name": null,
+"x": 1442645.5,
+"y": 608234.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "horners-ln-quantril-way",
+"name": null,
+"x": 1438980.1,
+"y": 598000.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "seton-dr-metro-dr",
+"name": null,
+"x": 1395267.1,
+"y": 611044.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-perring-pkwy",
+"name": null,
+"x": 1429570.9,
+"y": 612510.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-tolna-st",
+"name": null,
+"x": 1439339.7,
+"y": 590525.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-ohio-ave",
+"name": null,
+"x": 1412411.1,
+"y": 587718.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-daytona-ave",
+"name": null,
+"x": 1405367.1,
+"y": 608749.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-woodlawn-rd",
+"name": null,
+"x": 1415920.5,
+"y": 611202.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "poncabird-pass-holabird-ave",
+"name": null,
+"x": 1439087.9,
+"y": 584905.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "loch-raven-blvd-delverne-rd",
+"name": null,
+"x": 1426118.5,
+"y": 606888.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mulberry-st-mount-st",
+"name": null,
+"x": 1413074.9,
+"y": 592507.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-montebello-ter",
+"name": null,
+"x": 1431945.3,
+"y": 611662.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wabash-ave-lewin-ave",
+"name": null,
+"x": 1403353.8,
+"y": 609460.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-windsor-ave",
+"name": null,
+"x": 1404179.6,
+"y": 599382.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "church-st-virginia-ave",
+"name": null,
+"x": 1426644.6,
+"y": 566651.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "25th-st-gutman-ave",
+"name": null,
+"x": 1423162.5,
+"y": 601702.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-tyrone-st",
+"name": null,
+"x": 1408954.7,
+"y": 588336.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aisquith-st-lafayette-ave",
+"name": null,
+"x": 1424803.0,
+"y": 598865.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "calvert-st-water-st",
+"name": null,
+"x": 1422102.5,
+"y": 590812.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pimlico-rd-steele-rd",
+"name": null,
+"x": 1403948.2,
+"y": 619683.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesterfield-ave-mannasota-ave",
+"name": null,
+"x": 1434921.5,
+"y": 603357.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "federal-st-madeira-st",
+"name": null,
+"x": 1429330.2,
+"y": 598340.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-norfolk-st",
+"name": null,
+"x": 1414018.7,
+"y": 580888.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-charlestowne-dr",
+"name": null,
+"x": 1418572.0,
+"y": 620187.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "union-ave-ash-st",
+"name": null,
+"x": 1413945.3,
+"y": 606729.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankfurst-ave-2nd-st",
+"name": null,
+"x": 1423751.2,
+"y": 574011.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-moyer-ave",
+"name": null,
+"x": 1440757.9,
+"y": 614691.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sisson-st-27th-st",
+"name": null,
+"x": 1418560.6,
+"y": 601845.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fremont-ave-smithson-st",
+"name": null,
+"x": 1415530.3,
+"y": 595306.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-upton-st",
+"name": null,
+"x": 1415891.3,
+"y": 594847.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "powhatan-ave-longwood-st",
+"name": null,
+"x": 1405881.5,
+"y": 601808.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-winner-ave",
+"name": null,
+"x": 1399775.1,
+"y": 617943.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-st-patapsco-st",
+"name": null,
+"x": 1421664.0,
+"y": 586665.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "linkwood-rd-ridgemede-rd",
+"name": null,
+"x": 1418268.7,
+"y": 609489.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dudley-ave-shannon-dr",
+"name": null,
+"x": 1434792.6,
+"y": 604177.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gardenville-ave-evanshire-ave",
+"name": null,
+"x": 1442078.2,
+"y": 608496.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "horners-ln-frailey-way",
+"name": null,
+"x": 1438906.5,
+"y": 598191.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rutland-ave-chase-st",
+"name": null,
+"x": 1427645.4,
+"y": 596316.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-rogers-ave-4",
+"name": null,
+"x": 1410973.4,
+"y": 617029.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-arlington-ave",
+"name": null,
+"x": 1429412.2,
+"y": 612017.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "orleans-st-bond-st",
+"name": null,
+"x": 1426671.6,
+"y": 593333.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-rappolla-st",
+"name": null,
+"x": 1438861.6,
+"y": 590481.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "loch-raven-rd-homestead-st",
+"name": null,
+"x": 1425230.0,
+"y": 603931.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-brand-ave",
+"name": null,
+"x": 1411258.2,
+"y": 611401.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-wilmslow-rd",
+"name": null,
+"x": 1417417.5,
+"y": 611406.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "holabird-ave-pumphrey-st",
+"name": null,
+"x": 1443050.3,
+"y": 585087.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mulberry-st-cherry-blossom-way",
+"name": null,
+"x": 1416957.6,
+"y": 592696.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-mainfield-ave",
+"name": null,
+"x": 1433292.6,
+"y": 611501.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-sipple-ave",
+"name": null,
+"x": 1441446.4,
+"y": 606510.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-sequoia-ave",
+"name": null,
+"x": 1402093.3,
+"y": 606737.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "church-st-rosabel-ave",
+"name": null,
+"x": 1427260.7,
+"y": 566933.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "25th-st-brentwood-ave",
+"name": null,
+"x": 1422560.2,
+"y": 601670.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-lynne-ave",
+"name": null,
+"x": 1408779.0,
+"y": 588165.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aisquith-st-hoffman-st",
+"name": null,
+"x": 1424873.7,
+"y": 597327.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "south-st-water-st",
+"name": null,
+"x": 1422475.6,
+"y": 590872.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "brehms-ln-mannasota-ave",
+"name": null,
+"x": 1433736.1,
+"y": 602576.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "federal-st-duncanwood-ln-2",
+"name": null,
+"x": 1434992.3,
+"y": 598399.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-nevada-st",
+"name": null,
+"x": 1414531.0,
+"y": 580796.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-blackburn-ln",
+"name": null,
+"x": 1421293.1,
+"y": 619820.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-jordan-st",
+"name": null,
+"x": 1418565.3,
+"y": 596371.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-sayer-ave",
+"name": null,
+"x": 1399060.8,
+"y": 589266.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-glenoak-ave",
+"name": null,
+"x": 1439324.3,
+"y": 615116.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sisson-st-26th-st",
+"name": null,
+"x": 1418784.0,
+"y": 601473.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-park-ave",
+"name": null,
+"x": 1418718.8,
+"y": 597574.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "longwood-st-windsor-ave",
+"name": null,
+"x": 1406345.2,
+"y": 599499.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-western-run-dr",
+"name": null,
+"x": 1400105.0,
+"y": 618393.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winston-ave-saint-georges-ave",
+"name": null,
+"x": 1424901.0,
+"y": 613057.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glen-ave-merville-ave",
+"name": null,
+"x": 1403384.2,
+"y": 617279.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "brehms-ln-shannon-dr",
+"name": null,
+"x": 1436231.0,
+"y": 603509.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gelston-dr-linnard-st",
+"name": null,
+"x": 1404544.9,
+"y": 594060.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "roslyn-ave-windsor-mill-rd",
+"name": null,
+"x": 1403824.0,
+"y": 599284.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-greenspring-ave-2",
+"name": null,
+"x": 1407408.5,
+"y": 615234.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-tivoly-ave",
+"name": null,
+"x": 1428337.5,
+"y": 603077.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-imla-st",
+"name": null,
+"x": 1442807.9,
+"y": 590709.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-24th-st-2",
+"name": null,
+"x": 1422831.8,
+"y": 601149.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gwynns-falls-pkwy-windsor-mill-rd",
+"name": null,
+"x": 1402101.7,
+"y": 599840.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-underwood-rd",
+"name": null,
+"x": 1421482.7,
+"y": 611819.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "holabird-ave-poncabird-pass",
+"name": null,
+"x": 1439383.3,
+"y": 584891.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-beechwood-dr-2",
+"name": null,
+"x": 1410345.0,
+"y": 603649.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mulberry-st-calhoun-st",
+"name": null,
+"x": 1414275.6,
+"y": 592561.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-hampnett-ave",
+"name": null,
+"x": 1433766.9,
+"y": 611141.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wabash-ave-dorithan-rd",
+"name": null,
+"x": 1405188.7,
+"y": 607631.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-pembroke-ave",
+"name": null,
+"x": 1438368.0,
+"y": 611107.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-piedmont-ave",
+"name": null,
+"x": 1403734.2,
+"y": 600910.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "warwick-ave-lexington-st",
+"name": null,
+"x": 1409773.9,
+"y": 591489.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "25th-st-aiken-st",
+"name": null,
+"x": 1426253.1,
+"y": 601327.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-landwehr-ln",
+"name": null,
+"x": 1410509.0,
+"y": 589457.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aisquith-st-federal-st",
+"name": null,
+"x": 1424837.8,
+"y": 598093.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "calvert-st-mercer-st",
+"name": null,
+"x": 1422088.4,
+"y": 590925.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wolfe-st-20th-st",
+"name": null,
+"x": 1427830.6,
+"y": 599898.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "federal-st-duncanwood-ln",
+"name": null,
+"x": 1434747.4,
+"y": 598428.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-hollins-ferry-rd",
+"name": null,
+"x": 1413766.7,
+"y": 580949.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-locust-st",
+"name": null,
+"x": 1429331.4,
+"y": 568494.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-bolton-st-2",
+"name": null,
+"x": 1419066.9,
+"y": 596542.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-dunkirk-ave",
+"name": null,
+"x": 1399153.3,
+"y": 589017.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ellerslie-ave-mckewin-ave",
+"name": null,
+"x": 1424387.5,
+"y": 606990.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-fairdel-ave",
+"name": null,
+"x": 1442330.7,
+"y": 614700.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "white-ave-sefton-ave",
+"name": null,
+"x": 1438438.0,
+"y": 614101.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fremont-ave-riggs-ave",
+"name": null,
+"x": 1415382.1,
+"y": 595570.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-myrtle-ave",
+"name": null,
+"x": 1416029.1,
+"y": 594984.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "longwood-st-poplar-ter",
+"name": null,
+"x": 1406335.4,
+"y": 599700.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-pearce-ave",
+"name": null,
+"x": 1399523.3,
+"y": 617573.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winston-ave-ready-ave",
+"name": null,
+"x": 1422957.5,
+"y": 613344.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glen-ave-key-ave",
+"name": null,
+"x": 1402696.2,
+"y": 616809.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-vera-st",
+"name": null,
+"x": 1432630.1,
+"y": 572496.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gelston-dr-grantley-st",
+"name": null,
+"x": 1404305.8,
+"y": 594150.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northway-wendover-rd",
+"name": null,
+"x": 1422459.0,
+"y": 610752.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-clover-rd",
+"name": null,
+"x": 1402002.3,
+"y": 614381.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-normal-ave",
+"name": null,
+"x": 1426670.7,
+"y": 601011.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-folcroft-st",
+"name": null,
+"x": 1442016.7,
+"y": 590663.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-lovegrove-st",
+"name": null,
+"x": 1421305.4,
+"y": 593303.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gwynns-falls-pkwy-chelsea-ter",
+"name": null,
+"x": 1402549.0,
+"y": 600106.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-sedgwick-rd",
+"name": null,
+"x": 1417541.3,
+"y": 611414.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "holabird-ave-ponca-st",
+"name": null,
+"x": 1438606.9,
+"y": 584856.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-beechwood-dr",
+"name": null,
+"x": 1410293.5,
+"y": 603448.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-milton-ln",
+"name": null,
+"x": 1439204.4,
+"y": 618122.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-grindon-ave",
+"name": null,
+"x": 1432833.9,
+"y": 611730.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "33rd-st-hargrove-aly",
+"name": null,
+"x": 1421118.4,
+"y": 605367.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-nuth-ave",
+"name": null,
+"x": 1439408.1,
+"y": 608663.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-mondawmin-ave",
+"name": null,
+"x": 1403743.2,
+"y": 600525.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "north-ave-forest-park-ave",
+"name": null,
+"x": 1394672.1,
+"y": 597828.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-bentalou-st",
+"name": null,
+"x": 1410632.8,
+"y": 589503.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "calvert-st-franklin-st",
+"name": null,
+"x": 1421933.5,
+"y": 593340.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-willowmere-way",
+"name": null,
+"x": 1422360.5,
+"y": 615265.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-hazel-st",
+"name": null,
+"x": 1429352.8,
+"y": 568213.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-dartford-ave",
+"name": null,
+"x": 1399202.0,
+"y": 588766.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ellerslie-ave-35th-st",
+"name": null,
+"x": 1424456.4,
+"y": 606229.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-everall-ave",
+"name": null,
+"x": 1443226.7,
+"y": 614384.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "white-ave-hilltop-ave",
+"name": null,
+"x": 1440777.3,
+"y": 611916.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fremont-ave-mosher-st",
+"name": null,
+"x": 1415598.6,
+"y": 595146.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "longwood-st-piedmont-ave",
+"name": null,
+"x": 1406121.2,
+"y": 601245.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-berkeley-ave",
+"name": null,
+"x": 1401913.9,
+"y": 618901.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winston-ave-midwood-ave",
+"name": null,
+"x": 1424439.0,
+"y": 613175.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "brehms-ln-kenyon-ave",
+"name": null,
+"x": 1435721.4,
+"y": 602930.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gelston-dr-edgewood-st",
+"name": null,
+"x": 1404730.8,
+"y": 593910.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northway-stratford-rd",
+"name": null,
+"x": 1421786.6,
+"y": 610717.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-linnard-st",
+"name": null,
+"x": 1403912.5,
+"y": 592828.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-fenwick-ave",
+"name": null,
+"x": 1428525.2,
+"y": 603249.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-mortimer-ave",
+"name": null,
+"x": 1399276.8,
+"y": 612950.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-ave-lehigh-st",
+"name": null,
+"x": 1437432.7,
+"y": 590421.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-rossiter-ave",
+"name": null,
+"x": 1422716.9,
+"y": 612942.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-kerneway",
+"name": null,
+"x": 1421272.2,
+"y": 611763.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "holabird-ave-elrino-st",
+"name": null,
+"x": 1442161.5,
+"y": 585040.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-willow-ave",
+"name": null,
+"x": 1422754.1,
+"y": 611642.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-hilltop-ave",
+"name": null,
+"x": 1441987.0,
+"y": 616867.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-elsrode-ave",
+"name": null,
+"x": 1433568.3,
+"y": 611336.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "33rd-st-abell-ave",
+"name": null,
+"x": 1422040.0,
+"y": 605389.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-knell-ave",
+"name": null,
+"x": 1440452.2,
+"y": 607282.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-fairview-ave-2",
+"name": null,
+"x": 1402475.7,
+"y": 603681.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-oakfield-ave",
+"name": null,
+"x": 1400910.3,
+"y": 603962.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennsylvania-ave-orchard-st",
+"name": null,
+"x": 1418322.4,
+"y": 593647.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keith-ave-leland-ave",
+"name": null,
+"x": 1435569.6,
+"y": 581841.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-schroeder-st",
+"name": null,
+"x": 1415863.5,
+"y": 593454.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "calvert-st-dark-ln",
+"name": null,
+"x": 1422010.5,
+"y": 592013.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-northwood-dr",
+"name": null,
+"x": 1426647.4,
+"y": 614778.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "poplar-grove-st-bloomingdale-rd",
+"name": null,
+"x": 1406995.0,
+"y": 595733.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fremont-ave-franklin-st",
+"name": null,
+"x": 1416489.9,
+"y": 593081.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saratoga-st-pine-st",
+"name": null,
+"x": 1417879.1,
+"y": 592417.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-cherry-st",
+"name": null,
+"x": 1429458.3,
+"y": 566817.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-argyle-ave",
+"name": null,
+"x": 1416875.9,
+"y": 594628.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ellerslie-ave-34th-st",
+"name": null,
+"x": 1424456.1,
+"y": 605972.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-edna-ave",
+"name": null,
+"x": 1438247.4,
+"y": 615486.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "white-ave-belle-vista-ave",
+"name": null,
+"x": 1440532.6,
+"y": 612226.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "culver-st-old-frederick-rd",
+"name": null,
+"x": 1403033.3,
+"y": 589172.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "longwood-st-hanlon-ave",
+"name": null,
+"x": 1406264.0,
+"y": 600887.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-benhurst-rd",
+"name": null,
+"x": 1400386.7,
+"y": 618628.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winston-ave-kenilworth-ave",
+"name": null,
+"x": 1425359.5,
+"y": 612989.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "33rd-st-falls-cliff-rd",
+"name": null,
+"x": 1416406.1,
+"y": 604869.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "brehms-ln-dudley-ave",
+"name": null,
+"x": 1435908.8,
+"y": 603144.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-pkwy-winthrope-ave",
+"name": null,
+"x": 1440472.1,
+"y": 613982.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northway-norwood-rd",
+"name": null,
+"x": 1421944.6,
+"y": 610740.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "quail-st-fait-ave",
+"name": null,
+"x": 1438626.7,
+"y": 589362.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-grantley-st",
+"name": null,
+"x": 1403685.0,
+"y": 592817.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-cliftview-ave",
+"name": null,
+"x": 1426529.1,
+"y": 600838.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-pioneer-dr",
+"name": null,
+"x": 1433130.0,
+"y": 620070.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-truesdale-ave",
+"name": null,
+"x": 1440671.4,
+"y": 601866.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-radnor-rd",
+"name": null,
+"x": 1422723.8,
+"y": 612583.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-hawthorn-rd",
+"name": null,
+"x": 1416322.1,
+"y": 611257.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "holabird-ave-charlotte-ave",
+"name": null,
+"x": 1442473.5,
+"y": 585057.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-ready-ln",
+"name": null,
+"x": 1422753.5,
+"y": 611128.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-fleetwood-ave",
+"name": null,
+"x": 1442932.5,
+"y": 616429.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "roland-ave-falls-cliff-rd",
+"name": null,
+"x": 1416411.9,
+"y": 605127.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-hillburn-ave",
+"name": null,
+"x": 1438243.4,
+"y": 611369.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-fairview-ave",
+"name": null,
+"x": 1402380.3,
+"y": 603844.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-mohawk-ave",
+"name": null,
+"x": 1397741.7,
+"y": 602623.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennsylvania-ave-bloom-st",
+"name": null,
+"x": 1414623.8,
+"y": 597473.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keith-ave-clinton-st-2",
+"name": null,
+"x": 1434629.3,
+"y": 581599.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-gilbert-st",
+"name": null,
+"x": 1416016.3,
+"y": 593461.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "taylor-ave-clarkworth-pl",
+"name": null,
+"x": 1442317.0,
+"y": 621353.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-lothian-rd",
+"name": null,
+"x": 1424523.9,
+"y": 615055.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-ave-bloomingdale-rd",
+"name": null,
+"x": 1404507.4,
+"y": 599014.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-mount-st",
+"name": null,
+"x": 1413060.3,
+"y": 592844.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-cereal-st",
+"name": null,
+"x": 1429474.1,
+"y": 566632.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-kloman-st",
+"name": null,
+"x": 1416022.5,
+"y": 580045.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklintown-rd-gwynns-falls-pkwy",
+"name": null,
+"x": 1403172.7,
+"y": 597016.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "36th-st-ellerslie-ave",
+"name": null,
+"x": 1424465.7,
+"y": 606697.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-burgess-ave",
+"name": null,
+"x": 1438758.6,
+"y": 615312.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "yale-ave-potter-st",
+"name": null,
+"x": 1401361.1,
+"y": 587241.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gunther-ave-pleasant-view-ave",
+"name": null,
+"x": 1440227.3,
+"y": 605398.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-warrenton-rd",
+"name": null,
+"x": 1419411.1,
+"y": 610045.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "strathmore-ave-baywood-ave",
+"name": null,
+"x": 1401139.5,
+"y": 618735.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winston-ave-ivanhoe-ave-2",
+"name": null,
+"x": 1424163.1,
+"y": 613211.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "schroeder-st-boyd-st",
+"name": null,
+"x": 1416012.1,
+"y": 590422.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "maude-ave-3rd-st",
+"name": null,
+"x": 1423939.9,
+"y": 573190.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "morley-st-old-frederick-rd",
+"name": null,
+"x": 1403648.2,
+"y": 588982.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northway-eastway",
+"name": null,
+"x": 1422174.1,
+"y": 610758.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-augusta-ave",
+"name": null,
+"x": 1401497.1,
+"y": 592709.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-30th-st",
+"name": null,
+"x": 1429431.3,
+"y": 604260.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-wright-ave",
+"name": null,
+"x": 1436886.4,
+"y": 597836.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-sipple-ave",
+"name": null,
+"x": 1438771.2,
+"y": 604884.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-church-ln",
+"name": null,
+"x": 1415722.3,
+"y": 611169.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-winston-ave",
+"name": null,
+"x": 1425703.6,
+"y": 612936.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-oakland-ave",
+"name": null,
+"x": 1422752.1,
+"y": 610916.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-fairdel-ave",
+"name": null,
+"x": 1442614.2,
+"y": 616579.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-violet-ave",
+"name": null,
+"x": 1408180.9,
+"y": 605987.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-greenhill-ave",
+"name": null,
+"x": 1439694.2,
+"y": 608357.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-elgin-ave",
+"name": null,
+"x": 1404026.3,
+"y": 599757.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-lyndhurst-ave",
+"name": null,
+"x": 1400426.4,
+"y": 603745.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "walther-ave-mayberry-ave",
+"name": null,
+"x": 1441844.5,
+"y": 615398.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keith-ave-clinton-st",
+"name": null,
+"x": 1434509.4,
+"y": 581793.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edmondson-ave-carlton-st",
+"name": null,
+"x": 1415243.5,
+"y": 593419.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-windsor-ave",
+"name": null,
+"x": 1411828.0,
+"y": 599773.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pleasant-st-davis-st",
+"name": null,
+"x": 1422123.6,
+"y": 592771.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bloomingdale-rd-brighton-st",
+"name": null,
+"x": 1406525.2,
+"y": 596926.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-kirby-ln",
+"name": null,
+"x": 1412455.1,
+"y": 592812.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saratoga-st-bruce-st",
+"name": null,
+"x": 1412898.5,
+"y": 592164.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-ceddox-st",
+"name": null,
+"x": 1429488.6,
+"y": 566439.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-erick-st",
+"name": null,
+"x": 1417038.6,
+"y": 579479.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bellona-ave-taplow-rd",
+"name": null,
+"x": 1421943.9,
+"y": 617490.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fallstaff-rd-labyrinth-rd",
+"name": null,
+"x": 1397328.8,
+"y": 620350.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-brook-ave",
+"name": null,
+"x": 1443636.5,
+"y": 614057.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "yale-ave-parkton-st",
+"name": null,
+"x": 1401151.3,
+"y": 586835.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gunther-ave-crenshaw-ave",
+"name": null,
+"x": 1440535.8,
+"y": 605546.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-oak-pl",
+"name": null,
+"x": 1419679.8,
+"y": 609821.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rock-glen-rd-rock-glen-nursing-rehab-center",
+"name": null,
+"x": 1396753.7,
+"y": 589397.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilmarco-ave-bernard-dr",
+"name": null,
+"x": 1408849.2,
+"y": 585283.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glendale-ave-glenoak-ave",
+"name": null,
+"x": 1441805.1,
+"y": 620313.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hemlock-ave-tramore-rd",
+"name": null,
+"x": 1434786.3,
+"y": 617142.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-reverdy-rd",
+"name": null,
+"x": 1424252.0,
+"y": 618609.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-20th-st",
+"name": null,
+"x": 1425741.1,
+"y": 599830.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-mahoney-ave",
+"name": null,
+"x": 1435029.5,
+"y": 599514.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-saint-thomas-ave",
+"name": null,
+"x": 1437999.8,
+"y": 605405.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-atwick-rd",
+"name": null,
+"x": 1417273.9,
+"y": 611377.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-springfield-ave",
+"name": null,
+"x": 1425458.8,
+"y": 610655.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-wyanoke-ave",
+"name": null,
+"x": 1422782.7,
+"y": 608671.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-umatilla-ave",
+"name": null,
+"x": 1405271.8,
+"y": 609685.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-palmer-ave",
+"name": null,
+"x": 1404490.2,
+"y": 613204.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-creston-ave",
+"name": null,
+"x": 1438085.0,
+"y": 611614.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-loudon-ave",
+"name": null,
+"x": 1399599.7,
+"y": 603417.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "walther-ave-ina-ave",
+"name": null,
+"x": 1441576.9,
+"y": 613934.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clinton-st-holabird-ave",
+"name": null,
+"x": 1434361.0,
+"y": 584630.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-perlman-pl",
+"name": null,
+"x": 1429218.3,
+"y": 600319.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-clifton-ave",
+"name": null,
+"x": 1411848.1,
+"y": 599390.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "carey-st-ramsay-st",
+"name": null,
+"x": 1414841.8,
+"y": 589025.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-brice-st",
+"name": null,
+"x": 1411474.8,
+"y": 592771.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mccomas-st-cromwell-st",
+"name": null,
+"x": 1423905.2,
+"y": 583013.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "tioga-pkwy-mondawmin-mall",
+"name": null,
+"x": 1409239.1,
+"y": 601784.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bellona-ave-springlake-way",
+"name": null,
+"x": 1420679.3,
+"y": 619013.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-bertram-ave",
+"name": null,
+"x": 1439603.1,
+"y": 615019.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "yale-ave-lucia-ave",
+"name": null,
+"x": 1399540.3,
+"y": 585058.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rock-glen-rd-chapelgate-ln",
+"name": null,
+"x": 1397036.2,
+"y": 589288.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "springarden-dr-yellowwood-ave-2",
+"name": null,
+"x": 1409753.6,
+"y": 612844.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chinquapin-pkwy-ramblewood-rd",
+"name": null,
+"x": 1426280.0,
+"y": 617799.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-springdale-ave",
+"name": null,
+"x": 1400439.7,
+"y": 604663.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-stratford-rd",
+"name": null,
+"x": 1421030.9,
+"y": 610037.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "alameda-cir-fernley-rd",
+"name": null,
+"x": 1427277.8,
+"y": 606492.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pinkney-rd-biltmore-ave",
+"name": null,
+"x": 1399020.5,
+"y": 615749.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-marlora-rd",
+"name": null,
+"x": 1426749.7,
+"y": 619448.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-evergreen-st",
+"name": null,
+"x": 1408754.0,
+"y": 592585.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "odonnell-st-lakewood-ave",
+"name": null,
+"x": 1431736.5,
+"y": 587872.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "odonnell-st-ramp-from-i-95",
+"name": null,
+"x": 1439655.4,
+"y": 588323.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-kavon-ave",
+"name": null,
+"x": 1436743.4,
+"y": 606078.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "kane-st-pratt-st",
+"name": null,
+"x": 1443315.2,
+"y": 591693.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-richnor-ave",
+"name": null,
+"x": 1425586.3,
+"y": 611946.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-rose-hill-ter",
+"name": null,
+"x": 1422775.8,
+"y": 609163.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-alta-ave",
+"name": null,
+"x": 1441549.1,
+"y": 617063.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-suffolk-ave",
+"name": null,
+"x": 1408834.0,
+"y": 604873.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-spring-st",
+"name": null,
+"x": 1426059.3,
+"y": 592511.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankford-ave-cedella-ave",
+"name": null,
+"x": 1441335.2,
+"y": 606678.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-bateman-ave",
+"name": null,
+"x": 1403763.5,
+"y": 601665.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-kernan-hospital-1",
+"name": null,
+"x": 1395399.9,
+"y": 599651.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-pleasant-st",
+"name": null,
+"x": 1421181.1,
+"y": 592712.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-patterson-park-ave",
+"name": null,
+"x": 1429439.5,
+"y": 600316.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "radecke-ave-moores-run-dr",
+"name": null,
+"x": 1444000.0,
+"y": 606217.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-winton-ave",
+"name": null,
+"x": 1395903.6,
+"y": 607768.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "carey-st-mchenry-st",
+"name": null,
+"x": 1414823.8,
+"y": 589429.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "curtis-ave-benhill-ave",
+"name": null,
+"x": 1429515.1,
+"y": 566156.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saratoga-st-holliday-st",
+"name": null,
+"x": 1422611.9,
+"y": 592354.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bellona-ave-orkney-rd",
+"name": null,
+"x": 1421807.4,
+"y": 617739.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "talbot-rd-clifton-ave",
+"name": null,
+"x": 1401217.6,
+"y": 599744.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eastern-pkwy-glenmore-ave",
+"name": null,
+"x": 1440430.1,
+"y": 614746.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "yale-ave-eldone-rd",
+"name": null,
+"x": 1400760.0,
+"y": 586210.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "virginia-ave-fairing-ct",
+"name": null,
+"x": 1426260.8,
+"y": 567395.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monastery-ave-st-joseph-st",
+"name": null,
+"x": 1403448.6,
+"y": 590127.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hull-st-nicholson-st",
+"name": null,
+"x": 1428145.1,
+"y": 585604.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chinquapin-pkwy-hollen-rd",
+"name": null,
+"x": 1426134.3,
+"y": 620752.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-ridgewood-ave",
+"name": null,
+"x": 1400854.5,
+"y": 608344.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-saint-martins-rd",
+"name": null,
+"x": 1421629.4,
+"y": 607681.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "southern-ave-charlton-ave",
+"name": null,
+"x": 1432161.3,
+"y": 612359.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hemlock-ave-hamlet-ave",
+"name": null,
+"x": 1436355.4,
+"y": 617231.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-lenton-ave",
+"name": null,
+"x": 1424608.4,
+"y": 618756.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fort-smallwood-rd-hawkins-point-rd",
+"name": null,
+"x": 1437793.9,
+"y": 559600.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-claybury-ave",
+"name": null,
+"x": 1440358.7,
+"y": 602342.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "kane-st-hudson-st",
+"name": null,
+"x": 1443435.5,
+"y": 589284.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-radnor-ave",
+"name": null,
+"x": 1425624.9,
+"y": 612255.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-oliver-st",
+"name": null,
+"x": 1423026.4,
+"y": 597592.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-royce-ave",
+"name": null,
+"x": 1405468.0,
+"y": 609637.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-pulaski-hwy",
+"name": null,
+"x": 1431228.2,
+"y": 593136.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "exeter-hall-ave-garrett-ave",
+"name": null,
+"x": 1425794.8,
+"y": 601903.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-ayrdale-ave",
+"name": null,
+"x": 1402276.9,
+"y": 604138.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-granada-ave",
+"name": null,
+"x": 1400004.8,
+"y": 603601.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-homestead-st",
+"name": null,
+"x": 1429753.3,
+"y": 600322.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "radecke-ave-gardenwood-rd-2",
+"name": null,
+"x": 1443432.3,
+"y": 606086.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-post-rd",
+"name": null,
+"x": 1397852.1,
+"y": 609694.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-wicomico-st",
+"name": null,
+"x": 1417039.9,
+"y": 587325.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "benson-ave-st-agnes-hospital-3",
+"name": null,
+"x": 1405649.4,
+"y": 583442.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bonaparte-ave-cecil-ave",
+"name": null,
+"x": 1424863.1,
+"y": 601188.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bellona-ave-broxton-rd",
+"name": null,
+"x": 1422097.1,
+"y": 617230.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gunther-ave-bowleys-ln",
+"name": null,
+"x": 1438525.5,
+"y": 604174.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fairhaven-ave-everett-st",
+"name": null,
+"x": 1428282.4,
+"y": 570372.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "milton-ave-lafayette-ave",
+"name": null,
+"x": 1430315.7,
+"y": 599171.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pimlico-rd-woodland-ave",
+"name": null,
+"x": 1405968.0,
+"y": 611980.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chinquapin-pkwy-gleneagle-rd",
+"name": null,
+"x": 1426333.4,
+"y": 618258.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-northway",
+"name": null,
+"x": 1420601.1,
+"y": 610621.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "herring-run-dr-rueckert-ave",
+"name": null,
+"x": 1432913.6,
+"y": 614344.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hemlock-ave-fair-oaks-ave",
+"name": null,
+"x": 1435279.3,
+"y": 617153.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-kemper-rd",
+"name": null,
+"x": 1417449.6,
+"y": 617619.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lombard-st-dallas-st",
+"name": null,
+"x": 1426571.3,
+"y": 591568.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-windemere-ave",
+"name": null,
+"x": 1428557.7,
+"y": 606081.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "odonnell-st-baltimore-travel-plaza",
+"name": null,
+"x": 1440402.7,
+"y": 588339.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-aberdeen-ave",
+"name": null,
+"x": 1440108.1,
+"y": 602780.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-custer-rd",
+"name": null,
+"x": 1401987.3,
+"y": 584051.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-northwood-dr",
+"name": null,
+"x": 1426495.7,
+"y": 615572.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-ilchester-ave",
+"name": null,
+"x": 1422817.1,
+"y": 603394.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-rockrose-ave",
+"name": null,
+"x": 1408308.2,
+"y": 605767.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-luzerne-ave",
+"name": null,
+"x": 1431028.8,
+"y": 593112.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fulton-ave-woodbrook-ave",
+"name": null,
+"x": 1412641.7,
+"y": 600135.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-blvd-alto-rd",
+"name": null,
+"x": 1403748.7,
+"y": 601288.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-gatehouse-dr",
+"name": null,
+"x": 1396504.0,
+"y": 601998.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "north-ave-rose-st",
+"name": null,
+"x": 1430502.9,
+"y": 599743.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wells-st-light-st",
+"name": null,
+"x": 1422201.0,
+"y": 583606.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-chapel-st",
+"name": null,
+"x": 1427998.5,
+"y": 600308.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "radecke-ave-gardenwood-rd",
+"name": null,
+"x": 1443012.6,
+"y": 606013.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-kennison-ave",
+"name": null,
+"x": 1398652.4,
+"y": 610566.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-warner-st",
+"name": null,
+"x": 1418753.9,
+"y": 586454.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "benson-ave-pine-heights-ave",
+"name": null,
+"x": 1404974.4,
+"y": 582723.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "white-ave-kavon-ave",
+"name": null,
+"x": 1442015.5,
+"y": 610791.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-edgewood-st",
+"name": null,
+"x": 1403577.4,
+"y": 590995.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bellona-ave-brackenridge-ave",
+"name": null,
+"x": 1421230.9,
+"y": 618398.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-rd-westchester-rd",
+"name": null,
+"x": 1399578.3,
+"y": 601315.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cedonia-ave-springwood-ave",
+"name": null,
+"x": 1444355.4,
+"y": 612714.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cumberland-st-carey-st",
+"name": null,
+"x": 1413478.9,
+"y": 598205.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "35th-st-tivoly-ave",
+"name": null,
+"x": 1427710.0,
+"y": 606382.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-parkview-ave",
+"name": null,
+"x": 1395864.6,
+"y": 609591.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodington-rd-lindley-rd",
+"name": null,
+"x": 1401015.2,
+"y": 595326.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chinquapin-pkwy-gittings-ave",
+"name": null,
+"x": 1426241.0,
+"y": 620996.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-oakford-ave",
+"name": null,
+"x": 1400855.8,
+"y": 608036.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-lambeth-rd",
+"name": null,
+"x": 1421470.0,
+"y": 609130.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gilray-dr-herring-run-dr",
+"name": null,
+"x": 1432524.6,
+"y": 614144.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodhaven-ave-allendale-rd",
+"name": null,
+"x": 1402613.1,
+"y": 602963.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-falkirk-rd",
+"name": null,
+"x": 1429078.0,
+"y": 619129.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lombard-st-constellation-way",
+"name": null,
+"x": 1423878.5,
+"y": 590702.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-shadyside-rd",
+"name": null,
+"x": 1428796.3,
+"y": 609126.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-tioga-pkwy",
+"name": null,
+"x": 1410311.5,
+"y": 602342.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-parkside-dr",
+"name": null,
+"x": 1438535.4,
+"y": 601980.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-orem-ave",
+"name": null,
+"x": 1411731.7,
+"y": 600583.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-north-hill-rd",
+"name": null,
+"x": 1425404.2,
+"y": 609372.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-gorsuch-ave",
+"name": null,
+"x": 1422825.2,
+"y": 605278.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-tyson-st",
+"name": null,
+"x": 1420089.6,
+"y": 594512.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-quantico-ave",
+"name": null,
+"x": 1406872.5,
+"y": 608174.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-front-st",
+"name": null,
+"x": 1423933.0,
+"y": 591777.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fulton-ave-parkwood-ave",
+"name": null,
+"x": 1412757.1,
+"y": 600282.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-forest-glen-rd",
+"name": null,
+"x": 1398289.7,
+"y": 602876.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "north-ave-milton-ave",
+"name": null,
+"x": 1430287.4,
+"y": 599723.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "presstman-st-eutaw-pl",
+"name": null,
+"x": 1416232.1,
+"y": 598476.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hazelwood-ave-white-ave",
+"name": null,
+"x": 1443777.2,
+"y": 610299.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "39th-st-hadley-sq-w",
+"name": null,
+"x": 1420649.6,
+"y": 608165.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-groveland-ave",
+"name": null,
+"x": 1397965.0,
+"y": 609832.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-vincent-st",
+"name": null,
+"x": 1413178.4,
+"y": 594635.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cedonia-ave-raspe-ave",
+"name": null,
+"x": 1444327.9,
+"y": 613059.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "benson-ave-grantley-st",
+"name": null,
+"x": 1405162.6,
+"y": 582923.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mccomas-st-gould-st",
+"name": null,
+"x": 1424129.6,
+"y": 583030.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-denison-st",
+"name": null,
+"x": 1403771.0,
+"y": 590839.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eager-st-kresson-st",
+"name": null,
+"x": 1436684.5,
+"y": 596332.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-hargrove-aly",
+"name": null,
+"x": 1421475.4,
+"y": 598678.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-sulgrave-ave",
+"name": null,
+"x": 1407226.5,
+"y": 617668.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "whitelock-st-jordan-st",
+"name": null,
+"x": 1415289.5,
+"y": 599982.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-maine-ave",
+"name": null,
+"x": 1400597.2,
+"y": 605084.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lexington-st-calverton-rd",
+"name": null,
+"x": 1409323.1,
+"y": 591459.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "westchester-rd-loudon-ave",
+"name": null,
+"x": 1400363.0,
+"y": 601927.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-chinquapin-pkwy",
+"name": null,
+"x": 1425840.9,
+"y": 619140.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-chowan-ave",
+"name": null,
+"x": 1409562.4,
+"y": 603596.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-ellwood-ave",
+"name": null,
+"x": 1432862.8,
+"y": 600329.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-elgin-ave",
+"name": null,
+"x": 1411882.6,
+"y": 600423.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-meridene-dr",
+"name": null,
+"x": 1427397.6,
+"y": 619916.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-federal-st",
+"name": null,
+"x": 1422976.0,
+"y": 597995.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-streeper-st",
+"name": null,
+"x": 1431920.2,
+"y": 595163.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-nelson-ave",
+"name": null,
+"x": 1403124.4,
+"y": 610348.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennington-ave-open-st",
+"name": null,
+"x": 1429202.0,
+"y": 564163.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forest-park-ave-carleview-rd",
+"name": null,
+"x": 1399116.4,
+"y": 603275.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "argonne-dr-lowndes-ave",
+"name": null,
+"x": 1423992.3,
+"y": 608447.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hazelwood-ave-seymour-ave",
+"name": null,
+"x": 1442284.7,
+"y": 609504.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "39th-st-hadley-sq-e",
+"name": null,
+"x": 1420864.7,
+"y": 608316.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-chrysler-ave",
+"name": null,
+"x": 1396699.3,
+"y": 608380.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "39th-st-canterbury-rd",
+"name": null,
+"x": 1419679.2,
+"y": 608078.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "georgetown-rd-parksley-ave",
+"name": null,
+"x": 1409337.7,
+"y": 583731.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-baltimore-st",
+"name": null,
+"x": 1404852.1,
+"y": 589845.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-spedden-st",
+"name": null,
+"x": 1410677.8,
+"y": 594492.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-shamrock-ave",
+"name": null,
+"x": 1438654.0,
+"y": 603694.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-western-run-dr-2",
+"name": null,
+"x": 1399144.4,
+"y": 618842.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "baker-st-carey-st",
+"name": null,
+"x": 1413837.7,
+"y": 597824.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-south-rd",
+"name": null,
+"x": 1407314.4,
+"y": 617229.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "francis-st-whitelock-st",
+"name": null,
+"x": 1414160.6,
+"y": 599125.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "taney-rd-western-run-dr",
+"name": null,
+"x": 1401048.5,
+"y": 617806.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-kathland-ave",
+"name": null,
+"x": 1400280.1,
+"y": 604243.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-charlcote-rd",
+"name": null,
+"x": 1420184.9,
+"y": 610790.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodland-ave-poe-ave",
+"name": null,
+"x": 1407549.3,
+"y": 612039.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "westchester-rd-lawina-rd",
+"name": null,
+"x": 1400026.6,
+"y": 601680.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-boxhill-ln",
+"name": null,
+"x": 1417678.9,
+"y": 617613.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-windsor-ave",
+"name": null,
+"x": 1404989.2,
+"y": 599429.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-35th-st",
+"name": null,
+"x": 1428584.3,
+"y": 606379.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-charlesmead-ave",
+"name": null,
+"x": 1418097.3,
+"y": 620462.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-bryant-ave",
+"name": null,
+"x": 1411412.4,
+"y": 600918.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-wagner-st",
+"name": null,
+"x": 1430124.2,
+"y": 588838.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-gleneagle-rd",
+"name": null,
+"x": 1427181.6,
+"y": 618503.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-engle-ave",
+"name": null,
+"x": 1422783.5,
+"y": 608484.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-stirling-st",
+"name": null,
+"x": 1424755.8,
+"y": 594772.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-lucille-ave",
+"name": null,
+"x": 1404289.0,
+"y": 610066.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennington-ave-hess-oil-terminal-4",
+"name": null,
+"x": 1429513.8,
+"y": 562876.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fulton-ave-flora-st",
+"name": null,
+"x": 1413028.4,
+"y": 600601.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "washington-blvd-wickes-ave",
+"name": null,
+"x": 1409923.4,
+"y": 581957.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "argonne-dr-ellerslie-ave-2",
+"name": null,
+"x": 1423746.7,
+"y": 608198.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-pl-wilson-st",
+"name": null,
+"x": 1417059.0,
+"y": 597624.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-hazelwood-ave",
+"name": null,
+"x": 1442087.9,
+"y": 609548.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "smith-ave-regent-rd",
+"name": null,
+"x": 1409912.1,
+"y": 619840.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-cadillac-ave",
+"name": null,
+"x": 1396880.6,
+"y": 608563.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-russell-st-svc",
+"name": null,
+"x": 1418340.5,
+"y": 586620.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "southwestern-blvd-custer-rd",
+"name": null,
+"x": 1402127.3,
+"y": 583758.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolfield-ave-fernhill-ave-2",
+"name": null,
+"x": 1403673.4,
+"y": 608662.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fallstaff-rd-cross-country-blvd",
+"name": null,
+"x": 1396712.3,
+"y": 618939.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-mount-st",
+"name": null,
+"x": 1412979.2,
+"y": 594629.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-rd-prospect-cir-2",
+"name": null,
+"x": 1399682.7,
+"y": 600630.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-roberton-ave",
+"name": null,
+"x": 1438240.2,
+"y": 604438.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-western-run-dr",
+"name": null,
+"x": 1397041.3,
+"y": 618792.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-chestnut-ave",
+"name": null,
+"x": 1416909.8,
+"y": 603512.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "presstman-st-etting-st",
+"name": null,
+"x": 1415363.1,
+"y": 597640.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-crest-rd",
+"name": null,
+"x": 1407199.7,
+"y": 619129.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "taney-rd-wallis-ave",
+"name": null,
+"x": 1399798.5,
+"y": 616301.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-groveland-ave",
+"name": null,
+"x": 1400847.4,
+"y": 609847.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenway-chancery-rd",
+"name": null,
+"x": 1421253.1,
+"y": 606975.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodland-ave-nurton-ave-2",
+"name": null,
+"x": 1408329.7,
+"y": 612000.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "herring-run-dr-gibbons-ave",
+"name": null,
+"x": 1433301.1,
+"y": 615290.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "north-ave-talbot-st",
+"name": null,
+"x": 1394174.1,
+"y": 598251.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-belvedere-ave-2",
+"name": null,
+"x": 1421189.7,
+"y": 618591.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-springdale-ave",
+"name": null,
+"x": 1405005.4,
+"y": 603126.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-32nd-st",
+"name": null,
+"x": 1428498.0,
+"y": 604875.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-nicoll-ave",
+"name": null,
+"x": 1422626.1,
+"y": 619096.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sinclair-ln-balfern-ave",
+"name": null,
+"x": 1437270.8,
+"y": 600911.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-newkirk-st",
+"name": null,
+"x": 1437983.3,
+"y": 586933.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-elbank-ave",
+"name": null,
+"x": 1427208.0,
+"y": 618875.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-30th-st",
+"name": null,
+"x": 1422822.2,
+"y": 604113.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-rose-st",
+"name": null,
+"x": 1430720.6,
+"y": 595098.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-lewin-ave",
+"name": null,
+"x": 1403768.5,
+"y": 610253.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennington-ave-hess-oil-terminal-1",
+"name": null,
+"x": 1429344.7,
+"y": 563170.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monument-st-streeper-st",
+"name": null,
+"x": 1431939.5,
+"y": 594779.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "washington-blvd-western-ave",
+"name": null,
+"x": 1412575.5,
+"y": 584973.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "41st-st-hickory-ave",
+"name": null,
+"x": 1415273.2,
+"y": 608834.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-pl-robert-st",
+"name": null,
+"x": 1416511.7,
+"y": 598199.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-walterswood-rd",
+"name": null,
+"x": 1430812.9,
+"y": 617219.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-belle-ave",
+"name": null,
+"x": 1397065.8,
+"y": 608746.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-ridgely-st",
+"name": null,
+"x": 1418007.9,
+"y": 586732.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolfield-ave-fernhill-ave",
+"name": null,
+"x": 1403580.9,
+"y": 608744.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-tippett-ave",
+"name": null,
+"x": 1400201.7,
+"y": 612568.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pulaski-st-lanvale-st",
+"name": null,
+"x": 1411219.5,
+"y": 594110.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-rd-prospect-cir",
+"name": null,
+"x": 1399528.0,
+"y": 600856.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-strathmore-ave",
+"name": null,
+"x": 1400016.8,
+"y": 618298.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cherryland-rd-seagull-ave",
+"name": null,
+"x": 1419928.9,
+"y": 575519.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "presstman-st-division-st",
+"name": null,
+"x": 1415207.5,
+"y": 597491.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-chilham-rd",
+"name": null,
+"x": 1407089.4,
+"y": 618197.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "plainfield-ave-seifert-ave",
+"name": null,
+"x": 1440457.7,
+"y": 607758.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-dorchester-rd",
+"name": null,
+"x": 1400857.2,
+"y": 605750.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "oakdale-rd-wilmslow-rd",
+"name": null,
+"x": 1417255.0,
+"y": 612748.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodland-ave-nurton-ave",
+"name": null,
+"x": 1408214.2,
+"y": 612020.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harcourt-rd-weaver-ave",
+"name": null,
+"x": 1434625.4,
+"y": 608175.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "north-ave-denison-st",
+"name": null,
+"x": 1404551.3,
+"y": 598233.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-fairview-ave",
+"name": null,
+"x": 1404874.5,
+"y": 602789.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-31st-st",
+"name": null,
+"x": 1428495.9,
+"y": 604659.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-kenneth-sq",
+"name": null,
+"x": 1422631.5,
+"y": 619234.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-leakin-st",
+"name": null,
+"x": 1429925.9,
+"y": 588992.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-ednor-rd",
+"name": null,
+"x": 1425814.8,
+"y": 608604.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-29th-st-2",
+"name": null,
+"x": 1422830.8,
+"y": 603756.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-port-st",
+"name": null,
+"x": 1430320.8,
+"y": 595077.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-classen-ave",
+"name": null,
+"x": 1406667.6,
+"y": 608519.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennington-ave-birch-st",
+"name": null,
+"x": 1429102.4,
+"y": 565567.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mcculloh-st-auchentoroly-ter-2",
+"name": null,
+"x": 1412413.4,
+"y": 601216.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-towanda-ave",
+"name": null,
+"x": 1408742.0,
+"y": 603902.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "40th-st-kittery-ln",
+"name": null,
+"x": 1416866.3,
+"y": 608588.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-pl-laurens-st",
+"name": null,
+"x": 1416788.2,
+"y": 597910.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pennington-ave-sassafras-st",
+"name": null,
+"x": 1428742.7,
+"y": 570130.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-wadsworth-way-2",
+"name": null,
+"x": 1431010.7,
+"y": 617435.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-white-ave",
+"name": null,
+"x": 1444225.0,
+"y": 608740.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-peach-st",
+"name": null,
+"x": 1420061.4,
+"y": 585991.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-st-redwood-st",
+"name": null,
+"x": 1419636.0,
+"y": 590943.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dorithan-rd-bareva-rd",
+"name": null,
+"x": 1405314.9,
+"y": 607445.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-rubin-ave",
+"name": null,
+"x": 1400457.7,
+"y": 612811.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-chief-st",
+"name": null,
+"x": 1410281.3,
+"y": 594493.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-homesdale-ave",
+"name": null,
+"x": 1438803.1,
+"y": 603177.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-simmonds-ave",
+"name": null,
+"x": 1402067.6,
+"y": 617622.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cherryland-rd-roundview-rd",
+"name": null,
+"x": 1419500.0,
+"y": 575838.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "presstman-st-brunt-st",
+"name": null,
+"x": 1415055.0,
+"y": 597344.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mosher-st-myrtle-ave",
+"name": null,
+"x": 1415757.2,
+"y": 595266.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winans-way-hunting-pl",
+"name": null,
+"x": 1396966.2,
+"y": 593805.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "plainfield-ave-arizona-ave",
+"name": null,
+"x": 1441931.2,
+"y": 608995.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-chatham-rd",
+"name": null,
+"x": 1400867.0,
+"y": 606090.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "oakdale-rd-st-marys-ln",
+"name": null,
+"x": 1415975.4,
+"y": 612519.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillburn-ave-ridgecroft-rd",
+"name": null,
+"x": 1437046.7,
+"y": 610230.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harcourt-rd-tyndale-ave",
+"name": null,
+"x": 1434509.3,
+"y": 607612.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "metro-dr-mount-hope-dr",
+"name": null,
+"x": 1394995.9,
+"y": 611926.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-ramp-to-i-895-2",
+"name": null,
+"x": 1442224.5,
+"y": 598925.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-elgin-ave",
+"name": null,
+"x": 1404969.7,
+"y": 599815.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-29th-st",
+"name": null,
+"x": 1428665.4,
+"y": 604077.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-cedarcroft-rd",
+"name": null,
+"x": 1422634.3,
+"y": 619819.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-unetta-ave",
+"name": null,
+"x": 1404391.8,
+"y": 585078.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "windsor-mill-rd-tucker-ln",
+"name": null,
+"x": 1396820.5,
+"y": 598486.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-kenwood-ave",
+"name": null,
+"x": 1432138.4,
+"y": 587332.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-crestlyn-rd",
+"name": null,
+"x": 1426164.4,
+"y": 608217.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-27th-st",
+"name": null,
+"x": 1422817.2,
+"y": 602707.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-orchard-st",
+"name": null,
+"x": 1419168.9,
+"y": 594537.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-boarman-ave",
+"name": null,
+"x": 1406439.7,
+"y": 608891.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hawkins-point-rd-cove-ave",
+"name": null,
+"x": 1435436.5,
+"y": 560298.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-service-rd",
+"name": null,
+"x": 1410833.5,
+"y": 606350.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-welbourne-rd",
+"name": null,
+"x": 1429905.8,
+"y": 616401.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-pl-lanvale-st",
+"name": null,
+"x": 1418114.5,
+"y": 596441.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-sherwood-ave-2",
+"name": null,
+"x": 1430729.3,
+"y": 617071.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-valiquet-ave",
+"name": null,
+"x": 1444720.7,
+"y": 608649.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "argonne-dr-westview-rd",
+"name": null,
+"x": 1426192.2,
+"y": 609366.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ostend-st-leadenhall-st",
+"name": null,
+"x": 1420259.3,
+"y": 585923.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-st-29th-division-st",
+"name": null,
+"x": 1418712.8,
+"y": 595874.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pratt-st-pulaski-st",
+"name": null,
+"x": 1411431.6,
+"y": 589583.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-price-ave",
+"name": null,
+"x": 1400330.5,
+"y": 612695.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-pulaski-st",
+"name": null,
+"x": 1411199.5,
+"y": 594537.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lafayette-ave-bruce-st",
+"name": null,
+"x": 1412737.3,
+"y": 594613.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-greenhill-ave",
+"name": null,
+"x": 1437132.8,
+"y": 604455.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-pinkney-rd",
+"name": null,
+"x": 1400362.6,
+"y": 617972.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cherryland-rd-deaconhill-ct",
+"name": null,
+"x": 1419711.3,
+"y": 575686.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eager-st-duncan-st",
+"name": null,
+"x": 1429073.6,
+"y": 595893.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mosher-st-mckean-ave",
+"name": null,
+"x": 1412289.3,
+"y": 594990.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winans-way-dryden-dr",
+"name": null,
+"x": 1397407.5,
+"y": 593181.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "labyrinth-rd-westbrook-rd",
+"name": null,
+"x": 1397727.9,
+"y": 619606.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-boarman-ave",
+"name": null,
+"x": 1400858.5,
+"y": 607413.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "oakdale-rd-long-ln",
+"name": null,
+"x": 1415035.4,
+"y": 612372.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "kenwood-rd-goodwood-garden",
+"name": null,
+"x": 1414914.0,
+"y": 611675.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harcourt-rd-montebello-ter",
+"name": null,
+"x": 1434846.0,
+"y": 608311.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "marian-dr-metro-dr",
+"name": null,
+"x": 1394578.9,
+"y": 612950.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-woodbine-ave",
+"name": null,
+"x": 1398015.1,
+"y": 606593.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-carlisle-ave",
+"name": null,
+"x": 1404878.9,
+"y": 602024.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-28th-st",
+"name": null,
+"x": 1428788.0,
+"y": 603810.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-rosemont-ave",
+"name": null,
+"x": 1444053.3,
+"y": 614000.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-rockhill-ave",
+"name": null,
+"x": 1403444.3,
+"y": 584674.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "windsor-mill-rd-sloman-dr",
+"name": null,
+"x": 1396127.6,
+"y": 598530.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-highland-ave-2",
+"name": null,
+"x": 1434504.6,
+"y": 586763.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-cedarcroft-rd",
+"name": null,
+"x": 1427334.0,
+"y": 620158.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenmount-ave-26th-st",
+"name": null,
+"x": 1422824.5,
+"y": 602010.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-milton-ave",
+"name": null,
+"x": 1430522.5,
+"y": 595087.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hawkins-point-rd-arundel-cove-ave",
+"name": null,
+"x": 1435136.0,
+"y": 560378.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-parklawn-ave",
+"name": null,
+"x": 1432137.2,
+"y": 603648.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-parkdale-ave",
+"name": null,
+"x": 1411778.4,
+"y": 606701.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "washington-blvd-parksley-ave",
+"name": null,
+"x": 1410407.4,
+"y": 582517.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-northwood-dr",
+"name": null,
+"x": 1425810.0,
+"y": 616901.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eutaw-pl-lafayette-ave",
+"name": null,
+"x": 1417885.4,
+"y": 596771.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-sherwood-ave",
+"name": null,
+"x": 1430667.4,
+"y": 616948.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-ritter-ave",
+"name": null,
+"x": 1444984.1,
+"y": 608480.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "argonne-dr-roundtop-rd",
+"name": null,
+"x": 1426772.9,
+"y": 609424.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clarks-ln-western-run-dr",
+"name": null,
+"x": 1397957.3,
+"y": 618652.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "shell-rd-chesapeake-ave",
+"name": null,
+"x": 1428451.1,
+"y": 572420.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-pratt-st",
+"name": null,
+"x": 1410830.0,
+"y": 589541.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "homeland-ave-springlake-way",
+"name": null,
+"x": 1420897.1,
+"y": 614675.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "biddle-st-linwood-ave",
+"name": null,
+"x": 1432029.4,
+"y": 596942.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-ave-lyndhurst-ave",
+"name": null,
+"x": 1401949.7,
+"y": 599203.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-elison-ave",
+"name": null,
+"x": 1438729.4,
+"y": 603433.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-labyrinth-rd",
+"name": null,
+"x": 1397187.4,
+"y": 618644.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cherryland-rd-cherrycrest-rd",
+"name": null,
+"x": 1419258.6,
+"y": 576050.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "eager-st-aisquith-st",
+"name": null,
+"x": 1424951.1,
+"y": 595668.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mosher-st-kirbys-ln",
+"name": null,
+"x": 1412403.3,
+"y": 594989.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winans-way-brinkwood-rd",
+"name": null,
+"x": 1397389.8,
+"y": 593654.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sequoia-ave-grantley-rd",
+"name": null,
+"x": 1404515.8,
+"y": 606096.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "granada-ave-belvieu-ave",
+"name": null,
+"x": 1400848.6,
+"y": 609472.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "oakdale-rd-hawthorn-rd",
+"name": null,
+"x": 1416188.5,
+"y": 612637.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "club-rd-valley-ln",
+"name": null,
+"x": 1415159.5,
+"y": 614805.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harcourt-rd-juneau-pl",
+"name": null,
+"x": 1434346.2,
+"y": 607341.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-ave-mosher-st",
+"name": null,
+"x": 1417325.9,
+"y": 596778.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-parkview-ave",
+"name": null,
+"x": 1394735.8,
+"y": 607921.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-bloomingdale-rd-2",
+"name": null,
+"x": 1405098.7,
+"y": 598663.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-strickland-st",
+"name": null,
+"x": 1405301.3,
+"y": 586845.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-lasalle-ave",
+"name": null,
+"x": 1439456.6,
+"y": 609325.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-primson-ave",
+"name": null,
+"x": 1404623.1,
+"y": 585178.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "windsor-mill-rd-hutton-ave",
+"name": null,
+"x": 1397524.7,
+"y": 598491.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-43rd-st",
+"name": null,
+"x": 1425479.8,
+"y": 611025.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "forrest-st-greenmount-ave",
+"name": null,
+"x": 1423776.4,
+"y": 594164.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-mcculloh-st",
+"name": null,
+"x": 1419037.4,
+"y": 594584.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "reisterstown-rd-beehler-ave",
+"name": null,
+"x": 1404044.6,
+"y": 610151.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-ramsay-st",
+"name": null,
+"x": 1412355.0,
+"y": 588900.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-harwell-ave",
+"name": null,
+"x": 1432666.3,
+"y": 603201.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-malden-ave",
+"name": null,
+"x": 1411182.3,
+"y": 606494.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "washington-blvd-griffis-ave",
+"name": null,
+"x": 1411142.6,
+"y": 583370.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-leith-walk",
+"name": null,
+"x": 1427727.8,
+"y": 617255.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-ramblewood-rd",
+"name": null,
+"x": 1430554.7,
+"y": 616532.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-old-hamilton-ave",
+"name": null,
+"x": 1444828.1,
+"y": 608564.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "central-ave-fairmount-ave",
+"name": null,
+"x": 1425672.1,
+"y": 592132.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clarks-ln-fallstaff-rd",
+"name": null,
+"x": 1398791.0,
+"y": 620358.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frederick-ave-mcphail-st",
+"name": null,
+"x": 1410796.1,
+"y": 589592.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mount-royal-ter-reservoir-st",
+"name": null,
+"x": 1418027.7,
+"y": 599756.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fords-ln-fordham-dr-2",
+"name": null,
+"x": 1397334.3,
+"y": 615847.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-chatford-ave",
+"name": null,
+"x": 1438577.2,
+"y": 603956.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-key-ave",
+"name": null,
+"x": 1402355.0,
+"y": 617585.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hayward-ave-maple-ave",
+"name": null,
+"x": 1403618.9,
+"y": 613592.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "collington-ave-eager-st",
+"name": null,
+"x": 1429241.6,
+"y": 595902.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "6th-st-townsend-ave",
+"name": null,
+"x": 1425133.3,
+"y": 569280.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harvest-rd-edgevale-rd",
+"name": null,
+"x": 1413704.5,
+"y": 614537.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sequoia-ave-edgewood-rd",
+"name": null,
+"x": 1405034.5,
+"y": 605897.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "alameda-cir-36th-st",
+"name": null,
+"x": 1426997.5,
+"y": 606745.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "oakdale-rd-east-ln",
+"name": null,
+"x": 1417134.5,
+"y": 612762.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "club-rd-elmhurst-rd-3",
+"name": null,
+"x": 1415042.5,
+"y": 614279.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harcourt-rd-beverly-rd",
+"name": null,
+"x": 1435114.2,
+"y": 608537.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-denison-st",
+"name": null,
+"x": 1404803.7,
+"y": 603982.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-st-bateman-ave",
+"name": null,
+"x": 1404889.3,
+"y": 601665.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-kingsley-st",
+"name": null,
+"x": 1405292.9,
+"y": 587297.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-glenarm-ave",
+"name": null,
+"x": 1442036.0,
+"y": 611672.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-westparkway",
+"name": null,
+"x": 1395621.1,
+"y": 593280.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-taney-rd",
+"name": null,
+"x": 1399609.0,
+"y": 615895.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-cambridge-st",
+"name": null,
+"x": 1429834.9,
+"y": 589151.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-wrenwood-ave",
+"name": null,
+"x": 1423731.3,
+"y": 611826.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fulton-ave-kavanaugh-st",
+"name": null,
+"x": 1412447.3,
+"y": 596774.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-harford-ave",
+"name": null,
+"x": 1424071.0,
+"y": 594742.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-ave-oliver-st",
+"name": null,
+"x": 1425317.9,
+"y": 597739.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-lorman-st",
+"name": null,
+"x": 1411994.6,
+"y": 596551.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-crossland-ave",
+"name": null,
+"x": 1431439.7,
+"y": 604226.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-keystone-ave",
+"name": null,
+"x": 1411473.8,
+"y": 606597.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "washington-blvd-breitwert-ave",
+"name": null,
+"x": 1411300.4,
+"y": 583551.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-gilpin-rd",
+"name": null,
+"x": 1424747.5,
+"y": 617414.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pratt-st-mount-clare-st",
+"name": null,
+"x": 1415828.3,
+"y": 589866.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillen-rd-hartsdale-rd",
+"name": null,
+"x": 1429833.3,
+"y": 613333.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-newholme-ave",
+"name": null,
+"x": 1442763.1,
+"y": 608595.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moore-ave-park-pl",
+"name": null,
+"x": 1437683.5,
+"y": 620914.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankfurst-ave-shell-rd-2",
+"name": null,
+"x": 1427728.3,
+"y": 573424.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wabash-ave-yosemite-ave",
+"name": null,
+"x": 1406941.6,
+"y": 605597.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fords-ln-fordham-dr",
+"name": null,
+"x": 1397178.5,
+"y": 615594.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-ave-edgewood-st",
+"name": null,
+"x": 1404010.1,
+"y": 598994.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-brehms-ln",
+"name": null,
+"x": 1436861.6,
+"y": 604508.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cross-country-blvd-bland-ave",
+"name": null,
+"x": 1401648.1,
+"y": 617598.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hayward-ave-florence-ave",
+"name": null,
+"x": 1402735.3,
+"y": 612837.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mcmechen-st-stoddard-aly",
+"name": null,
+"x": 1416715.4,
+"y": 596746.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edgevale-rd-indian-ln",
+"name": null,
+"x": 1413961.4,
+"y": 614490.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sequoia-ave-denison-rd",
+"name": null,
+"x": 1405305.0,
+"y": 605789.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "goodwood-garden-oakdale-rd",
+"name": null,
+"x": 1414814.6,
+"y": 612414.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "club-rd-elmhurst-rd",
+"name": null,
+"x": 1414930.0,
+"y": 614125.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-frederick-rd-palormo-ave",
+"name": null,
+"x": 1404186.5,
+"y": 588754.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-denison-rd",
+"name": null,
+"x": 1404637.4,
+"y": 604050.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-century-rd",
+"name": null,
+"x": 1442225.5,
+"y": 611895.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-westhills-rd",
+"name": null,
+"x": 1395266.6,
+"y": 593607.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-park-village-ct-2",
+"name": null,
+"x": 1394607.6,
+"y": 620455.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "boston-st-baylis-st",
+"name": null,
+"x": 1434768.2,
+"y": 586805.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-midwood-ave",
+"name": null,
+"x": 1424272.9,
+"y": 611695.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-graves-st",
+"name": null,
+"x": 1423278.9,
+"y": 594676.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-ave-lanvale-st",
+"name": null,
+"x": 1425453.4,
+"y": 598516.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-lemmon-st",
+"name": null,
+"x": 1412308.4,
+"y": 589822.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-clarence-ave",
+"name": null,
+"x": 1432406.2,
+"y": 603422.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "druid-park-dr-carlins-park-dr",
+"name": null,
+"x": 1408430.9,
+"y": 603737.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-tramore-rd",
+"name": null,
+"x": 1434468.4,
+"y": 614466.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-fenwick-ave",
+"name": null,
+"x": 1429309.8,
+"y": 616646.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pratt-st-bruce-st",
+"name": null,
+"x": 1413010.4,
+"y": 589684.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hanover-st-chesapeake-ave",
+"name": null,
+"x": 1423158.0,
+"y": 573242.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-greenhill-ave",
+"name": null,
+"x": 1441589.4,
+"y": 609812.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moore-ave-chambers-rd",
+"name": null,
+"x": 1437874.1,
+"y": 620555.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillsdale-rd-norwood-ave",
+"name": null,
+"x": 1398585.8,
+"y": 605693.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "kirk-ave-homestead-st",
+"name": null,
+"x": 1426095.3,
+"y": 603241.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "baltimore-st-lloyd-st",
+"name": null,
+"x": 1425075.4,
+"y": 591759.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wyndhurst-ave-summit-ave",
+"name": null,
+"x": 1416536.4,
+"y": 614449.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fords-ln-fairlawn-ave",
+"name": null,
+"x": 1396354.2,
+"y": 614724.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clifton-ave-chelsea-ter",
+"name": null,
+"x": 1402720.3,
+"y": 598850.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "bowleys-ln-aberdeen-ave",
+"name": null,
+"x": 1439142.0,
+"y": 602191.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "horners-ln-armistead-way",
+"name": null,
+"x": 1438829.0,
+"y": 598396.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hayward-ave-eleanora-ave",
+"name": null,
+"x": 1400760.5,
+"y": 611100.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mcmechen-st-jordan-st",
+"name": null,
+"x": 1417468.9,
+"y": 597512.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklintown-rd-booth-st",
+"name": null,
+"x": 1408962.4,
+"y": 590345.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edgevale-rd-club-rd",
+"name": null,
+"x": 1414833.0,
+"y": 613776.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sequoia-ave-cedardale-rd",
+"name": null,
+"x": 1404774.2,
+"y": 605997.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "24th-st-hampden-ave",
+"name": null,
+"x": 1419273.4,
+"y": 600947.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "springlake-way-tunbridge-rd",
+"name": null,
+"x": 1420813.8,
+"y": 615520.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechdale-rd-club-rd",
+"name": null,
+"x": 1415108.1,
+"y": 614642.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-frederick-rd-mccurley-st",
+"name": null,
+"x": 1404630.0,
+"y": 588466.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "grindon-ave-southern-ave",
+"name": null,
+"x": 1432766.7,
+"y": 612188.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-copley-rd",
+"name": null,
+"x": 1403515.1,
+"y": 604472.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-rd-egerton-rd",
+"name": null,
+"x": 1405393.6,
+"y": 604145.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-mapleton-ave",
+"name": null,
+"x": 1440635.1,
+"y": 595332.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-bayonne-ave",
+"name": null,
+"x": 1441089.2,
+"y": 610808.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-valleybrook-rd",
+"name": null,
+"x": 1394524.7,
+"y": 594330.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-olympia-ave",
+"name": null,
+"x": 1396067.5,
+"y": 618908.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-marble-hall-rd",
+"name": null,
+"x": 1426679.9,
+"y": 611523.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-paton-ave",
+"name": null,
+"x": 1403703.9,
+"y": 612989.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-forrest-st",
+"name": null,
+"x": 1423450.1,
+"y": 594693.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-ave-lafayette-ave",
+"name": null,
+"x": 1425557.2,
+"y": 598913.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-laurens-st",
+"name": null,
+"x": 1412015.4,
+"y": 596156.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "joh-ave-bloomfield-ave",
+"name": null,
+"x": 1406915.8,
+"y": 580495.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aliceanna-st-chester-st",
+"name": null,
+"x": 1429258.0,
+"y": 589218.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-strathmore-ave",
+"name": null,
+"x": 1433571.0,
+"y": 614656.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-edgepark-rd",
+"name": null,
+"x": 1432096.0,
+"y": 615269.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pratt-st-arlington-ave",
+"name": null,
+"x": 1415627.7,
+"y": 589852.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-park-dr-bowleys-ln",
+"name": null,
+"x": 1440547.5,
+"y": 600795.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-carter-ave",
+"name": null,
+"x": 1437394.8,
+"y": 612687.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moore-ave-arion-ave",
+"name": null,
+"x": 1437402.1,
+"y": 621045.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillsdale-rd-mohawk-ave",
+"name": null,
+"x": 1397114.0,
+"y": 602060.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "kirk-ave-curtain-ave",
+"name": null,
+"x": 1424316.4,
+"y": 600941.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "baltimore-st-frederick-st",
+"name": null,
+"x": 1423241.9,
+"y": 591378.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "callaway-ave-yosemite-ave",
+"name": null,
+"x": 1403982.4,
+"y": 606724.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wyndhurst-ave-greenleaf-rd",
+"name": null,
+"x": 1418285.5,
+"y": 614638.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "seven-mile-ln-chalkstone-dr",
+"name": null,
+"x": 1394897.6,
+"y": 619486.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "maude-ave-chesapeake-ave",
+"name": null,
+"x": 1423645.4,
+"y": 573314.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moyer-ave-woodring-ave",
+"name": null,
+"x": 1441597.4,
+"y": 617702.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "armistead-way-steiger-way-2",
+"name": null,
+"x": 1440362.4,
+"y": 596518.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hayward-ave-denmore-ave",
+"name": null,
+"x": 1402861.0,
+"y": 612948.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-milford-ave",
+"name": null,
+"x": 1397836.5,
+"y": 608089.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sequoia-ave-ayrdale-ave",
+"name": null,
+"x": 1403226.5,
+"y": 606576.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hoffman-st-wilcox-st",
+"name": null,
+"x": 1424265.2,
+"y": 597289.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "springlake-way-taplow-rd",
+"name": null,
+"x": 1420716.8,
+"y": 617146.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-albans-way-upnor-rd",
+"name": null,
+"x": 1419661.0,
+"y": 616258.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-frederick-rd-kossuth-st",
+"name": null,
+"x": 1403340.7,
+"y": 589095.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-wheeler-ave",
+"name": null,
+"x": 1410055.0,
+"y": 592682.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "liberty-heights-ave-cedardale-rd",
+"name": null,
+"x": 1404104.6,
+"y": 604251.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hilton-rd-barrington-rd",
+"name": null,
+"x": 1405813.4,
+"y": 605229.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-debelius-ave",
+"name": null,
+"x": 1441462.9,
+"y": 595616.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-shannon-dr",
+"name": null,
+"x": 1434443.1,
+"y": 604508.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-sideleigh-rd",
+"name": null,
+"x": 1394908.5,
+"y": 593969.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-menlo-dr",
+"name": null,
+"x": 1400098.1,
+"y": 615589.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-ivanhoe-ave",
+"name": null,
+"x": 1424070.5,
+"y": 611744.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-ingleside-ave",
+"name": null,
+"x": 1402114.4,
+"y": 613680.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-ellwood-ave",
+"name": null,
+"x": 1432917.8,
+"y": 595215.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-ave-central-ave-2",
+"name": null,
+"x": 1425303.4,
+"y": 597612.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-hollins-st",
+"name": null,
+"x": 1412283.1,
+"y": 590367.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-park-dr-bowleys-ln-2",
+"name": null,
+"x": 1443011.8,
+"y": 600128.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-thornfield-rd",
+"name": null,
+"x": 1398935.4,
+"y": 585969.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-latona-rd-2",
+"name": null,
+"x": 1434864.0,
+"y": 614337.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-saint-martins-rd",
+"name": null,
+"x": 1420362.2,
+"y": 607741.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamilton-ave-anthony-ave",
+"name": null,
+"x": 1441868.0,
+"y": 609627.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-rogers-ave",
+"name": null,
+"x": 1406802.6,
+"y": 616006.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillsdale-rd-haddon-ave",
+"name": null,
+"x": 1399065.3,
+"y": 606880.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-pioneer-dr",
+"name": null,
+"x": 1433142.3,
+"y": 615400.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "baltimore-st-aisquith-st",
+"name": null,
+"x": 1425232.2,
+"y": 591828.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "callaway-ave-egerton-rd",
+"name": null,
+"x": 1403300.1,
+"y": 604945.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wyndhurst-ave-church-ln",
+"name": null,
+"x": 1416135.3,
+"y": 614400.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "seven-mile-ln-brookcrest-way",
+"name": null,
+"x": 1394518.2,
+"y": 619145.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-baltic-ave",
+"name": null,
+"x": 1424772.3,
+"y": 573407.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moyer-ave-woodhome-ave",
+"name": null,
+"x": 1441902.7,
+"y": 618440.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "armistead-way-quantril-way",
+"name": null,
+"x": 1440552.3,
+"y": 596392.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "patapsco-ave-fairfield-rd",
+"name": null,
+"x": 1432662.0,
+"y": 570153.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keswick-rd-upland-rd",
+"name": null,
+"x": 1416852.8,
+"y": 613398.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-marmon-ave",
+"name": null,
+"x": 1397341.4,
+"y": 608457.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northwood-dr-witherspoon-rd",
+"name": null,
+"x": 1425725.8,
+"y": 616376.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hoffman-st-valley-st",
+"name": null,
+"x": 1424057.0,
+"y": 597276.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "springlake-way-saint-dunstans-rd-2",
+"name": null,
+"x": 1420892.8,
+"y": 616495.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-albans-way-tunbridge-rd",
+"name": null,
+"x": 1419607.0,
+"y": 615854.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-frederick-rd-fredhilton-pass",
+"name": null,
+"x": 1404977.6,
+"y": 588236.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "franklin-st-smallwood-st",
+"name": null,
+"x": 1410889.2,
+"y": 592721.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hanover-st-potee-st",
+"name": null,
+"x": 1420677.4,
+"y": 578715.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "caton-ave-hilton-st-2",
+"name": null,
+"x": 1405275.5,
+"y": 587580.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-saint-thomas-ave",
+"name": null,
+"x": 1436546.6,
+"y": 606768.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-labyrinth-rd",
+"name": null,
+"x": 1396741.3,
+"y": 618197.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-paul-st-penn-station",
+"name": null,
+"x": 1421369.5,
+"y": 597618.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-cottage-ave",
+"name": null,
+"x": 1409238.6,
+"y": 604998.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-ave-central-ave",
+"name": null,
+"x": 1425284.7,
+"y": 597360.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-stafford-st",
+"name": null,
+"x": 1398779.6,
+"y": 587682.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-holder-ave-2",
+"name": null,
+"x": 1437211.8,
+"y": 611747.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "annapolis-rd-wegworth-ln",
+"name": null,
+"x": 1414614.8,
+"y": 578140.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belvedere-ave-fairlawn-ave",
+"name": null,
+"x": 1401563.5,
+"y": 610339.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "broadway-moyer-st",
+"name": null,
+"x": 1427240.4,
+"y": 592189.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-ken-oak-rd",
+"name": null,
+"x": 1406716.6,
+"y": 616542.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hillsdale-rd-belle-ave",
+"name": null,
+"x": 1399300.0,
+"y": 607486.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-pilgrim-rd",
+"name": null,
+"x": 1433821.9,
+"y": 615612.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gittings-ave-sycamore-rd",
+"name": null,
+"x": 1421953.3,
+"y": 620861.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "callaway-ave-dorchester-rd",
+"name": null,
+"x": 1403424.1,
+"y": 605257.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wyndhurst-ave-boxhill-ln",
+"name": null,
+"x": 1417923.7,
+"y": 614600.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-sheraton-hotel",
+"name": null,
+"x": 1420786.5,
+"y": 591567.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-7th-st",
+"name": null,
+"x": 1426002.8,
+"y": 573250.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moyer-ave-northway-dr",
+"name": null,
+"x": 1441422.1,
+"y": 617462.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "armistead-way-leypold-way",
+"name": null,
+"x": 1439568.6,
+"y": 597894.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northbridge-ave-leo-st",
+"name": null,
+"x": 1434459.3,
+"y": 570337.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keswick-rd-somerset-rd",
+"name": null,
+"x": 1417013.9,
+"y": 610296.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-howard-park-ave",
+"name": null,
+"x": 1398143.0,
+"y": 607951.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "howard-st-marion-st",
+"name": null,
+"x": 1420021.4,
+"y": 591795.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northwood-dr-saint-dunstans-rd",
+"name": null,
+"x": 1425640.7,
+"y": 616572.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hoffman-st-proctor-st",
+"name": null,
+"x": 1423404.9,
+"y": 597239.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "springlake-way-paddington-rd",
+"name": null,
+"x": 1420832.5,
+"y": 614973.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-albans-way-taplow-rd",
+"name": null,
+"x": 1419793.6,
+"y": 617221.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "windsor-mill-rd-mount-holly-st",
+"name": null,
+"x": 1402313.2,
+"y": 599819.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hanover-st-barney-st",
+"name": null,
+"x": 1421318.0,
+"y": 583945.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "erdman-ave-north-point-rd",
+"name": null,
+"x": 1443455.3,
+"y": 595481.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-pelham-ave",
+"name": null,
+"x": 1431045.1,
+"y": 606373.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belair-rd-clifton-park-ter",
+"name": null,
+"x": 1432664.8,
+"y": 602688.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-coleherne-rd",
+"name": null,
+"x": 1396515.8,
+"y": 592460.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-glengyle-ave",
+"name": null,
+"x": 1395504.1,
+"y": 619483.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "key-hwy-boyle-st",
+"name": null,
+"x": 1425084.8,
+"y": 585395.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-boarman-ave",
+"name": null,
+"x": 1406834.4,
+"y": 609243.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-eden-st",
+"name": null,
+"x": 1425758.2,
+"y": 594826.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-harvest-rd",
+"name": null,
+"x": 1413219.2,
+"y": 614407.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "monroe-st-booth-st",
+"name": null,
+"x": 1412275.4,
+"y": 590537.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "university-pkwy-lovegrove-st",
+"name": null,
+"x": 1420641.5,
+"y": 606715.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-colleen-rd-2",
+"name": null,
+"x": 1398771.5,
+"y": 587495.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-herring-run-dr",
+"name": null,
+"x": 1433210.4,
+"y": 614736.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-wilmington-ave",
+"name": null,
+"x": 1406584.3,
+"y": 586000.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-charlcote-rd",
+"name": null,
+"x": 1420272.3,
+"y": 609373.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "broadway-lamley-st",
+"name": null,
+"x": 1427217.3,
+"y": 592673.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-everton-rd",
+"name": null,
+"x": 1406600.2,
+"y": 617069.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "desoto-rd-wilmarco-ave",
+"name": null,
+"x": 1408050.2,
+"y": 584146.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodbourne-ave-herring-run-dr",
+"name": null,
+"x": 1433276.7,
+"y": 615428.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gittings-ave-blackburn-ct",
+"name": null,
+"x": 1421415.3,
+"y": 621011.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "walker-ave-leith-walk",
+"name": null,
+"x": 1428407.4,
+"y": 621007.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-5th-st",
+"name": null,
+"x": 1425061.6,
+"y": 573432.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moyer-ave-glendale-ave",
+"name": null,
+"x": 1442609.0,
+"y": 619724.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "armistead-way-alricks-way",
+"name": null,
+"x": 1440612.6,
+"y": 596226.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northbridge-ave-asiatic-ave",
+"name": null,
+"x": 1434947.6,
+"y": 570471.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keswick-rd-park-ln",
+"name": null,
+"x": 1416787.4,
+"y": 614053.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-granada-ave",
+"name": null,
+"x": 1400861.6,
+"y": 607093.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "howard-st-fairmount-ave",
+"name": null,
+"x": 1420038.3,
+"y": 591400.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hoffman-st-homewood-ave",
+"name": null,
+"x": 1423641.4,
+"y": 597252.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-childs-st",
+"name": null,
+"x": 1429088.0,
+"y": 572205.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-albans-way-saint-dunstans-rd",
+"name": null,
+"x": 1419738.9,
+"y": 616832.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wetheredsville-rd-tucker-ln",
+"name": null,
+"x": 1396122.7,
+"y": 600477.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "elsinore-ave-windsor-mill-rd",
+"name": null,
+"x": 1403401.0,
+"y": 599441.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "perring-pkwy-woodbourne-ave",
+"name": null,
+"x": 1431982.3,
+"y": 614860.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "harford-rd-kentucky-ave",
+"name": null,
+"x": 1430840.1,
+"y": 606170.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gwynns-falls-pkwy-holmes-ave",
+"name": null,
+"x": 1411651.3,
+"y": 601554.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cooks-ln-alson-dr",
+"name": null,
+"x": 1396103.7,
+"y": 592823.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "park-heights-ave-devonshire-dr",
+"name": null,
+"x": 1400330.8,
+"y": 615447.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-oakridge-rd",
+"name": null,
+"x": 1426859.0,
+"y": 607166.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ponca-st-poncabird-pass",
+"name": null,
+"x": 1438766.7,
+"y": 585334.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-rosebank-ave",
+"name": null,
+"x": 1422607.9,
+"y": 618141.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-collington-ave",
+"name": null,
+"x": 1429288.9,
+"y": 595018.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-englewood-rd",
+"name": null,
+"x": 1412767.6,
+"y": 616072.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleet-st-spring-st",
+"name": null,
+"x": 1426273.4,
+"y": 589409.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beechfield-ave-colleen-rd",
+"name": null,
+"x": 1398625.0,
+"y": 586411.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-grindon-ave",
+"name": null,
+"x": 1433852.1,
+"y": 614603.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-jarvis-st",
+"name": null,
+"x": 1408711.5,
+"y": 586910.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "baltimore-st-pine-st",
+"name": null,
+"x": 1417969.7,
+"y": 591085.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greenspring-ave-enslow-ave",
+"name": null,
+"x": 1407230.0,
+"y": 615424.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "desoto-rd-cowan-ave",
+"name": null,
+"x": 1407465.5,
+"y": 584716.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-sycamore-rd",
+"name": null,
+"x": 1421626.0,
+"y": 619714.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "callaway-ave-barrington-rd",
+"name": null,
+"x": 1403696.2,
+"y": 605980.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "walker-ave-clearspring-rd",
+"name": null,
+"x": 1422939.5,
+"y": 620988.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-pine-st",
+"name": null,
+"x": 1417941.2,
+"y": 591485.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "chesapeake-ave-4th-st",
+"name": null,
+"x": 1424540.1,
+"y": 573390.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moyer-ave-chesley-ave",
+"name": null,
+"x": 1441758.1,
+"y": 618080.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northbridge-ave-4th-ave",
+"name": null,
+"x": 1434260.3,
+"y": 570011.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keswick-rd-overhill-rd",
+"name": null,
+"x": 1417034.8,
+"y": 609955.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-eldorado-ave",
+"name": null,
+"x": 1400117.7,
+"y": 607157.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "howard-st-clay-st",
+"name": null,
+"x": 1419992.5,
+"y": 592265.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northwood-dr-marble-hall-rd",
+"name": null,
+"x": 1426480.0,
+"y": 612849.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodlea-ave-plainfield-ave",
+"name": null,
+"x": 1438843.1,
+"y": 606379.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-albans-way-enfield-rd",
+"name": null,
+"x": 1419555.9,
+"y": 615494.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "denview-way-frankford-estates-dr",
+"name": null,
+"x": 1443499.0,
+"y": 602424.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "perring-pkwy-hillenwood-rd",
+"name": null,
+"x": 1431479.4,
+"y": 614451.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "orleans-st-port-st",
+"name": null,
+"x": 1430403.7,
+"y": 593517.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gwynns-falls-pkwy-ellamont-st",
+"name": null,
+"x": 1405347.6,
+"y": 600248.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "pratt-st-constellation-way",
+"name": null,
+"x": 1423972.8,
+"y": 590299.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northern-pkwy-birchwood-ave",
+"name": null,
+"x": 1436542.7,
+"y": 619214.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-36th-st",
+"name": null,
+"x": 1426830.9,
+"y": 606668.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-simms-ave",
+"name": null,
+"x": 1435811.0,
+"y": 607685.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-hutchins-ave",
+"name": null,
+"x": 1422614.6,
+"y": 618616.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-ajax-st",
+"name": null,
+"x": 1424268.3,
+"y": 594741.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-mattfeldt-ave",
+"name": null,
+"x": 1412034.4,
+"y": 618614.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-paul-st-pleasant-st",
+"name": null,
+"x": 1421689.8,
+"y": 592745.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-elsrode-ave",
+"name": null,
+"x": 1435143.4,
+"y": 614223.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-catherine-st",
+"name": null,
+"x": 1410414.7,
+"y": 587667.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "charles-st-convention-center",
+"name": null,
+"x": 1421344.1,
+"y": 589626.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-harford-rd-hemlock-ave",
+"name": null,
+"x": 1437193.2,
+"y": 617241.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "athol-ave-old-frederick-rd",
+"name": null,
+"x": 1400381.7,
+"y": 590705.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mannasota-ave-shannon-dr",
+"name": null,
+"x": 1435807.9,
+"y": 603937.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleetwood-ave-rosemont-ave",
+"name": null,
+"x": 1444041.7,
+"y": 615837.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-prescott-ave",
+"name": null,
+"x": 1421885.3,
+"y": 619638.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-stoddard-aly",
+"name": null,
+"x": 1417828.5,
+"y": 595594.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "walker-ave-castle-dr",
+"name": null,
+"x": 1423399.4,
+"y": 621191.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fayette-st-amity-st",
+"name": null,
+"x": 1416175.2,
+"y": 591393.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "6th-st-chesapeake-ave",
+"name": null,
+"x": 1425558.9,
+"y": 573399.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "old-frederick-rd-maple-wood-dr",
+"name": null,
+"x": 1399255.5,
+"y": 591693.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "parkside-dr-harcourt-rd",
+"name": null,
+"x": 1433974.9,
+"y": 607026.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fairfield-rd-chesapeake-ave",
+"name": null,
+"x": 1431563.8,
+"y": 572160.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "keswick-rd-oakdale-rd",
+"name": null,
+"x": 1416921.2,
+"y": 612775.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-cadillac-ave",
+"name": null,
+"x": 1396120.3,
+"y": 609586.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-ave-litchfield-ave",
+"name": null,
+"x": 1403311.2,
+"y": 611207.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northwood-dr-evesham-ave",
+"name": null,
+"x": 1425833.2,
+"y": 617219.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "newkirk-st-holabird-ave",
+"name": null,
+"x": 1438100.2,
+"y": 584831.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodlea-ave-blueridge-ave",
+"name": null,
+"x": 1438316.8,
+"y": 606942.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "key-ave-rockwood-ave",
+"name": null,
+"x": 1402911.3,
+"y": 616519.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "thoms-rd-hawkins-point-rd",
+"name": null,
+"x": 1438812.7,
+"y": 559490.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "denview-way-force-rd",
+"name": null,
+"x": 1443711.9,
+"y": 603017.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "perring-pkwy-heathfield-rd",
+"name": null,
+"x": 1430677.3,
+"y": 613661.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "orleans-st-hargrove-aly",
+"name": null,
+"x": 1421802.4,
+"y": 593087.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lombard-st-janney-st",
+"name": null,
+"x": 1436618.5,
+"y": 592112.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cedonia-ave-sinclair-ln",
+"name": null,
+"x": 1444063.9,
+"y": 605044.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "33rd-st-westerwald-ave",
+"name": null,
+"x": 1424047.7,
+"y": 605435.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edison-hwy-oliver-st",
+"name": null,
+"x": 1433173.4,
+"y": 598170.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-35th-st",
+"name": null,
+"x": 1426828.8,
+"y": 606377.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-harcourt-rd",
+"name": null,
+"x": 1435334.6,
+"y": 608750.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-halwyn-ave",
+"name": null,
+"x": 1422624.6,
+"y": 617390.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "madison-st-aisquith-st",
+"name": null,
+"x": 1424984.7,
+"y": 594787.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-fallshill-dr",
+"name": null,
+"x": 1414448.9,
+"y": 609632.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleet-st-dallas-st",
+"name": null,
+"x": 1426691.6,
+"y": 589441.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "falls-rd-clarks-hill",
+"name": null,
+"x": 1411900.8,
+"y": 619325.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "saint-paul-st-franklin-st",
+"name": null,
+"x": 1421656.0,
+"y": 593324.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-corse-ave",
+"name": null,
+"x": 1438374.9,
+"y": 609984.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "wilkens-ave-addison-st",
+"name": null,
+"x": 1412615.3,
+"y": 588637.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "greene-st-saratoga-st",
+"name": null,
+"x": 1418776.7,
+"y": 592449.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "waterview-ave-cherry-hill-rd",
+"name": null,
+"x": 1416316.0,
+"y": 579658.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fort-armistead-rd-dock-rd",
+"name": null,
+"x": 1441882.7,
+"y": 561695.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mannasota-ave-kenyon-ave",
+"name": null,
+"x": 1435133.3,
+"y": 603496.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleetwood-ave-cedonia-ave",
+"name": null,
+"x": 1444447.3,
+"y": 615704.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "annapolis-rd-clare-st",
+"name": null,
+"x": 1416650.3,
+"y": 583061.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-northwood-dr",
+"name": null,
+"x": 1425296.6,
+"y": 619537.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "dolphin-st-shields-pl",
+"name": null,
+"x": 1416747.6,
+"y": 594501.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hollins-ferry-rd-puget-st",
+"name": null,
+"x": 1413772.4,
+"y": 581377.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankfurst-ave-vera-st",
+"name": null,
+"x": 1432226.5,
+"y": 573890.2,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-theodore-ave",
+"name": null,
+"x": 1439922.3,
+"y": 614902.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "stokes-dr-wildwood-pkwy",
+"name": null,
+"x": 1401817.6,
+"y": 595680.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "parkside-dr-brehms-ln",
+"name": null,
+"x": 1436533.7,
+"y": 603846.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gusryan-st-hudson-st",
+"name": null,
+"x": 1442361.6,
+"y": 589217.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sipple-ave-woodlea-ave",
+"name": null,
+"x": 1439447.9,
+"y": 605642.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "belle-ave-bowers-ave",
+"name": null,
+"x": 1396563.7,
+"y": 609286.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-ave-linden-heights-ave",
+"name": null,
+"x": 1402368.7,
+"y": 610501.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "northwood-dr-cameron-rd",
+"name": null,
+"x": 1426305.7,
+"y": 615813.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "woodlea-ave-anthony-ave",
+"name": null,
+"x": 1438538.5,
+"y": 606712.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "gilray-dr-ailsa-ave",
+"name": null,
+"x": 1432572.3,
+"y": 613743.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "talbot-rd-queen-anne-rd",
+"name": null,
+"x": 1399803.5,
+"y": 601130.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "clinton-st-mertens-ave",
+"name": null,
+"x": 1434531.6,
+"y": 581470.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "perring-pkwy-burnwood-rd",
+"name": null,
+"x": 1431078.7,
+"y": 614069.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "haven-st-baltimore-st",
+"name": null,
+"x": 1436063.3,
+"y": 592505.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cedonia-ave-cedgate-rd",
+"name": null,
+"x": 1444260.1,
+"y": 605414.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "cold-spring-ln-wabash-ave-2",
+"name": null,
+"x": 1404941.6,
+"y": 608533.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "edison-hwy-elmley-ave",
+"name": null,
+"x": 1433187.5,
+"y": 601370.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "the-alameda-30th-st",
+"name": null,
+"x": 1427274.3,
+"y": 604301.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "moravia-rd-cedarhurst-rd",
+"name": null,
+"x": 1434423.8,
+"y": 610560.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "york-rd-cording-ave",
+"name": null,
+"x": 1422621.2,
+"y": 617526.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mcclean-blvd-pentland-dr",
+"name": null,
+"x": 1434724.0,
+"y": 620370.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "echodale-ave-catalpha-rd",
+"name": null,
+"x": 1434160.7,
+"y": 614532.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "aisquith-st-oliver-st",
+"name": null,
+"x": 1424855.9,
+"y": 597715.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "haven-st-foster-ave",
+"name": null,
+"x": 1436228.6,
+"y": 589603.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "mannasota-ave-dudley-ave",
+"name": null,
+"x": 1435365.4,
+"y": 603647.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "fleetwood-ave-brook-ave",
+"name": null,
+"x": 1443636.1,
+"y": 615972.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hamburg-st-paca-st",
+"name": null,
+"x": 1418047.0,
+"y": 587986.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "lake-ave-meadowood-rd",
+"name": null,
+"x": 1419024.6,
+"y": 620118.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "hollins-ferry-rd-huron-st",
+"name": null,
+"x": 1413632.6,
+"y": 581651.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "frankfurst-ave-frankchilds-ave",
+"name": null,
+"x": 1427135.3,
+"y": 574231.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "glenmore-ave-sefton-ave",
+"name": null,
+"x": 1439044.5,
+"y": 615210.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "preston-st-luzerne-ave",
+"name": null,
+"x": 1430806.3,
+"y": 597265.3,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "winans-way-briarclift-rd",
+"name": null,
+"x": 1396800.3,
+"y": 594083.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "rogers-ave-cross-country-blvd",
+"name": null,
+"x": 1407430.6,
+"y": 616305.1,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "sipple-ave-vogt-ave",
+"name": null,
+"x": 1439013.4,
+"y": 605222.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "taney-rd-strathmore-ave",
+"name": null,
+"x": 1402213.1,
+"y": 618817.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "garrison-ave-cordelia-ave",
+"name": null,
+"x": 1403000.4,
+"y": 610961.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ailsa-ave-plymouth-rd",
+"name": null,
+"x": 1432749.5,
+"y": 613762.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "southern-ave-catalpha-rd",
+"name": null,
+"x": 1433126.1,
+"y": 612083.2,
+"split": "tune",
+"kind": null
 }
 ]
