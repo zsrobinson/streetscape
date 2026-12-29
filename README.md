@@ -49,9 +49,9 @@ is documented in `src/lib/types.ts`.
 
 ## How accurate is it?
 
-Every layout starts with an automatic reading. At 1,972 intersections, including every traffic signal and nearly
-every place with a bike or bus lane, a vision model then read each street one at a time from the enlarged photo, and that reading is used instead. The app
-labels those streets "Read up close".
+Every layout starts with an automatic reading. At 1,948 intersections, including nearly every
+traffic signal and nearly every place with a bike or bus lane, a vision model then read each street one at a time from
+the enlarged photo, and that reading is used instead. The app labels those streets "Read up close".
 
 As an overall check, 72 intersections that had not been checked before (40 signals and 32 others, picked at random)
 were compared with the photo street by street, again by a vision model. This was before the last 595 intersections were

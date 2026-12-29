@@ -28,7 +28,7 @@ def problems(s):
         if any(x["w"] < 6.5 or x["w"] > 20 for x in st if x["k"] == "parking"):
             yield "odd parking width", at
         d = {x.get("d") for x in mv}
-        if l["flow"] and d - {l["flow"]}:
+        if l["flow"] and {x.get("d") for x in mv if (x["k"], x.get("d")) != ("turn", "both")} - {l["flow"]}:   # a centre turn lane is shared
             yield "lane against a one-way street", at
         if not l["flow"] and "both" not in d and not {"in", "out"} <= d:
             yield "two-way street missing a direction", at
