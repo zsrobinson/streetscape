@@ -231,12 +231,15 @@ def no_overlap(legs):
 
 
 def plain(l):
-    """No centre line painted. Of the streets read up close, 96% of the quiet, narrow ones where no yellow was found had none"""
+    """No centre line painted. Fits 85% of the streets read up close on which the photo reader found no yellow"""
     if l["flow"]:
         return False
     if l.get("read") and "centre" in l:
         return not l["centre"]
-    return l["width"] < 42 and (l["aadt"] or {}).get("n", 0) <= 3000 and not any(m["k"] == "y" for m in l["marks"])
+    if any(m["k"] == "y" for m in l["marks"]):       # 98% of these had one
+        return False
+    lanes = sum(s["k"] in ("drive", "turn", "bus") for s in l["strips"])
+    return lanes < 3 and l["width"] < 60 and (l["width"] < 36 or (l["aadt"] or {}).get("n", 0) <= 5000)
 
 
 def far_half(city, l, J):
