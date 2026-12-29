@@ -37,6 +37,8 @@ export interface Leg {
   plain?: true
   /** lines between lanes that nobody has painted, by the strip to their left */
   bare?: number[]
+  /** where parking begins along the left and right curb, feet up the street, when paint or planters hold it back from the corner */
+  park?: [number, number]
   sure: Sure
   /** what the layout is based on, in plain words */
   why: string[]

@@ -12,7 +12,7 @@ import { Tree } from './symbols'
 
 /** How far up each street the bump-outs beside it reach, so parking starts after them. */
 function clearance(site: Site, items: Item[], fs: Frame[]) {
-  const out = fs.map(() => ({ left: 0, right: 0 }))
+  const out = fs.map((_, i) => ({ left: site.legs[i].park?.[0] ?? 0, right: site.legs[i].park?.[1] ?? 0 }))
   for (const it of items) {
     if (it.kind !== 'bump' || !site.corners[it.corner]?.ok) continue
     const c = site.corners[it.corner]
