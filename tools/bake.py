@@ -27,6 +27,7 @@ TO_WM = Transformer.from_crs(2248, 3857, always_xy=True)
 DATUM = (-0.6, 2.75)
 OUT = os.environ.get("OUT") or os.path.join(ROOT, "public", "data")
 NEW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_streets.json")))
+MORE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "more_streets.json")))
 FIXES = os.path.join(ROOT, "tools", "intersections.json")
 HALF = 210.0
 CURB_YEAR = "2000 to 2008"
@@ -274,6 +275,12 @@ def geometry(city, J):
     """Pavement, streets and corners of one junction, in state plane feet."""
     ac = J.area.centroid
     cx, cy = ac.x, ac.y
+    # streets and entrances the city has no line for at all, found on OpenStreetMap and measured on the photo
+    for e in MORE:
+        if math.dist(e["at"], (cx, cy)) < 5 and not any(l["seg"] == -1 and l["line"] == e["line"] for l in J.legs):
+            line = LineString(e["line"])
+            J.legs.append(dict(seg=-1, end=0, name=e["name"], key=next((l["key"] for l in J.legs if l["name"] == e["name"]), e["name"].upper()), speed=None, cls=None, flow=None if e["flow"] == "two" else e["flow"], drivable=None, ramp=False,
+                               block=line.length, piece=line, whole=line, line=e["line"], curbs=e["curbs"], added=True))
     reach = max([HALF] + [min(330.0, math.hypot(l["piece"].coords[0][0] - cx, l["piece"].coords[0][1] - cy) + 150.0) for l in J.legs])
     bb = (cx - reach, cy - reach, cx + reach, cy + reach)
     near = city.pave.near(box(*bb), 40)
@@ -289,7 +296,7 @@ def geometry(city, J):
             road = unary_union([road.buffer(0)] + [make_valid(g).buffer(0.5) for g in lanes_ if g.distance(p) < 0.5])
     # paved streets the city's curb map lacks, measured on the photo: feet left and right of the centreline, looking up the street
     for l in J.legs:
-        n = next((n for n in NEW if n["name"] == l["name"] and l["piece"].distance(Point(n["at"])) < 3), None)
+        n = l if l["seg"] == -1 else next((n for n in NEW if n["name"] == l["name"] and l["piece"].distance(Point(n["at"])) < 3), None)
         if n:
             l["added"] = True
             c = list(l["piece"].coords); h = heading(l["piece"], 10)
@@ -366,6 +373,9 @@ def geometry(city, J):
     legs = sorted(legs, key=lambda l: math.atan2(l["at"][0] - cx, l["at"][1] - cy))      # clockwise, starting from the south
     if len(legs) < 3 or len({l["key"] for l in legs}) < 2:
         return None
+    late = [m["whole"] for m in J.legs if m["seg"] == -1]
+    for l in legs:
+        l["late"] = any(w.distance(Point(l["at"])) < 8 for w in late)
     names = place_names(legs)        # before any width is corrected, so links keep working
     road = closeup.curbs(J, legs, road)
     apart = no_overlap(legs)         # corrected widths can show that two lines were one street
@@ -463,7 +473,7 @@ def place_names(legs):
     for l in legs:
         k = l["name"]
         # a street we added must not rename the intersection: people already have its link
-        r = (8 if l["ramp"] or l.get("added") else rank.get((l["cls"] or "").strip(), 3), -l["width"])
+        r = (8.5 if l.get("late") else 8 if l["ramp"] or l.get("added") else rank.get((l["cls"] or "").strip(), 3), -l["width"])
         by[k] = min(by.get(k, (9, 0)), r)
     names = sorted(by, key=lambda k: by[k])
     # "E Biddle St" and "W Biddle St" at a dividing line read better as one name
@@ -491,6 +501,10 @@ def bake(city, J, slug, name, fix=None, photo=True):
     ctx = lanes.Context(city, J, legs, road, img)
     for i, l in enumerate(legs):
         l["geo_cross"] = crossing_line(road, legs, corners, i)
+        if l["seg"] == -1:       # its line starts at its own mouth, so nobody crosses it on the other side of the junction
+            a, b = l["geo_cross"]; (x, y), d = l["exit"], l["dir"]
+            if (a[0] + b[0] - 2 * x) * d[0] + (a[1] + b[1] - 2 * y) * d[1] < -16:
+                n = (d[1], -d[0]); l["geo_cross"] = snap_cross(road, *((x + d[0] * 4 + n[0] * o, y + d[1] * 4 + n[1] * o) for o in (l["lo"], l["hi"])))
     lanes.read(ctx, snap_cross)
     for l in legs:
         band = None if l["open"] else lanes.track_band(l, city.rails.near(l["piece"], 60))

@@ -219,6 +219,8 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
                 l["cross"] = x[1]; l["marked"] = True
             elif x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 220 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
                 moves.append((l, x[1]))
+            elif x[0] == "none" and l["seg"] == -1:
+                l["cross"] = l["geo_cross"]
             l["xw"] = x[0]; l["xw_sure"] = 3 if easy or g.get("xw_line") or g.get("xw_seen") else 2
     # crosswalks the automatic reader found: same place, but turned to follow the paint
     for i, l in enumerate(legs):

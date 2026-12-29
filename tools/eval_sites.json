@@ -23814,5 +23814,117 @@
 "y": 612083.2,
 "split": "tune",
 "kind": null
+},
+{
+"slug": "37th-st-chestnut-ave",
+"name": null,
+"x": 1417128.3,
+"y": 607040.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "light-st-heath-st",
+"name": null,
+"x": 1422307.0,
+"y": 584388.4,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ridge-ave-armstrong-ave",
+"name": null,
+"x": 1394489.3,
+"y": 614280.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "riggs-ave-bruce-st",
+"name": null,
+"x": 1412679.4,
+"y": 595399.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "30th-st-fox-st",
+"name": null,
+"x": 1418844.3,
+"y": 603379.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "beason-st-cooksie-st",
+"name": null,
+"x": 1427959.6,
+"y": 584673.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "buchanan-ave-medfield-ave",
+"name": null,
+"x": 1413794.3,
+"y": 609311.5,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "ramsay-st-wilkens-ave-2",
+"name": null,
+"x": 1413447.5,
+"y": 588944.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "warren-ave-battery-ave",
+"name": null,
+"x": 1422790.0,
+"y": 587438.8,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "milton-ave-lanvale-st",
+"name": null,
+"x": 1430335.5,
+"y": 598785.7,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "regional-inst-children-adolescents-2-regional-inst-children-adolescents-3",
+"name": null,
+"x": 1396946.3,
+"y": 586139.6,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "roselawn-ave-fair-oaks-ave",
+"name": null,
+"x": 1435106.2,
+"y": 616407.0,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "centennial-way-western-way",
+"name": null,
+"x": 1413353.9,
+"y": 612783.9,
+"split": "tune",
+"kind": null
+},
+{
+"slug": "federal-st-barclay-st",
+"name": null,
+"x": 1422487.5,
+"y": 597962.8,
+"split": "tune",
+"kind": null
 }
 ]

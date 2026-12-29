@@ -52,31 +52,36 @@ is documented in `src/lib/types.ts`.
 
 ## How accurate is it?
 
-Every layout starts with an automatic reading. At 2,952 intersections, including nearly every
+Every layout starts with an automatic reading. At 2,965 intersections, including nearly every
 traffic signal, nearly every place with a bike or bus lane, and the main-road streets the automatic reading was unsure of,
 a vision model then read those streets one at a time from the enlarged photo, and that reading is used instead. The app
-labels those 10,158 streets "Read up close".
+labels those 10,287 streets "Read up close".
 
 The more complicated of them, some 5,400 at 1,554 intersections, were then compared a second time with the
 finished drawing beside the photo, which corrected 776 of them.
 
-As an overall check after that, 100 intersections that no earlier check had used (64 signals and 36 others, picked at
-random) were compared with the photo street by street, again by a vision model:
+Another 2,362 streets the automatic reading was unsure of, mostly on main roads, were then read too: 1,160 were
+confirmed, 893 corrected or removed, and 309 stay marked as uncertain because the photo does not show enough.
+
+As an overall check after all that, 100 intersections that no earlier check had used (40 signals, 36 places from that last
+round and 24 others, picked at random within each group) were compared with the photo street by street, again by a vision
+model:
 
 | Label in the app | Lanes right | Right or nearly | Crosswalk right |
 | --- | --- | --- | --- |
-| Read up close (279 streets that could be judged) | 89% | 97% | 97% |
-| Matches the photo (80) | 89% | 94% | 98% |
-| Likely right (23) | 83% | 91% | 79% |
-| A guess (31) | 58% | 71% | 90% |
+| Read up close (269 streets that could be judged) | 85% | 94% | 96% |
+| Matches the photo (87) | 90% | 95% | 96% |
+| Likely right (32) | 81% | 84% | 97% |
+| A guess (9, and 11 more the photo could not settle) | 8 of 9 | 8 of 9 | 17 of 20 |
 
-A few more streets were missing from the drawings altogether. "Nearly" means a line a few feet off or a turn arrow that
-was missed. Streets read up close are the harder ones: big, divided and signalled. Two earlier checks on other
-intersections gave 84% and 86% for them. The steps are small enough to be partly chance.
+Six more streets, two of them alleys, were missing from the drawings altogether. "Nearly" means a line a few feet off or a turn
+arrow that was missed. Streets read up close are the harder ones: big, divided and signalled. Three earlier checks on
+other intersections gave 84%, 86% and 89% for them, so the differences between rounds are partly chance: expect about one
+in seven of these streets to have something wrong, and one in twenty to be plainly wrong.
 
-Because "A guess" did so badly, the 2,362 streets with that label on main roads, and the other uncertain ones beside
-them, were then read up close too: 1,160 were confirmed, 893 corrected or removed, and 309 stay marked as uncertain because
-the photo does not show enough. The table is from before that.
+What the last two checks found was then corrected (109 streets), along with a fault in the app that drew some lanes at a
+slant near the corner, and about 100 missing streets and entrances at signals were added. The table is from before all
+of that.
 
 The automatic reading alone is scored on 217 streets at 60 intersections that were kept out of all fitting:
 
@@ -101,7 +106,9 @@ Known limits:
 - The city's curb data dates from 2000 to 2008. Newer bump-outs, plazas and closed lanes are missing
   except at intersections that were read up close, or added in `tools/intersections.json`.
 - Some second roadways, slip lanes and streets under viaducts are missing or badly drawn. 31 streets the curb map lacks
-  were measured on the photo and added in `tools/new_streets.json`; a few more are still missing.
+  were measured on the photo and added in `tools/new_streets.json`, and about 100 streets and entrances at traffic signals that
+  the city has no usable line for were found with OpenStreetMap and added in `tools/more_streets.json`. A few more are
+  still missing, mostly where a bridge hides them.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
 - Lanes follow a bend all together, and only where the curbs or enough paint show it. A few sharply curving streets are
   still drawn straight, and a cycle track that runs behind a bus island is not followed.
