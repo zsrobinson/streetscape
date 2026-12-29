@@ -40,6 +40,8 @@ Maryland's own tile cache.
 4. Weighs that against the records (OpenStreetMap lanes and bike lanes, parking meters, state traffic
    counts) to pick the likeliest lane layout, with a probability (`layout.py`, `lanes.py`).
 5. Finds painted crosswalks, and which kind, from the photo (`crossings.py`).
+6. Puts the close readings in place where there are any (`closeup.py`), then slides the lanes along the street to follow
+   the paint and ends short centre lines where they end (`bend.py`).
 
 Coordinates in the output are feet, x east and y south of the intersection's center.
 
@@ -53,19 +55,26 @@ Every layout starts with an automatic reading. At 1,948 intersections, including
 traffic signal and nearly every place with a bike or bus lane, a vision model then read each street one at a time from
 the enlarged photo, and that reading is used instead. The app labels those streets "Read up close".
 
-As an overall check, 72 intersections that had not been checked before (40 signals and 32 others, picked at random)
-were compared with the photo street by street, again by a vision model. This was before the last 595 intersections were
-read up close:
+The more complicated of those streets, some 5,400 at 1,554 intersections, were then compared a second time with the
+finished drawing beside the photo, which corrected 776 of them.
+
+As an overall check after that, 100 intersections that no earlier check had used (64 signals and 36 others, picked at
+random) were compared with the photo street by street, again by a vision model:
 
 | Label in the app | Lanes right | Right or nearly | Crosswalk right |
 | --- | --- | --- | --- |
-| Read up close (161 streets that could be judged) | 84% | 94% | 99% |
-| Matches the photo (62) | 90% | 97% | 98% |
-| Likely right (32) | 75% | 91% | 97% |
-| A guess (17) | 59% | 65% | 95% |
+| Read up close (297 streets that could be judged) | 86% | 95% | 99% |
+| Matches the photo (65) | 89% | 92% | 94% |
+| Likely right (36) | 86% | 94% | 94% |
+| A guess (23) | 70% | 74% | 92% |
 
-One more street was missing from the drawings altogether. "Nearly" means a line a few feet off or a turn arrow that
-was missed. Streets read up close are the harder ones: big, divided and signalled.
+Two more streets were missing from the drawings altogether. "Nearly" means a line a few feet off or a turn arrow that
+was missed. Streets read up close are the harder ones: big, divided and signalled. The same check before the second
+comparison gave 84% for them, on other intersections, so the gain is within what chance could do.
+
+About ten of the 43 streets that were not quite right had the same cause: lanes measured 45 feet up the street were drawn
+along the city's centreline, which can run a few degrees off the paint. `tools/bend.py` now slides the lines to where the
+photo shows paint. The table is from before that.
 
 The automatic reading alone is scored on 217 streets at 60 intersections that were kept out of all fitting:
 
@@ -89,10 +98,11 @@ Known limits:
 
 - The city's curb data dates from 2000 to 2008. Newer bump-outs, plazas and closed lanes are missing
   except at intersections that were read up close, or added in `tools/intersections.json`.
-- Some second roadways, slip lanes and streets under viaducts are missing or badly drawn.
+- Some second roadways, slip lanes and streets under viaducts are missing or badly drawn. 31 streets the curb map lacks
+  were measured on the photo and added in `tools/new_streets.json`; a few more are still missing.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
-- Lanes are drawn straight. Where they curve through a junction, or a cycle track runs behind a bus island, the
-  drawing does not follow.
+- Lanes follow a bend only where enough paint is visible, and all of them together. A cycle track that runs behind a bus
+  island is not followed.
 - An empty curb with no markings may or may not be a parking lane. Those are marked as less certain.
 
 It produces sketches for conversation, not engineering drawings.
