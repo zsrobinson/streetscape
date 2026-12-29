@@ -86,6 +86,15 @@ test('a refuge splits the crossing', () => {
   assert.deepEqual(w.parts.map(Math.round), [35])
 })
 
+test('a crossing is measured between the curbs, even where its ends reach past them', () => {
+  const l = { ...leg(40), exit: [0, 0], line: [[0, 0], [0, -150]], run: 150, cross: [[-20, -10], [20, -10]] }
+  const f = makeFrame(l)
+  const strips = [D('in', 20), D('out', 20)]
+  const road = (w) => [{ outer: [[-w / 2, -60], [w / 2, -60], [w / 2, 60], [-w / 2, 60]], holes: [] }]
+  assert.deepEqual(measure(f, strips, [], road(26)).parts.map(Math.round), [26])
+  assert.deepEqual(measure(f, strips, [], road(60)).parts.map(Math.round), [40])
+})
+
 test('frames measure back what they place', () => {
   const l = { ...leg(40), exit: [0, 0], line: [[0, 0], [10, -80], [40, -150]], run: 150, cross: [[-20, -10], [20, -14]] }
   const f = makeFrame(l)

@@ -75,8 +75,12 @@ export const Layer = memo(function Layer({ uid, site, design, view, backdrop }: 
       <clipPath id={`${uid}-road`}>
         <path d={site.road.map(polyD).join('')} clipRule="evenodd" />
       </clipPath>
+      {/* lane lines and crosswalks stop where a bump-out or drawn area begins */}
+      <clipPath id={`${uid}-open`}>
+        <path d={`M-2000-2000H2000V2000H-2000Z${shapes.map(({ o }) => pathD(o.poly, true)).join('')}`} clipRule="evenodd" />
+      </clipPath>
       {photo && <path d={site.curbs.map((c) => pathD(c)).join('')} fill="none" stroke={C.white} strokeOpacity={0.55} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />}
-      <g clipPath={`url(#${uid}-road)`}>
+      <g clipPath={`url(#${uid}-road)`}><g clipPath={`url(#${uid}-open)`}>
         {site.legs.map((leg, i) => {
           const v = legView(leg, design, view)
           const plan = view === 'proposed' ? design.plan?.[leg.id] : undefined
@@ -84,7 +88,7 @@ export const Layer = memo(function Layer({ uid, site, design, view, backdrop }: 
           const look: Look = !photo ? 'plan' : plan?.strips ? 'full' : 'light'
           return <Street key={leg.id} uid={uid} frame={fs[i]} strips={v.strips} xw={v.xw} look={look} freshWalk={!!(plan?.xw || plan?.cross) && v.xw !== 'none'} stops={site.control === 'signal' || leg.stop} clear={clear[i]} />
         })}
-      </g>
+      </g></g>
       {shapes.map(({ it, o }) => <ItemShape key={it.id} it={it} o={o} faint={photo && it.built} />)}
     </g>
   )

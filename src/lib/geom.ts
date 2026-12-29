@@ -205,7 +205,7 @@ export function inside(ring: Pt[], p: Pt) {
 }
 
 /** Where a line (point c, unit direction n) crosses a set of closed rings, as sorted distances along n. */
-function lineCuts(rings: Pt[][], c: Pt, n: Pt): number[] {
+export function lineCuts(rings: Pt[][], c: Pt, n: Pt): number[] {
   const out: number[] = []
   const m: Pt = [-n[1], n[0]]
   for (const ring of rings) {

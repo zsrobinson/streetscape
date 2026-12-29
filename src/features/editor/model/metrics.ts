@@ -1,5 +1,5 @@
 import type { Design, Item, Leg, Pt, Site, Strip, View } from '../../../lib/types.ts'
-import { crossingParts, dist, dot, polyArea, sub } from '../../../lib/geom.ts'
+import { crossingParts, dist, dot, lineCuts, polyArea, sub } from '../../../lib/geom.ts'
 import { legView, limits } from '../../../lib/lanes.ts'
 import { at, crossingAt, makeFrame, type Frame } from './frame.ts'
 import { outline } from './items.ts'
@@ -40,8 +40,23 @@ export function safeSpans(f: Frame, strips: Strip[]): [number, number][] {
   })
 }
 
-export function measure(f: Frame, strips: Strip[], polys: Pt[][]): Crossing {
-  const parts = crossingParts(f.a, f.b, polys, safeSpans(f, strips))
+/** Where a crossing starts or ends on the sidewalk, because the street is narrower at the corner than further up. */
+function beyondCurb(f: Frame, road: Site['road']): [number, number][] {
+  const cuts = lineCuts(road.flatMap((r) => [r.outer, ...r.holes]), f.a, f.u)
+  const length = dist(f.a, f.b)
+  const inside = (x: number) => cuts.filter((c) => c <= x).length % 2 === 1
+  // more than a bump-out's depth is a hole in the pavement data, not a sidewalk
+  const far = Math.min(14, length / 2)
+  const first = cuts.find((c) => c > 2 && c < far)
+  const last = cuts.findLast((c) => c < length - 2 && c > length - far)
+  return [
+    ...(first !== undefined && !inside(0) && !inside(first - 0.1) ? [[0, first] as [number, number]] : []),
+    ...(last !== undefined && !inside(length) && !inside(last + 0.1) ? [[last, length] as [number, number]] : []),
+  ]
+}
+
+export function measure(f: Frame, strips: Strip[], polys: Pt[][], road: Site['road'] = []): Crossing {
+  const parts = crossingParts(f.a, f.b, polys, [...safeSpans(f, strips), ...beyondCurb(f, road)])
   const longest = Math.max(0, ...parts)
   const total = parts.reduce((a, b) => a + b, 0)
   return { parts, longest, total, seconds: Math.round(longest / WALK_SPEED) }
@@ -69,8 +84,8 @@ export function stats(site: Site, d: Design): Stats {
   const fNow = frames(site, d, 'existing')
   const fNext = frames(site, d, 'proposed')
   const legs = site.legs.map((leg, i) => ({
-    now: measure(fNow[i], legView(leg, d, 'existing').strips, was),
-    next: measure(fNext[i], legView(leg, d, 'proposed').strips, will),
+    now: measure(fNow[i], legView(leg, d, 'existing').strips, was, site.road),
+    next: measure(fNext[i], legView(leg, d, 'proposed').strips, will, site.road),
   }))
   const counted = legs.filter((l) => l.now.longest > 1)
   const shorter = counted.length ? counted.reduce((n, l) => n + 1 - l.next.longest / l.now.longest, 0) / counted.length : 0

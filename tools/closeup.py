@@ -60,7 +60,7 @@ def curbs(J, legs, road):
         if abs(sum(s["w"] for s in g["strips"]) - (hi - lo)) > 2 or not 9 < hi - lo < 115 or max(abs(lo - l["lo"]), abs(hi - l["hi"])) < 2.5 and abs(hi - lo - l["width"]) < 2.5:
             continue
         for new, old, side in ((lo, l["lo"], -1), (hi, l["hi"], 1)):
-            if 2.5 < (new - old) * side < 14:                      # further out than on file: there is pavement the file lacks
+            if 2.5 < (new - old) * side < 21:                      # further out than on file: there is pavement the file lacks
                 a = l["piece"].parallel_offset(abs(new), "right" if new > 0 else "left"); b = l["piece"].parallel_offset(abs(old) - 1, "right" if old > 0 else "left")
                 if a.geom_type == b.geom_type == "LineString" and new * old > 0:
                     A, B = list(a.coords), list(b.coords)
@@ -68,6 +68,7 @@ def curbs(J, legs, road):
                         B = B[::-1]
                     band = Polygon(A + B[::-1]).buffer(0)
                     road = road.union(band)
+                    road = road.union(road.buffer(1.5).buffer(-1.5).intersection(band.buffer(3)))      # no slivers where it meets the pavement on file
         l.update(was=(l["lo"], l["hi"]), lo=lo, hi=hi, width=hi - lo)
     return road
 
@@ -140,6 +141,15 @@ def _place(l, at, snap, road):
     return [P, Q] if 0.75 * L < math.dist(P, Q) < 1.4 * L else [p, q]
 
 
+def settle(l, g):
+    """Distances up the street were counted from where it met the intersection when it was read. Where that point has moved since, count from the new one."""
+    m = g.get("mouth") or l["exit"]; by = (m[0] - l["exit"][0]) * l["dir"][0] + (m[1] - l["exit"][1]) * l["dir"][1]
+    if abs(by) < 2:
+        return g
+    add = lambda v: [e + by if isinstance(e, (int, float)) else e for e in v] if v else v
+    return dict(g, xw_at=add(g.get("xw_at")), xw_ends=add(g.get("xw_ends")), bump={k: [v[0], v[1] + by] if isinstance(v, list) else v for k, v in g["bump"].items()} if g.get("bump") else g.get("bump"))
+
+
 def crossing(l, g, base, snap, road, img=None):
     """The crosswalk as read: its kind, and its line at the distance up the street that was measured."""
     if g.get("sure", 3) < 2:
@@ -149,11 +159,11 @@ def crossing(l, g, base, snap, road, img=None):
     a, b = base; n = l["dir"]; m = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     now = (m.x - l["exit"][0]) * n[0] + (m.y - l["exit"][1]) * n[1]; v = sum(g["xw_at"]) / 2 - now
     ends = g.get("xw_ends")
-    if ends and all(isinstance(e, (int, float)) for e in ends) and abs(ends[1] - ends[0]) < 1.3 * l["width"]:
+    if ends and all(isinstance(e, (int, float)) for e in ends) and abs(ends[1] - ends[0]) < 1.9 * l["width"]:
         # read at both curbs: the paint fit only has to agree or stay out of it
         lo, hi = l.get("was", (l["lo"], l["hi"])); mid = (lo + hi) / 2; m = (ends[1] - ends[0]) / (hi - lo); v = sum(ends) / 2
         fit = slant(img, dict(l, xw="none"), dict(g, xw_at=[v - 5, v + 5] if abs(v - sum(g["xw_at"]) / 2) > 8 else g["xw_at"]))
-        near = isinstance(fit, tuple) and abs(fit[1] - m) < 0.3 and abs(fit[0] - v) < 7
+        near = isinstance(fit, tuple) and abs(fit[0] - v) + abs(fit[1] - m) * (hi - lo) / 2 < 4.5      # at either curb
         return g["xw"], _place(l, fit if near else (v, m), snap, road), True
     fit = slant(img, l, g)
     if fit == "keep":
@@ -171,7 +181,7 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         g = R.get(which(l, R)) if R else None
         if not g:
             continue
-        got[i] = g; easy = g.get("sure", 3) == 3
+        g = settle(l, g); got[i] = g; easy = g.get("sure", 3) == 3
         lay = layout(l, g, fit) if g.get("sure", 3) > 1 or l["sure"] == 1 else None
         if lay and g.get("sure", 3) == 1:
             l["strips"], l["flow"] = lay; l["why"] = ["This street was measured on the 2025 photo, but shade or a bridge hides much of it."]
@@ -179,7 +189,7 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
             l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["centre"] = g.get("centre") is not None; l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
         x = crossing(l, g, l["geo_cross"], snap, road, img)
         if x:
-            if x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 140 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
+            if x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 220 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
                 moves.append((l, x[1]))
             l["xw"] = x[0]; l["xw_sure"] = 3 if easy else 2
     # crosswalks the automatic reader found: same place, but turned to follow the paint

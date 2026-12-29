@@ -299,16 +299,36 @@ def to_strips(best, width):
     return fit(out, width) if out else out
 
 
-def best_layout(seen, width, th=None):
+def own_path(l, seen):
+    """Left and right: is a bike lane here a path of its own along the curb, inside the parked cars? OpenStreetMap maps those
+    as "separate", "track" or a line of their own; a plain "lane" runs outside the parked cars. True of 336 of the 340 read up close."""
+    return tuple(t in ("separate", "track") or t not in ("lane", "shared_lane") and b == 1.0 for t, b in zip(side_tags(l, "cycleway"), seen.bike))
+
+
+def bike_order(strips, own):
+    """Whether bike lanes and parking are in the right order on both sides, and the same strips with them put right"""
+    def side(st, own):
+        n = next((i for i, s in enumerate(st) if s["k"] in MOVE or s["k"] in ("median", "rail")), len(st)); part = st[:n]; ks = [s["k"] for s in part]
+        if "bike" not in ks or "parking" not in ks or (ks.index("bike") < ks.index("parking")) == own:
+            return True, st
+        b, p = part[ks.index("bike")], part[ks.index("parking")]; f = [s for s in part if s["k"] == "buffer"]
+        return False, ([b, *f, p] if own else [p, b, *f]) + st[n:]
+    a, st = side(strips, own[0]); b, st = side(st[::-1], own[1])
+    return a and b, st[::-1]
+
+
+def best_layout(seen, width, th=None, own=None):
     """-> (strips, chance that lanes, parking and bike lanes are all right)"""
     ranked = layout.choose(seen, th, top=60)
     if not ranked:
         return fit([{"k": "drive", "w": width, "d": seen.flow or "both"}], width), 0.0
     groups = {}
     for p, best in ranked:                                   # layouts that differ only in a buffer or a foot of width count together
-        s = to_strips(best, width); g = groups.setdefault(str(shape(s)), [0.0, s]); g[0] += p
-    p, s = max(groups.values(), key=lambda g: g[0])
-    return s, p
+        s = to_strips(best, width); g = groups.setdefault(str(shape(s)), [0.0, []]); g[0] += p; g[1].append(s)
+    p, found = max(groups.values(), key=lambda g: g[0])
+    if not own:
+        return found[0], p
+    return next((s for s in found if bike_order(s, own)[0]), None) or bike_order(found[0], own)[1], p
 
 
 # ---------------------------------------------------------------- reading a junction
@@ -578,7 +598,7 @@ def read(ctx, snap):
     """Fill in strips, crosswalk and confidence for every leg of a junction."""
     evs = evidence(ctx)
     for l, ev in zip(ctx.legs, evs):
-        strips, chance = best_layout(ev["seen"], l["width"])
+        strips, chance = best_layout(ev["seen"], l["width"], own=own_path(l, ev["seen"]))
         name_lanes(ctx, l, strips, ev["tint"])
         l["strips"], l["sure"], l["why"] = strips, level(chance) if ev["tint"] is not None else 1, reasons(l, ev, strips, chance)
         l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in ev["lines"]]

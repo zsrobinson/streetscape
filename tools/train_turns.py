@@ -39,7 +39,7 @@ def _city_job(j):
         tags = lanes._lane_list(l, "turn:lanes", "in")
         if not tags:
             continue
-        at = lanes_in(lanes.best_layout(ev["seen"], l["width"])[0])
+        at = lanes_in(lanes.best_layout(ev["seen"], l["width"], own=lanes.own_path(l, ev["seen"]))[0])
         if len(at) != len(tags):
             continue
         for i, ((a, b, _), t) in enumerate(zip(at, tags)):

@@ -88,7 +88,7 @@ def score(truth, guess_fn, obs, split, verbose=False):
 
 
 def auto(l):
-    return lanes.best_layout(l["seen"], l["width"])
+    return lanes.best_layout(l["seen"], l["width"], own=lanes.own_path(l, l["seen"]))
 
 
 def load_truth():
