@@ -53,18 +53,18 @@ Every layout starts with an automatic reading. At 1,377 intersections, including
 model then read each street one at a time from the enlarged photo, and that reading is used instead. The app
 labels those streets "Read up close".
 
-As an overall check, 72 intersections (24 of those, 24 other signals and 24 without a signal) were compared
-with the photo street by street, again by a vision model:
+As an overall check, 72 intersections that had not been checked before (40 signals and 32 others, picked at random)
+were compared with the photo street by street, again by a vision model:
 
 | Label in the app | Lanes right | Right or nearly | Crosswalk right |
 | --- | --- | --- | --- |
-| Read up close (108 streets that could be judged) | 79% | 93% | 93% |
-| Matches the photo (136) | 89% | 95% | 88% |
-| Likely right (13) | 12 of 13 | 13 of 13 | 13 of 13 |
-| A guess (27) | 48% | 56% | 79% |
+| Read up close (161 streets that could be judged) | 84% | 94% | 99% |
+| Matches the photo (62) | 90% | 97% | 98% |
+| Likely right (32) | 75% | 91% | 97% |
+| A guess (17) | 59% | 65% | 95% |
 
-Another 11 roadways, mostly second halves of divided streets, were missing from the drawings. Some of those have
-since been added, and yellow lines that are not painted removed. That has not been scored again.
+One more street was missing from the drawings altogether. "Nearly" means a line a few feet off or a turn arrow that
+was missed. Streets read up close are the harder ones: big, divided and signalled.
 
 The automatic reading alone is scored on 217 streets at 60 intersections that were kept out of all fitting:
 
@@ -90,6 +90,8 @@ Known limits:
   except at intersections that were read up close, or added in `tools/intersections.json`.
 - Some second roadways, slip lanes and streets under viaducts are missing or badly drawn.
 - A street has one width and one layout. Tapers and turn pockets near the corner are not drawn.
+- Lanes are drawn straight. Where they curve through a junction, or a cycle track runs behind a bus island, the
+  drawing does not follow.
 - An empty curb with no markings may or may not be a parking lane. Those are marked as less certain.
 
 It produces sketches for conversation, not engineering drawings.

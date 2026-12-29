@@ -87,7 +87,9 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
 
   // ---- crosswalk ----
   const span = dist(f.a, f.b)
-  const along = heading(f, 0)
+  // bars follow the street, unless the crosswalk runs nearly alongside it, as across a slip lane
+  const steep = dot(f.out, heading(f, 0)) < 0.55
+  const along = steep ? f.out : heading(f, 0)
   const lean = XW_HALF / Math.max(0.6, dot(f.out, along))
   const onWalk = (x: number, t: number): Pt => add(add(f.a, mul(f.u, x)), mul(along, (t * lean) / XW_HALF))
   const slab = (x0: number, x1: number, t0: number, t1: number) => pathD([onWalk(x0, t0), onWalk(x1, t0), onWalk(x1, t1), onWalk(x0, t1)], true)
