@@ -75,6 +75,18 @@ test('four lanes become three only where traffic allows', () => {
   assert.doesNotMatch(presets(leg(56), four).find((p) => p.id === 'diet').why, /carries/)
 })
 
+test('lanes run back to a distant crosswalk the way the street runs, not its first few inches', () => {
+  const line = [[2, 0], [0.8, -4], [0, -30], [0, -150]]
+  const l = { ...leg(40), exit: [0, 0], line, run: 150, cross: [[-20, 80], [20, 80]] }
+  const f = makeFrame(l)
+  const c = crossingAt(f, 0)
+  const [x, y] = at(f, c, 0)
+  assert.ok(Math.abs(y - 80) < 2, `the middle lane meets the crosswalk at ${y}`)
+  assert.ok(Math.abs(x - 7) < 2.5, `carried 80 feet back it is at ${x}`)
+  assert.deepEqual(at(f, 0, 0), line[0])          // feet up the street still count from the mouth
+  assert.ok(Math.abs(f.end - 151) < 2)
+})
+
 test('a refuge splits the crossing', () => {
   assert.deepEqual(crossingParts([0, 0], [40, 0], [], [[17, 23]]), [17, 17])
   const l = { ...leg(40), exit: [0, 0], line: [[0, 0], [0, -150]], run: 150, cross: [[-20, -10], [20, -10]] }

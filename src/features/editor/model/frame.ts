@@ -26,7 +26,17 @@ export function makeFrame(leg: Leg, cross: [Pt, Pt] = leg.cross): Frame {
   const line = leg.line.filter((p, i, all) => i === 0 || dist(p, all[i - 1]) > 0.05)
   if (line.length < 2) line.push(add(line[0], mul(unit(leg.dir), Math.max(leg.run, 20))))
   const pts: Frame['pts'] = []
+  // the crosswalk can lie well before the line starts: get there the way the first 30 feet run, not the first few inches
+  const back = Math.max(...cross.map((c) => dot(sub(line[0], c), unit(sub(line[1], line[0])))))
   let s = 0
+  if (back > 6) {
+    let far = 30
+    let i = 1
+    while (i < line.length - 1 && dist(line[i], line[i - 1]) < far) far -= dist(line[i], line[i - 1]), i++
+    const ahead = add(line[i - 1], mul(unit(sub(line[i], line[i - 1])), Math.min(far, dist(line[i], line[i - 1]))))
+    line.unshift(add(line[0], mul(unit(sub(ahead, line[0])), -back - 12)))
+    s = -back - 12
+  }
   for (let i = 0; i < line.length; i++) {
     const before = i > 0 ? unit(sub(line[i], line[i - 1])) : unit(sub(line[1], line[0]))
     const after = i < line.length - 1 ? unit(sub(line[i + 1], line[i])) : before
@@ -94,9 +104,9 @@ export function crossingAt(f: Frame, o: number): number {
   const ob = dot(B, n)
   const sa = dot(A, d)
   const sb = dot(B, d)
-  if (Math.abs(ob - oa) < 4) return Math.max(sa, sb)
+  if (Math.abs(ob - oa) < 4) return Math.max(sa, sb) + f.pts[0].s
   const slope = Math.max(-1.2, Math.min(1.2, (sb - sa) / (ob - oa)))
-  return (sa + sb) / 2 + slope * (o - (oa + ob) / 2)
+  return f.pts[0].s + (sa + sb) / 2 + slope * (o - (oa + ob) / 2)
 }
 
 /** How far a crosswalk reaches along the street from its middle, allowing for skew. */

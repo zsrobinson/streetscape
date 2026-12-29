@@ -4,6 +4,7 @@ slid sideways, foot by foot: first to stay between the curbs, then to where the 
 import numpy as np
 from scipy import ndimage
 from shapely.geometry import LineString
+from shapely.ops import substring
 from shapely.prepared import prep
 import lanes, paint
 
@@ -74,15 +75,23 @@ def between(road, l, far=170.0):
         ok = ~np.isnan(got)
         if ok.sum() < 8 or not ok[abs(s - s0) < 13].any():
             return P
+        # where the street opens into the intersection there are no curbs: it carries on as the last ones left it
         d = np.interp(s, s[ok], got[ok]); d = d - np.interp(s0, s[ok], got[ok])
-        i0 = int(np.argmax(ok))              # where the street opens into the intersection there are no curbs: carry on in the same direction
-        if i0 and ok.sum() > i0:
-            k = np.polyfit(s[i0:i0 + 8], d[i0:i0 + 8], 1)[0]; d[:i0] = d[i0] - np.clip(k, -0.2, 0.2) * np.minimum(s[i0] - s[:i0], 30)
         d = ndimage.gaussian_filter1d(ndimage.median_filter(d, 5, mode="nearest"), 1.5, mode="nearest"); d -= np.interp(s0, s, d)
         if abs(d).max() < 0.5:
             break
         P = slide(P, s, d)
     return P
+
+
+def unkinked(P):
+    """The city's lines often turn towards the middle of the intersection where the lanes run straight on: P with its far part carried back"""
+    C = np.array(P.coords); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))]); out = []
+    for i in range(1, len(C) - 1):
+        a, b = C[i] - C[i - 1], C[i + 1] - C[i]; a, b = a / np.hypot(*a), b / np.hypot(*b); turn = abs(np.degrees(np.arctan2(a[0] * b[1] - a[1] * b[0], a @ b)))
+        if 12 < s[i] < 110 and s[i + 1] - s[i] > 25 and 3 < turn < 25:
+            out.append(LineString([C[i] - b * s[i], *C[i + 1:]]))
+    return out
 
 
 def line(img, l, road):
@@ -98,6 +107,11 @@ def line(img, l, road):
             best = P, f
     if not best:
         return new
+    if l.get("read"):
+        for P in unkinked(old):
+            f = follow(paint.Strip(img, P, l["lo"], l["hi"], min(135.0, P.length)), edges)
+            if f and f[2] > 0.3 and f[2] > best[1][2] + 0.1:
+                best = P, f
     P, (s, d, base, gain) = best
     # the lanes were measured near READ_AT, so sliding far there means these are other lines
     if gain < 0.12 or base + gain < 0.3 or abs(d[np.abs(s - min(READ_AT, P.length / 2)) < 9]).min() > 1.0 or abs(d).max() < 0.75:
@@ -177,3 +191,14 @@ def unseen(img, l):
             if v[-len(v) // 5:].mean() < 0.01 and dots[c] < 1 and lit > 60:            # in deep shade a line can be there unseen
                 out.append(i)
     return out
+
+
+def paved(l, road):
+    """The pavement with this street added, where the photo shows the street and the city's curb map is older than it"""
+    P = l["along"]; a, b = (np.array(P.interpolate(v).coords[0]) for v in (0, 8))
+    P = LineString([a - (b - a) * 1.5, *substring(P, 0, min(P.length, 220)).coords]); m = (l["lo"] + l["hi"]) / 2; Q = P.offset_curve(-m)
+    if Q.geom_type != "LineString" or Q.is_empty:
+        return road
+    band = Q.buffer(l["width"] / 2, cap_style="flat").buffer(0)
+    road = road.union(band)
+    return road.union(road.buffer(1.5).buffer(-1.5).intersection(band.buffer(4)))      # no slivers where it meets the pavement on file

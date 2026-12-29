@@ -212,7 +212,7 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         if lay and g.get("sure", 3) == 1:
             l["strips"], l["flow"] = lay; l["why"] = ["This street was measured on the 2025 photo, but shade or a bridge hides much of it."]
         elif lay:
-            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["centre"] = g.get("centre") is not None; l["bare"] = g.get("bare", 0); l["park"] = g.get("park"); l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
+            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["paved"] = g.get("paved"); l["centre"] = g.get("centre") is not None; l["bare"] = g.get("bare", 0); l["park"] = g.get("park"); l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
         x = crossing(l, g, l["geo_cross"], snap, road, img)
         if x:
             if g.get("xw_line") and x[1]:

@@ -502,6 +502,9 @@ def bake(city, J, slug, name, fix=None, photo=True):
         l["stub"] = None if plain(l) else bend.stub(img, l)
         l["along"] = bend.line(img, l, road)
         l["unseen"] = bend.unseen(img, l)
+    for l in legs:
+        if l.get("paved"):
+            road = bend.paved(l, road)
 
     L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
     V = lambda v: [round(v[0], 4), round(-v[1], 4)]
