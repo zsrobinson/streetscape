@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { at, crossingAt, makeFrame } from '../model/frame'
 import type { LegStats } from '../model/metrics'
 import type { Sel } from '../model/hit'
-import { legTitle } from '../model/names'
+import { compass, legTitle } from '../model/names'
 import type { Camera } from './camera'
 import { useCamera } from './camera'
 import { Pin } from './Pin'
@@ -47,8 +47,8 @@ export const Labels = memo(function Labels({ site, design, view, camera, legs, s
               onClick={() => onSel({ t: 'leg', id: leg.id, strip: null })}
               className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-foreground shadow-md ring-1 ring-foreground/10 outline-none hover:bg-primary focus-visible:ring-3 focus-visible:ring-ring pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
             >
-              {leg.name}
-              <span className="sr-only">, {legTitle(site, leg).side}. Edit its lanes.</span>
+              <span aria-hidden>{leg.name}</span>
+              <span className="sr-only">{`${leg.name}, ${legTitle(site, leg).side}. Edit its lanes.`}</span>
             </button>
           </Pin>
         )
@@ -74,7 +74,7 @@ export const Labels = memo(function Labels({ site, design, view, camera, legs, s
               >
                 {changed && <s className="mr-1 text-[11px] font-normal opacity-85">{Math.round(now.longest)}</s>}
                 {v.parts.length > 1 ? v.parts.map((p) => Math.round(p)).join(' + ') : Math.round(v.longest)} ft
-                <span className="sr-only"> to cross {leg.name}. Edit the crosswalk.</span>
+                <span className="sr-only">{` to cross ${leg.name}, ${legTitle(site, leg).side}. Edit the crosswalk.`}</span>
               </button>
             </Pin>
           )
@@ -88,7 +88,7 @@ export const Labels = memo(function Labels({ site, design, view, camera, legs, s
               <button
                 type="button"
                 data-pin
-                aria-label={`Add a bump-out where ${site.legs[c.legA].name} meets ${site.legs[c.legB].name}`}
+                aria-label={`Add a bump-out on the ${compass(c.pi!)} corner, where ${site.legs[c.legA].name} meets ${site.legs[c.legB].name}`}
                 title="Add a bump-out"
                 onClick={() => onCorner(c.id)}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && onAim(c.id)}

@@ -477,11 +477,11 @@ def _mid(c):
 
 
 def clash(c, d):
-    """Whether two crossings are the same one, or cut through each other. Meeting at a corner is fine."""
+    """Whether two crossings are the same one, or cut through each other. Running over each other near a corner is fine: real ones often do."""
     if math.dist(_mid(c), _mid(d)) < 9:
         return True
     def pull(p, q):
-        L = math.dist(p, q) or 1; k = min(2.0, L / 4) / L
+        k = min(14.0, (math.dist(p, q) or 1) * 0.33) / (math.dist(p, q) or 1)
         return (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k), (q[0] - (q[0] - p[0]) * k, q[1] - (q[1] - p[1]) * k)
     return LineString(pull(*c)).intersects(LineString(pull(*d)))
 

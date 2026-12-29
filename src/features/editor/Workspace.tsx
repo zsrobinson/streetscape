@@ -216,6 +216,12 @@ export default function Workspace({ site }: { site: Site }) {
     if (D.mine) say('Opened from a link. Your own sketch here is kept until you change something.', { label: 'Open mine', onClick: () => set(D.mine!) })
   }, [D.opened, D.mine, D.base, set])
 
+  // opening a place says so to a screen reader, and Tab starts from there
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true })
+  }, [site])
+
   useEffect(() => {
     const was = document.title
     document.title = `${site.name} | Streetscape`
@@ -518,7 +524,7 @@ export default function Workspace({ site }: { site: Site }) {
             </Button>
           </Tip>
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 title={site.name} className="truncate text-[15px] font-semibold tracking-tight">{site.name}</h1>
+            <h1 ref={heading} tabIndex={-1} title={site.name} className="truncate outline-none text-[15px] font-semibold tracking-tight">{site.name}</h1>
             {site.hood && <p className="truncate text-xs text-muted-foreground">{site.hood}</p>}
           </div>
           {!wide && (

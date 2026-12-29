@@ -84,7 +84,7 @@ def main():
     # the photo squares worth having: those near any place where three street ends meet
     ends = {}
     for f in json.load(open(os.path.join(OUT, "cl.json"))):
-        if f["attributes"].get("subtype") == "STRPRD":
+        if f["attributes"].get("subtype") in ("STRPRD", "STRR", "STRSPR", "STREX", "STRURD"):
             for p in (f.get("geometry") or {}).get("paths", []):
                 for q in (p[0], p[-1]):
                     k = (round(q[0]), round(q[1])); ends[k] = ends.get(k, 0) + 1
