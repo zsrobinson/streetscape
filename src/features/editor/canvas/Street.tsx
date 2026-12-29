@@ -72,6 +72,8 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
   const end = f.end
   /** lanes start behind the stop bar, each at its own spot when the crossing is skewed */
   const start = (o: number) => crossingAt(f, o) + reach + STOP_GAP + STOP_BAR
+  /** on many small streets the centre line is only a short piece at the stop bar */
+  const stop = (l: Line, o: number) => (same && leg.stub && l === 'yellow2' ? Math.min(end, Math.max(leg.stub, start(o) + 8)) : end)
   const room = end - start(0)
   const fade = Math.min(55, Math.max(12, room * 0.4))
 
@@ -148,14 +150,14 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
       })}
 
       {/* ---- lines between lanes ---- */}
-      {light && strips.slice(1).map((s, i) => unpainted(i, divider(strips[i], s)) ? null : <path key={`k${i}`} d={line(e[i + 1])} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
+      {light && strips.slice(1).map((s, i) => unpainted(i, divider(strips[i], s)) ? null : <path key={`k${i}`} d={line(e[i + 1], start(e[i + 1]), stop(divider(strips[i], s), e[i + 1]))} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
       {strips.slice(1).map((s, i) => {
         const o = e[i + 1]
         const l = divider(strips[i], s)
         if (!l || unpainted(i, l)) return null
         const yellow = { stroke: paint('y'), strokeWidth: w, fill: 'none' }
         const white = { stroke: paint('w'), strokeWidth: w, fill: 'none' }
-        if (l === 'yellow2') return <path key={i} d={line(o - 0.5) + line(o + 0.5)} {...yellow} />
+        if (l === 'yellow2') return <path key={i} d={line(o - 0.5, start(o), stop(l, o)) + line(o + 0.5, start(o), stop(l, o))} {...yellow} />
         if (l === 'yellow') return <path key={i} d={line(o)} {...yellow} />
         if (l === 'twltl') {
           const inner = strips[i].d === 'both' && strips[i].k === 'turn' ? -0.5 : 0.5

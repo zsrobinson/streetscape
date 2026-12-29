@@ -601,5 +601,5 @@ def read(ctx, snap):
         strips, chance = best_layout(ev["seen"], l["width"], own=own_path(l, ev["seen"]))
         name_lanes(ctx, l, strips, ev["tint"])
         l["strips"], l["sure"], l["why"] = strips, level(chance) if ev["tint"] is not None else 1, reasons(l, ev, strips, chance)
-        l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in ev["lines"]]
+        l["marks"] = [{"o": round(q["o"], 1), "k": q["k"]} for q in ev["lines"]]; l["raw"] = ev["lines"]
     settle_crossings(ctx, evs, snap)

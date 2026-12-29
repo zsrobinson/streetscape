@@ -16,7 +16,7 @@ from pyproj import Transformer
 from shapely import make_valid
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, substring, unary_union
-import blocks, closeup, junctions, lanes, paint
+import bend, blocks, closeup, junctions, lanes, paint
 from city import City, ROOT, title, unit
 
 TO_LL = Transformer.from_crs(2248, 4326, always_xy=True)
@@ -497,6 +497,10 @@ def bake(city, J, slug, name, fix=None, photo=True):
         if band:
             lanes.put_tracks(l, band)
     built = closeup.apply(J, legs, corners, road, snap_cross, lanes.fit, lanes.clash, img)
+    for l in legs:
+        bend.split(l)
+        l["stub"] = None if plain(l) else bend.stub(img, l)
+        l["along"] = bend.line(img, l) or l["piece"].simplify(0.3)
 
     L = lambda p: [round(p[0] - cx, 1), round(cy - p[1], 1)]
     V = lambda v: [round(v[0], 4), round(-v[1], 4)]
@@ -535,8 +539,8 @@ def bake(city, J, slug, name, fix=None, photo=True):
             "id": i, "name": l["name"], "speed": l["speed"] if (l["speed"] or 0) > 5 else None, "cls": (l["cls"] or "").strip() or None,
             "flow": l["flow"], "median": l["median"], "aadt": l["aadt"], "stop": l["stop"],
             "exit": L(l["exit"]), "at": L(l["at"]), "dir": V(l["dir"]), "width": round(l["width"], 1), "lo": round(l["lo"], 1), "hi": round(l["hi"], 1),
-            "run": round(l["run"], 1), "line": [L(p) for p in l["piece"].simplify(0.3).coords],
-            "strips": l["strips"], **({"read": True} if l.get("read") else {}), **({"plain": True} if plain(l) else {}), **({"bare": b} if l.get("bare") and (b := closeup.unpainted(l)) else {}), **({"park": [max(0, round(v or 0)) for v in l["park"]]} if any(l.get("park") or ()) else {}), "sure": 1 if l["open"] else l["sure"],
+            "run": round(l["run"], 1), "line": [L(p) for p in l["along"].coords],
+            "strips": l["strips"], **({"read": True} if l.get("read") else {}), **({"plain": True} if plain(l) else {}), **({"stub": l["stub"]} if l["stub"] else {}), **({"bare": b} if l.get("bare") and (b := closeup.unpainted(l)) else {}), **({"park": [max(0, round(v or 0)) for v in l["park"]]} if any(l.get("park") or ()) else {}), "sure": 1 if l["open"] else l["sure"],
             "why": (["The city's curb data shows open pavement here, so this street's width is assumed."] if l["open"] else []) + l["why"],
             "xw": l["xw"], "xwSure": l["xw_sure"], "cross": [L(p) for p in l["cross"]], "paint": l["marks"],
         } for i, l in enumerate(legs)],

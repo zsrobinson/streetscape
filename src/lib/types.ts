@@ -35,6 +35,8 @@ export interface Leg {
   read?: boolean
   /** two ways of traffic with no line painted between them */
   plain?: true
+  /** the centre line is only a short piece at the stop bar, and ends this many feet up the street */
+  stub?: number
   /** lines between lanes that nobody has painted, by the strip to their left */
   bare?: number[]
   /** where parking begins along the left and right curb, feet up the street, when paint or planters hold it back from the corner */
