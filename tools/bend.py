@@ -158,3 +158,22 @@ def stub(img, l, look=45.0):
     if tint(near) < 6 or tint(past) > 0.2 * tint(near) or road[1] < 0.65 * road[0]:
         return None
     return round(b)
+
+
+def unseen(img, l):
+    """Lines between lanes of one direction that a close reading drew, though the photo shows no paint anywhere along them -> strip indexes"""
+    P = l["along"]
+    if not img or not img.ok or not l.get("read") or l["open"] or P.length < 60:
+        return []
+    st = paint.Strip(img, P, l["lo"], l["hi"], min(140.0, P.length)); rows = np.where(st.rows(15, min(135, st.run - 2)))[0]
+    if len(rows) < 80:
+        return []
+    near = int(5 / paint.DO) | 1; W = ndimage.maximum_filter1d(paint.responses(st)[0], near, axis=1)[rows]; o = l["lo"]; out = []
+    dots = ndimage.maximum_filter1d(np.clip(paint._tophat(ndimage.gaussian_filter1d(st.lum, 2.0, axis=0), 6)[rows] - 5, 0, 25).mean(0), near)      # a dotted line is too broken up for W
+    for i, (a, b) in enumerate(zip(l["strips"], l["strips"][1:])):
+        o += a["w"]; c = int(round((o - st.o[0]) / paint.DO))
+        if a["k"] in ("drive", "turn") and b["k"] in ("drive", "turn") and a.get("d") == b.get("d") in ("in", "out") and 0 <= c < W.shape[1]:
+            v = np.sort(W[:, c]); lit = np.percentile(st.lum[rows][:, max(0, c - 20):c + 20].mean(1), 25)
+            if v[-len(v) // 5:].mean() < 0.01 and dots[c] < 1 and lit > 60:            # in deep shade a line can be there unseen
+                out.append(i)
+    return out
