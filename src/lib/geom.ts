@@ -223,6 +223,19 @@ export function lineCuts(rings: Pt[][], c: Pt, n: Pt): number[] {
   return out.sort((x, y) => x - y)
 }
 
+/** The painted bars or lines of a straight crosswalk, as path data */
+export function crosswalkPath(a: Pt, b: Pt, kind: 'lines' | 'ladder', width: number): string {
+  const span = dist(a, b)
+  const u = unit(sub(b, a))
+  const v: Pt = [-u[1], u[0]]
+  const p = (x: number, t: number) => add(add(a, mul(u, x)), mul(v, t))
+  const slab = (x0: number, x1: number, t0: number, t1: number) => pathD([p(x0, t0), p(x1, t0), p(x1, t1), p(x0, t1)], true)
+  const h = width / 2
+  if (kind === 'lines') return slab(0, span, -h, 1 - h) + slab(0, span, h - 1, h)
+  const n = Math.max(1, Math.floor((span - 1) / 4))
+  return Array.from({ length: n }, (_, i) => slab(((i + 0.5) * span) / n - 1, ((i + 0.5) * span) / n + 1, -h, h)).join('')
+}
+
 /** The stretches of a crossing a pedestrian spends in the roadway, once reclaimed outlines and islands are taken out. */
 export function crossingParts(a: Pt, b: Pt, polys: Pt[][], islands: [number, number][] = []): number[] {
   const length = dist(a, b)

@@ -35,6 +35,8 @@ export interface Leg {
   read?: boolean
   /** two ways of traffic with no line painted between them */
   plain?: true
+  /** lines between lanes that nobody has painted, by the strip to their left */
+  bare?: number[]
   sure: Sure
   /** what the layout is based on, in plain words */
   why: string[]
@@ -115,6 +117,8 @@ export interface Site {
   stops: { name: string | null; routes: string | null; at: Pt }[]
   /** things already built that the city's curb data is missing */
   seed: Item[]
+  /** painted crosswalks on slip lanes and the like, which no street here owns. Drawn, but not editable */
+  walks?: { kind: Exclude<Crosswalk, 'none'>; ends: [Pt, Pt]; width: number }[]
 }
 
 export type Finish = 'paint' | 'concrete' | 'planted'

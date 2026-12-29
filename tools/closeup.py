@@ -30,7 +30,7 @@ def which(l, readings):
 @functools.lru_cache(maxsize=1)
 def _sites():
     truth = json.load(open(os.path.join(HERE, "truth.json")))
-    return [(e["x"], e["y"], truth[e["slug"]]["legs"]) for e in json.load(open(os.path.join(HERE, "eval_sites.json"))) if e["slug"] in truth]
+    return [(e["x"], e["y"], truth[e["slug"]]["legs"], truth[e["slug"]].get("walks") or []) for e in json.load(open(os.path.join(HERE, "eval_sites.json"))) if e["slug"] in truth]
 
 
 def readings(J):
@@ -38,6 +38,13 @@ def readings(J):
     c = J.area.centroid
     s = min(_sites(), key=lambda s: math.dist(s[:2], (c.x, c.y))) if ON else None
     return s[2] if s and math.dist(s[:2], (c.x, c.y)) < 60 else {}
+
+
+def walks(J):
+    """Painted crosswalks seen here that belong to none of the streets, such as across a slip lane"""
+    c = J.area.centroid
+    s = min(_sites(), key=lambda s: math.dist(s[:2], (c.x, c.y))) if ON else None
+    return s[3] if s and math.dist(s[:2], (c.x, c.y)) < 60 else []
 
 
 def real(J, legs):
@@ -130,6 +137,16 @@ def slant(img, l, g):
     return top[1], top[2]
 
 
+def unpainted(l):
+    """Which lines between lanes of one direction are not painted: the reader said so, and where there are several, none was detected there. 0 is the line right of the first strip."""
+    S = l["strips"]; x = 0; out = []
+    for i, (a, b) in enumerate(zip(S, S[1:])):
+        x += a["w"]
+        if a["k"] in MOVE[:3] and b["k"] in MOVE[:3] and a.get("d") == b.get("d") in ("in", "out") and (l["bare"] == 1 or not any(abs(m["o"] - l["lo"] - x) < 2.5 for m in l["marks"])):
+            out.append(i)
+    return out
+
+
 _mid = lambda c: ((c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2)
 
 
@@ -152,10 +169,15 @@ def settle(l, g):
 
 def crossing(l, g, base, snap, road, img=None):
     """The crosswalk as read: its kind, and its line at the distance up the street that was measured."""
-    if g.get("sure", 3) < 2:
+    if g.get("sure", 3) < 2 and not (g.get("xw_line") or g.get("xw_seen")):
         return None
-    if g["xw"] == "none" or not g.get("xw_at"):
+    if g["xw"] == "none" or not (g.get("xw_at") or g.get("xw_line")):
         return g["xw"], None, False
+    if g.get("xw_line"):
+        # both painted ends were marked on the photo; they only move the last bit to the curb on file
+        n = l["dir"]; p, q = sorted((tuple(e) for e in g["xw_line"]), key=lambda e: (e[0] - l["exit"][0]) * n[1] - (e[1] - l["exit"][1]) * n[0])
+        P, Q = snap(road, p, q)
+        return g["xw"], [P if math.dist(P, p) < 4 else p, Q if math.dist(Q, q) < 4 else q], True
     a, b = base; n = l["dir"]; m = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     now = (m.x - l["exit"][0]) * n[0] + (m.y - l["exit"][1]) * n[1]; v = sum(g["xw_at"]) / 2 - now
     ends = g.get("xw_ends")
@@ -186,15 +208,20 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         if lay and g.get("sure", 3) == 1:
             l["strips"], l["flow"] = lay; l["why"] = ["This street was measured on the 2025 photo, but shade or a bridge hides much of it."]
         elif lay:
-            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["centre"] = g.get("centre") is not None; l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
+            l["strips"], l["flow"] = lay; l["sure"] = 3 if easy else 2; l["read"] = True; l["centre"] = g.get("centre") is not None; l["bare"] = g.get("bare", 0); l["open"] = False; l["why"] = ["Each lane was measured on the 2025 photo."] + ([] if easy else ["Some of it was hard to make out."])
         x = crossing(l, g, l["geo_cross"], snap, road, img)
         if x:
-            if x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 220 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
+            if g.get("xw_line") and x[1]:
+                l["cross"] = x[1]; l["marked"] = True
+            elif x[1] and math.dist(_mid(x[1]), _mid(l["geo_cross"])) < 220 and (x[2] or l["xw"] == "none" or math.dist(_mid(l["cross"]), _mid(x[1])) > 6):
                 moves.append((l, x[1]))
-            l["xw"] = x[0]; l["xw_sure"] = 3 if easy else 2
+            l["xw"] = x[0]; l["xw_sure"] = 3 if easy or g.get("xw_line") or g.get("xw_seen") else 2
     # crosswalks the automatic reader found: same place, but turned to follow the paint
     for i, l in enumerate(legs):
-        if l["xw"] != "none" and (i not in got or got[i].get("sure", 3) < 2):
+        if l["xw"] != "none" and not l.get("marked") and (i not in got or got[i].get("sure", 3) < 2):
+            if any(m.get("marked") and clash(l["cross"], m["cross"]) for m in legs):
+                l["xw"], l["cross"] = "none", l["geo_cross"]      # already counted for the street it belongs to
+                continue
             at = [((p[0] - l["exit"][0]) * l["dir"][0] + (p[1] - l["exit"][1]) * l["dir"][1]) for p in l["cross"]]
             turned = slant(img, l, {"xw": l["xw"], "xw_at": [sum(at) / 2 - 5, sum(at) / 2 + 5]})
             if turned and turned != "keep":
@@ -206,7 +233,7 @@ def apply(J, legs, corners, road, snap, fit, clash, img=None):
         for l, c in moves[:]:
             if not any(clash(c, m["cross"]) for m in legs if m is not l and (m["xw"] != "none" or not last)):
                 l["cross"] = c; moves.remove((l, c))
-    return bumps(legs, corners, got)
+    return bumps(legs, corners, got, road)
 
 
 def _strip(l, side, v):
@@ -224,7 +251,15 @@ def _s(l):
     return (l["at"][0] - l["exit"][0]) * l["dir"][0] + (l["at"][1] - l["exit"][1]) * l["dir"][1]
 
 
-def _bump(l, g, side):
+def _built(l, side, v, road):
+    """Does the curb on file already step in where the bump-out was seen? Then it needs no second one."""
+    n = l["dir"]; o, k = (l["lo"], 1) if side == "L" else (l["hi"], -1); a = max(2.0, v[1] * 0.3); z = max(a + 4, v[1] - v[0])
+    P = lambda s, w: (l["at"][0] + n[0] * (s - _s(l)) + n[1] * w, l["at"][1] + n[1] * (s - _s(l)) - n[0] * w)
+    q = Polygon([P(a, o + k), P(z, o + k), P(z, o + k * (v[0] - 0.5)), P(a, o + k * (v[0] - 0.5))])
+    return q.intersection(road).area < 0.4 * q.area
+
+
+def _bump(l, g, side, road):
     """[depth, reach] of a bump-out on one side, measured from the curb in use rather than the one on file"""
     v = (g.get("bump") or {}).get(side)
     if not v:
@@ -239,10 +274,10 @@ def _bump(l, g, side):
             break
         room += s["w"]
     d = min(d, room + 0.3)
-    return [d, v[1]] if d >= 2.5 else None
+    return [d, v[1]] if d >= 2.5 and not _built(l, side, [d, v[1]], road) else None
 
 
-def bumps(legs, corners, got):
+def bumps(legs, corners, got, road):
     """Curb extensions seen in the photo that the city's curb data lacks, as built bump-outs the app can draw. got: leg index -> reading"""
     out = []
     def straight(i, a, b, A, B, c):
@@ -250,7 +285,7 @@ def bumps(legs, corners, got):
                 for l, side, v, made in ((legs[c["legA"]], "R", a, A.get("made")), (legs[c["legB"]], "L", b, B.get("made"))) if v and v[0] >= 2.5]
     for i, c in enumerate(corners):
         A, B = (got.get(k, {}).get("bump") or {} for k in (c["legA"], c["legB"]))
-        a, b = _bump(legs[c["legA"]], got.get(c["legA"], {}), "R"), _bump(legs[c["legB"]], got.get(c["legB"], {}), "L")
+        a, b = _bump(legs[c["legA"]], got.get(c["legA"], {}), "R", road), _bump(legs[c["legB"]], got.get(c["legB"], {}), "L", road)
         if not c["ok"]:
             out += straight(i, a, b, A, B, c)
             continue

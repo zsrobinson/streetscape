@@ -58,8 +58,9 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
   const e = edges(leg, strips)
   const reach = crossingReach(f)
   const last = strips.length - 1
-  // a quiet street with no centre line painted stays that way until its lanes change
-  const plain = leg.plain && strips.length === leg.strips.length && strips.every((s, i) => s.k === leg.strips[i].k && s.d === leg.strips[i].d)
+  // a line that nobody has painted stays that way until the lanes change
+  const same = strips.length === leg.strips.length && strips.every((s, i) => s.k === leg.strips[i].k && s.d === leg.strips[i].d)
+  const unpainted = (i: number, line: ReturnType<typeof divider>) => same && (line === 'yellow2' ? !!leg.plain : line === 'dash' && !!leg.bare?.includes(i))
   const light = look === 'light'
   const end = f.end
   /** lanes start behind the stop bar, each at its own spot when the crossing is skewed */
@@ -138,11 +139,11 @@ export const Street = memo(function Street({ uid, frame: f, strips, xw, look, fr
       })}
 
       {/* ---- lines between lanes ---- */}
-      {light && strips.slice(1).map((s, i) => plain && divider(strips[i], s) === 'yellow2' ? null : <path key={`k${i}`} d={line(e[i + 1])} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
+      {light && strips.slice(1).map((s, i) => unpainted(i, divider(strips[i], s)) ? null : <path key={`k${i}`} d={line(e[i + 1])} stroke={paint('k')} strokeWidth={0.95} fill="none" />)}
       {strips.slice(1).map((s, i) => {
         const o = e[i + 1]
         const l = divider(strips[i], s)
-        if (!l || (plain && l === 'yellow2')) return null
+        if (!l || unpainted(i, l)) return null
         const yellow = { stroke: paint('y'), strokeWidth: w, fill: 'none' }
         const white = { stroke: paint('w'), strokeWidth: w, fill: 'none' }
         if (l === 'yellow2') return <path key={i} d={line(o - 0.5) + line(o + 0.5)} {...yellow} />

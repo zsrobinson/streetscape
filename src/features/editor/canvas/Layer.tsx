@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
 import type { Backdrop, Design, Item, Site, View } from '@/lib/types'
-import { buildBump, pathD } from '@/lib/geom'
+import { buildBump, crosswalkPath, pathD } from '@/lib/geom'
 import { legView } from '@/lib/lanes'
 import { locate, makeFrame, type Frame } from '../model/frame'
 import { cornerSide, outline, type Outline } from '../model/items'
@@ -89,6 +89,7 @@ export const Layer = memo(function Layer({ uid, site, design, view, backdrop }: 
           return <Street key={leg.id} uid={uid} frame={fs[i]} strips={v.strips} xw={v.xw} look={look} freshWalk={!!(plan?.xw || plan?.cross) && v.xw !== 'none'} stops={site.control === 'signal' || leg.stop} clear={clear[i]} />
         })}
       </g></g>
+      {site.walks && <path d={site.walks.map((w) => crosswalkPath(...w.ends, w.kind, w.width)).join('')} fill={C.white} opacity={0.95} clipPath={`url(#${uid}-open)`} />}
       {shapes.map(({ it, o }) => <ItemShape key={it.id} it={it} o={o} faint={photo && it.built} />)}
     </g>
   )
