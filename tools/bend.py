@@ -4,7 +4,7 @@ slid sideways, foot by foot, to where the photo shows the most paint under it.""
 import numpy as np
 from scipy import ndimage
 from shapely.geometry import LineString
-import paint
+import lanes, paint
 
 STEP = 16                                    # samples per station: 4 feet
 SH = np.arange(-6, 6.01, paint.DO)           # feet sideways that are tried
@@ -88,7 +88,7 @@ def split(l):
         if s["k"] == "parking" and s["w"] > 7:
             w += s["w"] - 7; s["w"] = 7.0
     if w >= 14:
-        l["strips"] = S[:i] + [{"k": "drive", "w": round(w / 2, 1), "d": "in"}, {"k": "drive", "w": round(w - round(w / 2, 1), 1), "d": "out"}] + S[i + 1:]
+        l["strips"] = lanes.fit(S[:i] + [{"k": "drive", "w": round(w / 2, 1), "d": "in"}, {"k": "drive", "w": round(w - round(w / 2, 1), 1), "d": "out"}] + S[i + 1:], l["width"])
 
 
 def stub(img, l, look=45.0):
