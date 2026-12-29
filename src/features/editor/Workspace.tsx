@@ -510,7 +510,7 @@ export default function Workspace({ site }: { site: Site }) {
       </Stage>
 
       {/* ---------- top ---------- */}
-      <div className="pointer-events-none absolute top-0 left-0 z-30 flex items-start justify-between gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))] *:pointer-events-auto max-lg:right-0 max-lg:flex-wrap" style={wide ? { right: PANEL + 12 } : undefined}>
+      <header className="pointer-events-none absolute top-0 left-0 z-30 flex items-start justify-between gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))] *:pointer-events-auto max-lg:right-0 max-lg:flex-wrap" style={wide ? { right: PANEL + 12 } : undefined}>
         <div className={cn(island, 'flex min-w-0 items-center gap-1 p-1 pr-3.5 max-lg:w-full max-lg:pr-1')}>
           <Tip tip="Back to the map">
             <Button variant="ghost" size="icon-lg" className="pointer-coarse:size-11" aria-label="Back to the map" onClick={() => go(null)}>
@@ -536,7 +536,7 @@ export default function Workspace({ site }: { site: Site }) {
             {backdrops}
           </div>
         )}
-      </div>
+      </header>
 
       {/* ---------- the drawing tool ---------- */}
       {drawing && (

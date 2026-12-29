@@ -72,7 +72,7 @@ export const Labels = memo(function Labels({ site, design, view, camera, legs, s
                   changed && next.longest < now.longest ? 'bg-primary text-primary-foreground hover:bg-primary/85' : 'bg-foreground/85 text-background hover:bg-foreground',
                 )}
               >
-                {changed && <s className="mr-1 text-[11px] font-normal opacity-60">{Math.round(now.longest)}</s>}
+                {changed && <s className="mr-1 text-[11px] font-normal opacity-85">{Math.round(now.longest)}</s>}
                 {v.parts.length > 1 ? v.parts.map((p) => Math.round(p)).join(' + ') : Math.round(v.longest)} ft
                 <span className="sr-only"> to cross {leg.name}. Edit the crosswalk.</span>
               </button>

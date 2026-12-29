@@ -10,7 +10,7 @@ intersection: {"k": kind, "w": feet, "d": "in" | "out" | "both"}.
 import functools, math, os, pickle
 import numpy as np
 from shapely.geometry import LineString, Point
-import crossings, layout, paint, turns
+import crossings, curbs, layout, paint, turns
 from city import unit
 
 ALIGN = 0.85
@@ -204,6 +204,7 @@ def observe(ctx, l):
         boxes = [(s, c + l["lo"], ln, 6.5) for s, c, t, ln, big, conf in v if t < 30 and s < l["run"] + 10]
         raw = paint.lines(st, boxes=boxes)
         l["strip"] = st
+        seen.look = tuple(curbs.score(curbs.features(ctx.img, l, i)) for i in (0, 1))
         for q in raw:
             at = q["o"] - l["lo"]
             if 2.0 < at < w - 2.0:
@@ -319,7 +320,7 @@ SEEN = os.path.join(HERE, ".cache", "seen")
 def evidence(ctx):
     """What was seen on every leg. Slow to gather (it reads the photo), so it is kept on disk and reused when only the weighing changes."""
     c = ctx.J.area.centroid
-    key = [VERSION, crossings.stamp(), ctx.control, [(round(l["exit"][0], 1), round(l["exit"][1], 1), round(l["lo"], 1), round(l["hi"], 1), l["flow"], round(l["geo_cross"][0][0], 1), round(l["geo_cross"][1][1], 1)) for l in ctx.legs]]
+    key = [VERSION, crossings.stamp(), curbs.stamp(), ctx.control, [(round(l["exit"][0], 1), round(l["exit"][1], 1), round(l["lo"], 1), round(l["hi"], 1), l["flow"], round(l["geo_cross"][0][0], 1), round(l["geo_cross"][1][1], 1)) for l in ctx.legs]]
     path = os.path.join(SEEN, f"{c.x:.0f}_{c.y:.0f}.pkl")
     if os.path.exists(path):
         with open(path, "rb") as f:

@@ -136,7 +136,7 @@ def score_crossings(split):
 def score_baked(split):
     """The same questions asked of the files the app loads, after every later step has had its say."""
     truth = load_truth(); kinds = ["none", "lines", "ladder"]
-    lay = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; walk = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; kind = turn = turns = 0
+    lay = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; walk = {1: [0, 0], 2: [0, 0], 3: [0, 0]}; clear = {2: [0, 0], 3: [0, 0]}; kind = turn = turns = 0
     data = os.path.join(ROOT, "public", "data")
     rows = [(r[0], *bake.TO_LL.transform(r[3], r[4], direction="INVERSE")) for r in json.load(open(os.path.join(data, "index.json")))["sites"]]
     for slug, o in observed().items():
@@ -152,12 +152,13 @@ def score_baked(split):
                 continue
             if g.get("sure", 3) >= 2 and g.get("strips"):
                 ok = lanes.shape(g["strips"]) == lanes.shape(l["strips"]); lay[l["sure"]][1] += 1; lay[l["sure"]][0] += ok
+                clear[g.get("sure", 3)][1] += 1; clear[g.get("sure", 3)][0] += ok
                 t = lambda S: sorted((x["k"], x.get("d")) for x in S if x["k"] in ("turn", "bus"))
                 if ok and (t(g["strips"]) or t(l["strips"])):
                     turns += 1; turn += t(g["strips"]) == t(l["strips"])
             ok = (g["xw"] != "none") == (l["xw"] != "none"); walk[l["xwSure"]][1] += 1; walk[l["xwSure"]][0] += ok; kind += g["xw"] == l["xw"]
     show = lambda d: f"{sum(v[0] for v in d.values())}/{sum(v[1] for v in d.values())}, by confidence " + ", ".join(f"{k}: {a}/{b}" for k, (a, b) in d.items())
-    print(f"as published, {split}: whole layout right {show(lay)}\n    crosswalk or not right {show(walk)}\n    kind of crosswalk right {kind}\n    turn and bus lanes named right {turn}/{turns}")
+    print(f"as published, {split}: whole layout right {show(lay)}\n    of those, streets that were hard (2) or easy (3) to read by eye {show(clear)}\n    crosswalk or not right {show(walk)}\n    kind of crosswalk right {kind}\n    turn and bus lanes named right {turn}/{turns}")
 
 
 if __name__ == "__main__":

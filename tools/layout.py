@@ -30,7 +30,7 @@ START = {                                                    # first guesses, be
     **{f"thin_{n}": -0.45 for n in "PBFDTMXA"}, **{f"wide_{n}": -0.45 for n in "PBFDTMXA"}, "wide_D_big": 0.0, "wide_D2": 0.0,
     "car_P": 1.3, "car_B": -1.2, "car_F": -1.2, "car_D": 0.7, "car_T": 0.3, "car_M": -1.2, "car_X": 0.35, "car_A": 0.2,
     "in_white": -2.2, "in_yellow": -3.0,
-    "park": -1.5, "park_big": -1.2, "park_rate": 7.0, "park_none": -0.3, "park_tag": 2.2, "park_meter": 3.7, "park_median": -3.7, "park_other": 0.0, "park_oneway": 0.0, "park_through": 0.0, "park_both": 0.0, "park_both_two": 0.0,
+    "park": -1.5, "park_big": -1.2, "park_rate": 7.0, "park_none": -0.3, "park_tag": 2.2, "park_meter": 3.7, "park_median": -3.7, "park_other": 0.0, "park_oneway": 0.0, "park_through": 0.0, "park_both": 0.0, "park_both_two": 0.0, "park_look": 0.5,
     "bike": -2.2, "bike_tag": 5.0, "bike_both": 0.0, "bike_only_one": 0.0, "bike_out": 0.0,
     "buffer": -1.5, "buffer_median": 0.0, "buffer_big": 0.0, "angled": -5.0, "angled_rate": 8.0,
     "lanes": -0.35, "lanes_big": 0.0, "osm_lanes": -1.4, "osm_lanes_far": 0.0, "osm_side": -0.6, "state_lanes": 0.0, "uneven_in": 0.0, "uneven_out": -0.5, "uneven_two": -1.0,
@@ -154,6 +154,7 @@ class Seen:
         self.cars = cars                                     # [(offset, weight)] aligned with the street
         self.osm_n = self.osm_in = self.osm_out = self.state_n = None
         self.bike = (0.0, 0.0); self.park_tag = (0.0, 0.0); self.park_rate = (None, None); self.meters = (0, 0); self.angled = (0.0, 0.0)
+        self.look = (0.0, 0.0)                              # how much the curb looks like parking, log odds (tools/curbs.py)
         self.through = (None, None)                         # parking rate on the same curb of the same street beyond the intersection
         self.twltl = False; self.median = None; self.big = 0.0; self.shared = False
 
@@ -174,6 +175,7 @@ def _side(o, i, s):
         f["park_other"] = min(q, 0.6) if q is not None else 0.15
         f["park_median"] = float(o.median == ("left", "right")[i])
         f["park_oneway"] = float(o.flow is not None)
+        f["park_look"] = o.look[i]
         f["park_through"] = min(o.through[i], 0.6) if o.through[i] is not None else 0.1
     if A in s:
         f["angled"] = 1; f["angled_rate"] = o.angled[i]

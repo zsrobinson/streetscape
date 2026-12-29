@@ -56,6 +56,9 @@ Measured on 217 streets at 60 intersections that were read by eye and kept out o
 | The whole lane layout: every lane, direction, parking lane and bike lane | 82% | 92% |
 | Whether there is a painted crosswalk | 90% | 98% |
 
+On streets that were easy to read by eye, 90% of layouts are right. The rest are mostly wide, unmarked
+blocks where even a person has to guess at the parking.
+
 Lane lines land within half a foot of the paint in the typical case. Every street shows how sure its
 layout is, and fixing one takes a few taps.
 
@@ -90,7 +93,8 @@ downloads, and a few hours):
 
 What was seen in the photos is kept in `tools/.cache/seen`, so later bakes are quick. To improve the
 reading, add streets to `tools/truth.json` (`tools/sheets.py` draws them with a ruler), then run
-`tools/train.py`, `tools/train_crossings.py` or `tools/train_turns.py`.
+`tools/train.py`, `tools/train_crossings.py`, `tools/train_curbs.py` or
+`tools/train_turns.py`.
 
 ## Deploying
 

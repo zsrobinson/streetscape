@@ -27,19 +27,19 @@ def _cell(x, y):
 
 class Photo:
     """The aerial photo over a box (state plane feet), stitched from the cached squares."""
-    def __init__(self, bb):
-        self.x0, self.y1 = math.floor(bb[0]) - 30, math.ceil(bb[3]) + 30
-        x1, y0 = math.ceil(bb[2]) + 30, math.floor(bb[1]) - 30
+    def __init__(self, bb, pad=130):                         # enough for tools/curbs.py to look up the block
+        self.x0, self.y1 = math.floor(bb[0]) - pad, math.ceil(bb[3]) + pad
+        x1, y0 = math.ceil(bb[2]) + pad, math.floor(bb[1]) - pad
         W, H = (x1 - self.x0) * PX, (self.y1 - y0) * PX
         self.a = np.zeros((H, W, 3), np.float32)
         self.ok = True
         for cx in range(self.x0 // CELL, (x1 - 1) // CELL + 1):
             for cy in range(y0 // CELL, (self.y1 - 1) // CELL + 1):
                 im = _cell(cx, cy)
-                if im is None:
-                    self.ok = False
-                    continue
                 gx, gy = cx * CELL, cy * CELL
+                if im is None:                                   # only matters if it is missing where the intersection is
+                    self.ok &= not (gx < bb[2] + 30 and gx + CELL > bb[0] - 30 and gy < bb[3] + 30 and gy + CELL > bb[1] - 30)
+                    continue
                 xa, xb = max(self.x0, gx), min(x1, gx + CELL); ya, yb = max(y0, gy), min(self.y1, gy + CELL)
                 self.a[(self.y1 - yb) * PX:(self.y1 - ya) * PX, (xa - self.x0) * PX:(xb - self.x0) * PX] = \
                     im[(gy + CELL - yb) * PX:(gy + CELL - ya) * PX, (xa - gx) * PX:(xb - gx) * PX]

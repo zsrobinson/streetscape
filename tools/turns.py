@@ -17,23 +17,27 @@ NEAR, FAR = 4.0, 116.0
 
 def features(photo, l, a, b):
     """l: the street; a, b: the lane's edges in feet from its left curb, looking away from the intersection."""
-    import torch
     m = l["lo"] + (a + b) / 2; far = min(FAR, max(40.0, l["piece"].length - 4))
     s = np.arange(NEAR, far, 0.25); o = m + 8 - (np.arange(64) + 0.5) * 0.25      # drivers come the other way, so their left is our right
-    x = paint.straighten(photo, l["piece"], s, o)
-    g = x @ np.array([0.3, 0.59, 0.11], np.float32); base = np.median(g[:, 16:48], axis=1, keepdims=True)
+    return texture(paint.straighten(photo, l["piece"], s, o), ((0.25, 0.5), (0.5, 0.75)), 16, 48, 8)
+
+
+def texture(x, bands, lo, hi, share):
+    """Pool features along a straightened strip 64 samples wide: for each band across it, the average and the strongest 1/share.
+    lo to hi: the columns that show what bare road looks like."""
+    import torch
+    g = x @ np.array([0.3, 0.59, 0.11], np.float32); base = np.median(g[:, lo:hi], axis=1, keepdims=True); n0 = len(x)
     x = np.clip((x - base[..., None]) * 1.4 + 95, 0, 255)                        # sun and shade alike
-    H = int(np.ceil(len(s) / 32) * 32); pad = np.full((H, 64, 3), 95, np.float32); pad[:len(s)] = x
+    H = int(np.ceil(n0 / 32) * 32); pad = np.full((H, 64, 3), 95, np.float32); pad[:n0] = x
     t = torch.from_numpy(pad / 255).permute(2, 0, 1)[None]; out = []
     with torch.no_grad():
         for i, layer in enumerate(crossings._backbone()):
             t = layer(t)
             if i in (2, 4, 6):
-                step = {2: 4, 4: 8, 6: 16}[i]; n = max(1, len(s) // step); w = t.shape[3]
+                step = {2: 4, 4: 8, 6: 16}[i]; n = max(1, n0 // step); w = t.shape[3]
                 f = t[0].numpy()[:, :n]
-                for part in ((0.25, 0.5), (0.5, 0.75)):                          # left and right half of the lane
-                    q = f[:, :, int(w * part[0]):int(w * part[1])].mean(2)
-                    q.sort(axis=1); k = max(1, n // 8)
+                for a, b in bands:
+                    q = np.sort(f[:, :, int(w * a):max(int(w * a) + 1, int(w * b))].mean(2), axis=1); k = max(1, n // share)
                     out += [q.mean(1), q[:, -k:].mean(1)]
     return np.concatenate(out).astype(np.float32)
 

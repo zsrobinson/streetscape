@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { CommentTab } from '@/components/CommentTab'
 import { Spinner } from '@/components/ui/spinner'
 import { useSlug } from '@/lib/route'
 
@@ -20,6 +21,7 @@ export default function App() {
       >
         {slug ? <Editor key={slug} slug={slug} /> : <Explore />}
       </Suspense>
+      <CommentTab />
       <Toaster position="bottom-center" />
     </TooltipProvider>
   )
