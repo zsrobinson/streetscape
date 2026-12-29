@@ -92,6 +92,11 @@ def layout(l, g, fit):
     out = [{k: s[k] for k in ("k", "w", "d", "to", "also") if s.get(k) and (k != "d" or s["k"] in MOVE) and (k != "also" or s.get("d") == "in" and s["k"] in ("drive", "bus"))} for s in S]
     if any(s["k"] in MOVE and "d" not in s for s in out):
         return None
+    ins = [q for q in out if q["k"] in MOVE[:3] and q.get("d") == "in"]
+    if len(ins) > 1:                 # no arrow in sight: the outermost lane turns to its own side, as 99% of those with an arrow do
+        for q, to in ((ins[0], "right"), (ins[-1], "left")):
+            if q["k"] == "turn" and not q.get("to"):
+                q["to"] = to
     out = fit(out, l["width"])
     if min(s["w"] for s in out) < 1 or any(not 6.9 <= s["w"] <= 24 for s in out if s["k"] in MOVE[:3]):
         return None                                  # stretching it to these curbs gave a lane nobody would paint
